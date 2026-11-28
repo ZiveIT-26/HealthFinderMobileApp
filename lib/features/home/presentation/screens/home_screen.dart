@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/fit_to_screen.dart';
+import '../../../onboarding/presentation/widgets/onboarding_reminder.dart';
 import '../../data/home_mock_data.dart';
 import '../widgets/ai_assistant_widget.dart';
 import '../widgets/medications_widget.dart';
@@ -29,20 +30,25 @@ class HomeScreen extends StatelessWidget {
             children: [
               SizedBox(
                 height: 51,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text.rich(
-                    TextSpan(
-                      style: AppTextStyles.logo,
-                      children: const [
-                        TextSpan(text: 'Health'),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
                         TextSpan(
-                          text: 'Finder',
-                          style: TextStyle(color: AppColors.colorBrand),
+                          style: AppTextStyles.logo,
+                          children: const [
+                            TextSpan(text: 'Health'),
+                            TextSpan(
+                              text: 'Finder',
+                              style: TextStyle(color: AppColors.colorBrand),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    // Shown while setup steps are skipped or postponed.
+                    const OnboardingReminder(),
+                  ],
                 ),
               ),
               const AiAssistantWidget(),

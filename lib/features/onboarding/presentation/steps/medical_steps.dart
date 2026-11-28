@@ -21,10 +21,6 @@ import '../onboarding_screen.dart';
 import '../widgets/onboarding_controls.dart';
 import '../widgets/onboarding_layout.dart';
 
-// Medical card in five short steps (Figma "04a"–"04e"). Fields follow
-// docs/storage/database-schema.md. The single values are saved on
-// "Continue"; list entries are saved as soon as their sheet is saved.
-
 /// Reads the card once, for the steps that edit its single values.
 mixin _CardDraft<W extends StatefulWidget> on State<W> {
   MedicalCard? card;

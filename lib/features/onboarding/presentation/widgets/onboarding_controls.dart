@@ -9,10 +9,6 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_switch.dart';
 import 'onboarding_layout.dart';
 
-// Form parts of the onboarding Figma: labelled field, choices, info box,
-// switch card, "add" button, consent checkbox and the Google button.
-
-/// Field label (Inter Semi Bold 16).
 class OnboardingLabel extends StatelessWidget {
   const OnboardingLabel(this.text, {super.key});
 
@@ -25,7 +21,6 @@ class OnboardingLabel extends StatelessWidget {
   );
 }
 
-/// Label above an outlined text input ("Form field" in Figma).
 class OnboardingField extends StatelessWidget {
   const OnboardingField({
     super.key,
@@ -47,8 +42,6 @@ class OnboardingField extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
-
-  /// Small text under the field, e.g. where a value came from.
   final String? helper;
   final int maxLines;
 
@@ -85,7 +78,6 @@ class OnboardingField extends StatelessWidget {
   }
 }
 
-/// White input with the Figma border, also used for dropdown-like rows.
 InputDecoration onboardingInputDecoration({String? hint, String? suffix}) {
   OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(AppRadius.field),
@@ -195,8 +187,6 @@ class OnboardingPickerField extends StatelessWidget {
   }
 }
 
-/// Equal-width choices in one row ("Choice / …" in Figma). Tapping the
-/// selected one again clears it, so an optional answer can be taken back.
 class OnboardingChoices<T> extends StatelessWidget {
   const OnboardingChoices({
     super.key,
@@ -284,7 +274,6 @@ class _Choice extends StatelessWidget {
   }
 }
 
-/// Soft purple box with a title and a sentence ("Optional info" in Figma).
 class OnboardingInfo extends StatelessWidget {
   const OnboardingInfo({super.key, required this.title, required this.text});
 
@@ -317,7 +306,6 @@ class OnboardingInfo extends StatelessWidget {
   }
 }
 
-/// Title, sentence and a switch on a soft box ("Notifications switch").
 class OnboardingSwitch extends StatelessWidget {
   const OnboardingSwitch({
     super.key,

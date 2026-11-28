@@ -19,6 +19,7 @@ import '../../../profile/data/models/personal_info.dart';
 import '../../data/models/medical_card.dart';
 import '../../data/models/medical_card_data.dart';
 import '../../data/models/medical_records.dart';
+import '../widgets/medical_entry_sheets.dart';
 import '../widgets/medical_list_section.dart';
 
 const _storageNote = 'Information is stored locally on this device and is not '
@@ -199,38 +200,75 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
     ];
   }
 
-  static List<Widget> _lists(MedicalCardData data) => [
-        MedicalListSection(title: 'Allergies & intolerances', items: [
+  /// Tap an entry to edit it, "+" to add one (sheets shared with the
+  /// onboarding).
+  List<Widget> _lists(MedicalCardData data) {
+    final repo = _repositories!.medicalCard;
+    return [
+      MedicalListSection(
+        title: 'Allergies & intolerances',
+        onAdd: () => showAllergySheet(context, repo),
+        items: [
           for (final a in data.allergies)
             CardTile(
               title: a.name,
               subtitle: _details([a.category.label, a.reaction]),
               trailing: Tag(a.kind.label),
+              onTap: () => showAllergySheet(context, repo, a),
             ),
-        ]),
-        MedicalListSection(title: 'Chronic conditions', items: [
+        ],
+      ),
+      MedicalListSection(
+        title: 'Chronic conditions',
+        onAdd: () => showConditionSheet(context, repo),
+        items: [
           for (final c in data.conditions)
             CardTile(
               title: c.name,
               subtitle: _details([if (c.since != null) 'Since ${c.since}', c.note]),
+              onTap: () => showConditionSheet(context, repo, c),
             ),
-        ]),
-        MedicalListSection(title: 'Implants & devices', items: [
-          for (final i in data.implants) CardTile(title: i.name, subtitle: i.note),
-        ]),
-        MedicalListSection(title: 'Past surgeries', items: [
+        ],
+      ),
+      MedicalListSection(
+        title: 'Implants & devices',
+        onAdd: () => showImplantSheet(context, repo),
+        items: [
+          for (final i in data.implants)
+            CardTile(
+              title: i.name,
+              subtitle: i.note,
+              onTap: () => showImplantSheet(context, repo, i),
+            ),
+        ],
+      ),
+      MedicalListSection(
+        title: 'Past surgeries',
+        onAdd: () => showSurgerySheet(context, repo),
+        items: [
           for (final s in data.surgeries)
-            CardTile(title: s.name, subtitle: _details([s.year?.toString(), s.note])),
-        ]),
-        MedicalListSection(title: 'Emergency contacts', items: [
+            CardTile(
+              title: s.name,
+              subtitle: _details([s.year?.toString(), s.note]),
+              onTap: () => showSurgerySheet(context, repo, s),
+            ),
+        ],
+      ),
+      MedicalListSection(
+        title: 'Emergency contacts',
+        onAdd: () => showContactSheet(context, repo),
+        items: [
           for (final c in _primaryFirst(data.contacts))
             CardTile(
               title: c.name,
               subtitle: _details([c.relation, c.phone]),
               trailing: c.isPrimary ? const Tag('Primary') : null,
+              onTap: () => showContactSheet(context, repo, c),
             ),
-        ]),
-      ];
+        ],
+      ),
+    ];
+  }
 
   /// "Food · Rash"; null when every part is empty.
   static String? _details(List<String?> parts) {

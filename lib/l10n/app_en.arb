@@ -1,0 +1,284 @@
+{
+  "@@locale": "en",
+  "back": "Back",
+  "skipForNow": "Skip for now",
+  "continueLabel": "Continue",
+  "finishSetupLater": "Finish setup later",
+  "stepOfTotal": "STEP {number} OF {total}",
+  "@stepOfTotal": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepOfTotalA11y": "Step {number} of {total}",
+  "@stepOfTotalA11y": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stepKicker": "STEP {number}  •  {name}",
+  "@stepKicker": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLater": "You can update this information later.",
+  "addNameToContinue": "Add your name to continue.",
+  "useAnotherAccountTitle": "Use another account?",
+  "useAnotherAccountText": "You will be signed out. What you entered so far stays with this account.",
+  "stay": "Stay",
+  "signOut": "Sign out",
+  "couldNotSave": "Could not save. Please try again.",
+  "settings": "Settings",
+  "preferredLanguage": "Preferred language",
+  "language": "Language",
+  "welcomeKicker": "WELCOME",
+  "introTitle": "Health, made simpler.",
+  "introSubtitle": "Find care, manage medication and\nkeep your health notes together.",
+  "introCareTitle": "Find the right care",
+  "introCareText": "Explore clinics and get guidance nearby.",
+  "introMedsTitle": "Remember your medication",
+  "introMedsText": "Daily schedules and optional reminders.",
+  "introSetupHint": "Set up your profile in a few simple steps.",
+  "getStarted": "Get started",
+  "haveAccountLogIn": "Already have an account? Log in",
+  "somethingWentWrong": "Something went wrong. Please try again.",
+  "accountSection": "ACCOUNT",
+  "loginTitle": "Sign in to HealthFinder",
+  "loginDescription": "Use your Google account. No new password to remember.",
+  "signOutAnyTime": "You can sign out at any time in Settings.",
+  "whatAppGetsTitle": "What HealthFinder gets",
+  "whatAppGetsText": "Your name and email, to create your profile. Nothing else from your Google account.",
+  "consentStart": "I agree to the ",
+  "termsOfService": "Terms of Service",
+  "consentMiddle": " and have read the ",
+  "privacyPolicy": "Privacy Policy",
+  "consentEnd": ".",
+  "healthStaysOnPhone": "Your health details stay on this phone.",
+  "tickToContinue": "Tick the box above to continue.",
+  "signingIn": "Signing in…",
+  "continueWithGoogle": "Continue with Google",
+  "finishSetupChip": "Finish setup · {count}",
+  "@finishSetupChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishSetupA11y": "Finish setting up your profile, steps left: {count}",
+  "@finishSetupA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "permLocation": "Location",
+  "permMicrophone": "Microphone",
+  "permBlocked": "HealthFinder has no access to: {names}. You can allow it in the phone settings.",
+  "@permBlocked": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "permissionsSection": "PERMISSIONS",
+  "permTitle": "Allow what helps you",
+  "permDescription": "Each one is optional. Your phone asks you to confirm it.",
+  "permAllowed": "Allowed. Tap to change it in your phone settings.",
+  "permLocationBlocked": "Blocked in your phone settings. Tap to open them.",
+  "permLocationText": "Find doctors near you. Only while you use the app.",
+  "permMicrophoneText": "Ask your questions by voice.",
+  "permChangeLaterTitle": "You can change this later",
+  "permChangeLaterText": "In your phone's settings. Notifications are asked when you turn on a reminder.",
+  "dateOfBirth": "Date of birth",
+  "aboutYouSection": "ABOUT YOU",
+  "aboutYouTitle": "A little about you",
+  "aboutYouDescription": "Your name comes from Google. Everything else is optional.",
+  "nameRequired": "Name *",
+  "nameHint": "Your preferred name",
+  "nameFromGoogle": "From your Google account. You can change it.",
+  "dateOfBirthOptional": "Date of birth (optional)",
+  "dateHint": "DD / MM / YYYY",
+  "sexOptional": "Sex (optional)",
+  "female": "Female",
+  "male": "Male",
+  "other": "Other",
+  "heightOptional": "Height (optional)",
+  "weightOptional": "Weight (optional)",
+  "shareComfortableTitle": "Only share what is comfortable",
+  "shareComfortableText": "You can add health details later.",
+  "homeSection": "HOME LOCATION",
+  "homeTitle": "Where is home?",
+  "homeDescription": "Used to find doctors near home when your location is off.",
+  "saveHomeAddress": "Save home address",
+  "bloodType": "Blood type",
+  "dontKnow": "I don't know",
+  "medicalSection": "MEDICAL CARD",
+  "medBasicsTitle": "Your medical card",
+  "medBasicsDescription": "Useful in an emergency and to find the right doctor. All optional.",
+  "selectBloodType": "Select blood type",
+  "healthInsurance": "Health insurance",
+  "otherInsurer": "Other insurer",
+  "otherInsurerHint": "e.g. a foreign insurer",
+  "gpName": "GP name",
+  "gpNameHint": "Your general practitioner",
+  "gpPhone": "GP phone",
+  "privateMedicalTitle": "Private medical information",
+  "privateMedicalText": "Stored on this phone. Edit or remove these details anytime.",
+  "expectedDueDate": "Expected due date",
+  "medDetailsTitle": "A few more details",
+  "medDetailsDescription": "Answer only what applies to you.",
+  "arePregnant": "Are you pregnant?",
+  "yes": "Yes",
+  "no": "No",
+  "expectedDueDateRequired": "Expected due date *",
+  "chooseDate": "Choose a date",
+  "dueDateHelper": "Required if Yes. Hidden after this date.",
+  "stepFreeAccess": "Step-free access",
+  "stepFreeText": "Wheelchair or stroller. Used to filter places.",
+  "notesOptional": "Notes (optional)",
+  "notesHint": "Anything else doctors should know",
+  "categoryMedication": "Medication",
+  "categoryFood": "Food",
+  "historyTitle": "Health history",
+  "historyDescription": "Add what you know. Each entry opens a short form.",
+  "chronicConditions": "Chronic conditions",
+  "sinceYear": "Since {year}",
+  "@sinceYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "addCondition": "Add condition",
+  "allergiesIntolerances": "Allergies and intolerances",
+  "allergy": "Allergy",
+  "intolerance": "Intolerance",
+  "addAllergy": "Add allergy or intolerance",
+  "implantsTitle": "Implants and surgeries",
+  "implantsDescription": "Devices and past operations doctors should know about.",
+  "implantsDevices": "Implants and devices",
+  "addImplant": "Add implant",
+  "pastSurgeries": "Past surgeries",
+  "addSurgery": "Add surgery",
+  "emergencyContacts": "Emergency contacts",
+  "emergencyDescription": "People to call if something happens to you.",
+  "contacts": "Contacts",
+  "primary": "Primary",
+  "addContact": "Add contact",
+  "shownOnCardTitle": "Shown on your medical card",
+  "shownOnCardText": "So others can call them in an emergency. One contact can be primary.",
+  "preferencesSection": "PREFERENCES",
+  "prefTitle": "Make it yours",
+  "prefDescription": "Reminders and privacy. Change them any time in Settings.",
+  "medicationReminders": "Medication reminders",
+  "medicationRemindersText": "At the times of your schedule.",
+  "moodCheckIn": "Mood check-in",
+  "moodCheckInText": "A daily reminder to log your mood.",
+  "privacyChoices": "Privacy choices",
+  "personalizeAi": "Personalize AI suggestions",
+  "personalizeAiText": "Shares your medical card with the assistant. Only if you choose. Off by default.",
+  "choicesYoursTitle": "Your choices are always yours",
+  "choicesYoursText": "Change these settings at any time.",
+  "reviewMySetup": "Review my setup",
+  "skippedTapToAdd": "Skipped · tap to add",
+  "partsDone": "{done} of {total} done",
+  "@partsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readyKicker": "READY",
+  "yourSetup": "Your setup",
+  "account": "Account",
+  "profileCreated": "Profile created",
+  "aboutYou": "About you",
+  "doneEditAnytime": "Done · Edit anytime",
+  "healthProfile": "Health profile",
+  "optionalEditAnytime": "Optional · Edit anytime",
+  "medications": "Medications",
+  "addMedicinesAnytime": "Add medicines anytime",
+  "reminders": "Reminders",
+  "readyWhenEnabled": "Ready when enabled",
+  "permissions": "Permissions",
+  "done": "Done",
+  "tapPartToChange": "Tap a part to change it. Edit your information anytime in Profile.",
+  "openApp": "Open HealthFinder",
+  "revisitSettings": "You can always revisit Settings.",
+  "setupComplete": "SETUP COMPLETE",
+  "allSet": "You're all set!",
+  "profileReady": "Your profile is ready.\nEdit any detail anytime.",
+  "oneStepAtATime": "Your health, one step at a time.",
+  "addConditionTitle": "Add a condition",
+  "editCondition": "Edit condition",
+  "conditionHint": "e.g. Asthma",
+  "sinceYearOptional": "Since (year, optional)",
+  "exampleValue": "e.g. {value}",
+  "@exampleValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOptional": "Note (optional)",
+  "addAllergyTitle": "Add an allergy or intolerance",
+  "editAllergy": "Edit allergy",
+  "allergyHint": "e.g. Penicillin, lactose",
+  "type": "Type",
+  "category": "Category",
+  "reactionOptional": "Reaction (optional)",
+  "reactionHint": "e.g. rash, swelling",
+  "allergyNote": "An allergy can cause a severe reaction; an intolerance cannot.",
+  "addImplantTitle": "Add an implant or device",
+  "editImplant": "Edit implant",
+  "implantHint": "e.g. Pacemaker, insulin pump",
+  "addSurgeryTitle": "Add a surgery",
+  "editSurgery": "Edit surgery",
+  "surgeryHint": "e.g. Appendectomy",
+  "yearOptional": "Year (optional)",
+  "addContactTitle": "Add an emergency contact",
+  "editContact": "Edit contact",
+  "relationOptional": "Relation (optional)",
+  "relationHint": "e.g. Mother",
+  "phoneRequired": "Phone *",
+  "primaryContact": "Primary contact",
+  "deleteEntryTitle": "Delete this entry?",
+  "deleteEntryText": "It is removed from your medical card.",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "findingAddress": "Finding the address…",
+  "moveMapHint": "Move the map so the pin is on your home, or use your current location.",
+  "useCurrentLocation": "Use my current location",
+  "homeAddress": "Home address",
+  "removeHomeAddress": "Remove home address",
+  "accessAllowed": "Location access: allowed",
+  "accessNotAsked": "Location access: not allowed yet. The app asks when you use it.",
+  "accessBlocked": "Location access: blocked",
+  "locationOff": "Location is off on this device"
+}

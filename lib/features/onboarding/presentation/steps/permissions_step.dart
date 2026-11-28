@@ -9,7 +9,7 @@ import '../onboarding_screen.dart';
 import '../widgets/onboarding_controls.dart';
 import '../widgets/onboarding_layout.dart';
 
-/// Figma "02b · Permissions": what the user wants to allow.
+/// Permissions: what the user wants to allow.
 ///
 /// Each switch shows the real state of the permission:
 /// - allowed: on; tapping it opens the phone's settings (the app cannot take

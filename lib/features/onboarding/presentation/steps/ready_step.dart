@@ -8,7 +8,7 @@ import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/onboarding_progress.dart';
 import '../widgets/onboarding_layout.dart';
 
-/// Figma "09 · Ready to begin": the setup is done. "Your setup" lists each
+/// "Ready to begin": the setup is done. "Your setup" lists each
 /// part with its state; tapping one opens it again to change answers, then
 /// comes back here.
 class ReadyStep extends StatelessWidget {
@@ -157,7 +157,7 @@ class ReadyStep extends StatelessWidget {
   }
 }
 
-/// "SETUP COMPLETE" card with the mascot (Figma "Welcome complete").
+/// "SETUP COMPLETE" card with the mascot.
 class _CompleteCard extends StatelessWidget {
   const _CompleteCard();
 

@@ -7,10 +7,6 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/onboarding_progress.dart';
 
-/// One screen of the first-launch setup (Figma "First Launch / Onboarding
-/// Flow"): brand and "STEP x OF n", the progress bar, a step card with a
-/// title, the scrolling form, and at the bottom Back / Skip, the main
-/// button and a footnote.
 class OnboardingLayout extends StatelessWidget {
   const OnboardingLayout({
     super.key,
@@ -75,7 +71,6 @@ class OnboardingLayout extends StatelessWidget {
     ),
   );
 
-  /// Footnote text in the Figma style.
   static Widget note(String text) => Text(
     text,
     textAlign: TextAlign.center,

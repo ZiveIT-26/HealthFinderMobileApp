@@ -10,7 +10,7 @@ import '../onboarding_screen.dart';
 import '../widgets/onboarding_controls.dart';
 import '../widgets/onboarding_layout.dart';
 
-/// Figma "07 · Reminders and privacy": reminders, and whether the medical
+/// Reminders and privacy: reminders, and whether the medical
 /// card may go to the assistant. Sharing is off unless the user turns it on.
 class PreferencesStep extends StatefulWidget {
   const PreferencesStep({super.key, required this.nav});

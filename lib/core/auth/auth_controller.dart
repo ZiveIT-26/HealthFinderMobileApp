@@ -96,16 +96,20 @@ class AuthController extends ChangeNotifier {
   }
 
   /// Debug only: the backend test user (POST /auth/test-login) with the
-  /// sample medical card from `dev_account.dart`.
-  Future<void> signInForTesting() async {
+  /// sample medical card from `dev_account.dart`, or with nothing on this
+  /// device ([emptyProfile], to try the first-launch setup again).
+  Future<void> signInForTesting({bool emptyProfile = false}) async {
     final session = await _api.signInForTesting();
-    await _secure.writeAccessToken(session.accessToken);
     // Same user id as the backend test user; also seeds an untouched card.
     await signInDevelopmentAccount(
       account: _repositories.account,
       personalInfo: _repositories.personalInfo,
       medicalCard: _repositories.medicalCard,
+      emptyProfile: emptyProfile,
     );
+    // After the local sign-in: an empty profile is made by "Delete my
+    // data", which also clears the stored token.
+    await _secure.writeAccessToken(session.accessToken);
     _setToken(session.accessToken);
   }
 
@@ -127,9 +131,9 @@ class AuthController extends ChangeNotifier {
 
   /// HTTP client for backend calls that need the user's token.
   http.Client createClient() => AuthorizedClient(
-        token: () => _accessToken,
-        onUnauthorized: _onUnauthorized,
-      );
+    token: () => _accessToken,
+    onUnauthorized: _onUnauthorized,
+  );
 
   void _onUnauthorized(String rejectedToken) {
     // Ignore late 401s for a token that has already been replaced.

@@ -13,8 +13,6 @@ import '../onboarding_screen.dart';
 import '../widgets/onboarding_controls.dart';
 import '../widgets/onboarding_layout.dart';
 
-/// Figma "03 · Personal details": the name from Google (editable), and
-/// optional date of birth, sex, height and weight.
 class PersonalStep extends StatefulWidget {
   const PersonalStep({super.key, required this.nav});
 
@@ -201,8 +199,6 @@ class _PersonalStepState extends State<PersonalStep> {
       : value.toString();
 }
 
-/// Figma "03b · Home location": optional; the map is right in the step.
-/// "Continue" saves the point under the pin as the home address.
 class HomeLocationStep extends StatefulWidget {
   const HomeLocationStep({super.key, required this.nav});
 

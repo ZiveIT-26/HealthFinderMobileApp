@@ -8,10 +8,18 @@ import '../../../../core/widgets/section_title.dart';
 /// One list of the medical card (allergies, contacts...): title with an
 /// "add" button and a card with one row per item, or "Nothing added".
 class MedicalListSection extends StatelessWidget {
-  const MedicalListSection({super.key, required this.title, required this.items});
+  const MedicalListSection({
+    super.key,
+    required this.title,
+    required this.items,
+    required this.onAdd,
+  });
 
   final String title;
   final List<Widget> items;
+
+  /// Opens the form for a new entry.
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +30,7 @@ class MedicalListSection extends StatelessWidget {
         SectionTitle(
           title,
           // Same button as "New chat" in the chat header.
-          // TODO: open the add form once list items are editable.
-          trailing: AppButton.icon(Icons.add, onTap: () {}, tooltip: 'Add'),
+          trailing: AppButton.icon(Icons.add, onTap: onAdd, tooltip: 'Add'),
         ),
         GroupedCard(
           children: items.isEmpty ? const [EmptyCardTile()] : items,
