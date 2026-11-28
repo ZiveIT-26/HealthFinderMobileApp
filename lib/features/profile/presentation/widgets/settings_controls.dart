@@ -135,12 +135,23 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
           children: [
             Text(title, style: AppTextStyles.detailHeading),
             const SizedBox(height: AppSpacing.s),
-            for (final option in options)
-              _OptionRow(
-                label: option.label,
-                selected: option.value == selected,
-                onTap: () => Navigator.of(context).pop(option),
+
+            // Long lists (blood types) scroll instead of overflowing.
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final option in options)
+                      _OptionRow(
+                        label: option.label,
+                        selected: option.value == selected,
+                        onTap: () => Navigator.of(context).pop(option),
+                      ),
+                  ],
+                ),
               ),
+            ),
             if (note != null) ...[
               const SizedBox(height: AppSpacing.s),
               Text(note, style: AppTextStyles.body),

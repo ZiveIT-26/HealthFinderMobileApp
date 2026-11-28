@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump together with a new step in [migration].
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,7 +43,19 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await customStatement(_onePrimaryContactPerCard);
         },
+        onUpgrade: (m, from, to) async {
+          // 1 -> 2: personal_info.display_name (feature/profile). Version 1
+          // databases created after that change already have the column.
+          if (from < 2 && !await _hasColumn('personal_info', 'display_name')) {
+            await m.addColumn(personalInfos, personalInfos.displayName);
+          }
+        },
       );
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final rows = await customSelect("PRAGMA table_info('$table')").get();
+    return rows.any((row) => row.read<String>('name') == column);
+  }
 }
 
 /// At most one primary emergency contact per card, ignoring deleted ones.

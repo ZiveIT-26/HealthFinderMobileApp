@@ -4,9 +4,17 @@ import '../theme/theme.dart';
 
 /// Switch in the brand colors.
 class AppSwitch extends StatelessWidget {
-  const AppSwitch({super.key, required this.value, required this.onChanged});
+  const AppSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.inactiveTrackColor = AppColors.colorSoft,
+  });
 
   final bool value;
+
+  /// Track when off; use white on a soft purple background.
+  final Color inactiveTrackColor;
 
   /// Null disables the switch.
   final ValueChanged<bool>? onChanged;
@@ -17,7 +25,7 @@ class AppSwitch extends StatelessWidget {
       value: value,
       onChanged: onChanged,
       activeTrackColor: AppColors.colorBrand,
-      inactiveTrackColor: AppColors.colorSoft,
+      inactiveTrackColor: inactiveTrackColor,
       inactiveThumbColor: AppColors.colorBrand,
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     );
