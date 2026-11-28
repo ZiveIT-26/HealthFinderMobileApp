@@ -2,15 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 
+import '../../../../core/data/repositories.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/onboarding_progress.dart';
 import '../widgets/onboarding_layout.dart';
 
-/// "Ready to begin": the setup is done. "Your setup" lists each
-/// part with its state; tapping one opens it again to change answers, then
-/// comes back here.
+/// "Ready to begin": the setup is done. "Your setup" lists the sections in
+/// the order the user went through them, each with one segment per part
+/// (done or not) and the parts still open. Tapping a section opens it again,
+/// then comes back here.
 class ReadyStep extends StatelessWidget {
   const ReadyStep({
     super.key,
@@ -23,22 +25,10 @@ class ReadyStep extends StatelessWidget {
   final Future<void> Function() onOpen;
   final ValueChanged<OnboardingSection> onReview;
 
-  String _status(
-    BuildContext context,
-    OnboardingSection section, {
-    required String done,
-  }) {
-    final steps = OnboardingStep.values.where((s) => s.section == section);
-    final finished = steps
-        .where((s) => progress.statusOf(s) == StepStatus.done)
-        .length;
-    if (finished == steps.length) return done;
-    if (finished == 0) return context.l10n.skippedTapToAdd;
-    return context.l10n.partsDone(finished, steps.length);
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final profile = RepositoriesScope.of(context).profile.get();
     return Scaffold(
       backgroundColor: AppColors.canvas,
       body: SafeArea(
@@ -56,7 +46,7 @@ class ReadyStep extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    context.l10n.readyKicker,
+                    l10n.readyKicker,
                     style: AppTextStyles.label.copyWith(
                       color: AppColors.colorPressed,
                       fontSize: 13,
@@ -74,62 +64,47 @@ class ReadyStep extends StatelessWidget {
                   children: [
                     const _CompleteCard(),
                     const SizedBox(height: 24),
-                    Text(context.l10n.yourSetup, style: AppTextStyles.title),
+                    Text(l10n.yourSetup, style: AppTextStyles.title),
                     const SizedBox(height: 12),
-                    _SetupRow(
-                      context.l10n.account,
-                      context.l10n.profileCreated,
-                    ),
-                    _SetupRow(
-                      context.l10n.aboutYou,
-                      _status(
-                        context,
-                        OnboardingSection.aboutYou,
-                        done: context.l10n.doneEditAnytime,
+                    // In the order the user went through them.
+                    FutureBuilder(
+                      future: profile,
+                      builder: (context, snapshot) => _SetupRow(
+                        title: l10n.account,
+                        status: '✓ ${l10n.signedIn}',
+                        statusColor: AppColors.colorPressed,
+                        note: snapshot.data?.email,
                       ),
-                      onTap: () => onReview(OnboardingSection.aboutYou),
                     ),
-                    _SetupRow(
-                      context.l10n.healthProfile,
-                      _status(
-                        context,
-                        OnboardingSection.medicalCard,
-                        done: context.l10n.optionalEditAnytime,
-                      ),
-                      onTap: () => onReview(OnboardingSection.medicalCard),
+                    _section(
+                      context,
+                      OnboardingSection.account,
+                      l10n.permissions,
+                    ),
+                    _section(
+                      context,
+                      OnboardingSection.aboutYou,
+                      l10n.aboutYou,
+                    ),
+                    _section(
+                      context,
+                      OnboardingSection.medicalCard,
+                      l10n.medicalCardTitle,
                     ),
                     // Comes with the medications epic.
                     _SetupRow(
-                      context.l10n.medications,
-                      context.l10n.addMedicinesAnytime,
+                      title: l10n.medications,
+                      status: l10n.comesLater,
+                      statusColor: OnboardingColors.mutedText,
+                      disabled: true,
                     ),
-                    _SetupRow(
-                      context.l10n.reminders,
-                      _status(
-                        context,
-                        OnboardingSection.preferences,
-                        done: context.l10n.readyWhenEnabled,
-                      ),
-                      onTap: () => onReview(OnboardingSection.preferences),
+                    _section(
+                      context,
+                      OnboardingSection.preferences,
+                      l10n.remindersPrivacy,
                     ),
-                    _SetupRow(
-                      context.l10n.permissions,
-                      _status(
-                        context,
-                        OnboardingSection.account,
-                        done: context.l10n.done,
-                      ),
-                      onTap: () => onReview(OnboardingSection.account),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      context.l10n.tapPartToChange,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.body.copyWith(
-                        fontSize: 15,
-                        color: AppColors.ink,
-                      ),
-                    ),
+                    const SizedBox(height: 4),
+                    _Legend(done: l10n.done, skipped: l10n.legendSkipped),
                   ],
                 ),
               ),
@@ -141,12 +116,12 @@ class ReadyStep extends StatelessWidget {
                 spacing: 8,
                 children: [
                   AppButton.text(
-                    context.l10n.openApp,
+                    l10n.openApp,
                     size: AppButtonSize.large,
                     expanded: true,
                     onTap: onOpen,
                   ),
-                  OnboardingLayout.note(context.l10n.revisitSettings),
+                  OnboardingLayout.note(l10n.revisitSettings),
                 ],
               ),
             ),
@@ -154,6 +129,78 @@ class ReadyStep extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// A section with one segment per part (filled: done, outlined: skipped
+  /// or not answered) and the names of the parts that are not done.
+  Widget _section(
+    BuildContext context,
+    OnboardingSection section,
+    String title,
+  ) {
+    final l10n = context.l10n;
+    final steps = [
+      for (final s in OnboardingStep.values)
+        if (s.section == section) s,
+    ];
+    final done = [
+      for (final s in steps) progress.statusOf(s) == StepStatus.done,
+    ];
+    final finished = done.where((d) => d).length;
+    final open = [
+      for (final (i, s) in steps.indexed)
+        if (!done[i]) _partName(context, s),
+    ];
+    final single = steps.length == 1;
+
+    final String status;
+    final Color color;
+    String? note;
+    var noteColor = AppColors.actionPink;
+    if (finished == steps.length) {
+      status = single
+          ? '✓ ${l10n.done}'
+          : '✓ ${l10n.partsShort(finished, steps.length)}';
+      color = AppColors.colorPressed;
+    } else if (finished == 0) {
+      status = l10n.skipped;
+      color = AppColors.actionPink;
+      if (single) {
+        note = l10n.tapToSetUp;
+        noteColor = OnboardingColors.mutedText;
+      } else {
+        note = l10n.skippedList(open.join(', '));
+      }
+    } else {
+      status = l10n.partsShort(finished, steps.length);
+      color = AppColors.ink;
+      note = l10n.skippedList(open.join(', '));
+    }
+
+    return _SetupRow(
+      title: title,
+      status: status,
+      statusColor: color,
+      parts: done,
+      note: note,
+      noteColor: noteColor,
+      onTap: () => onReview(section),
+    );
+  }
+
+  static String _partName(BuildContext context, OnboardingStep step) {
+    final l10n = context.l10n;
+    return switch (step) {
+      OnboardingStep.permissions => l10n.partPermissions,
+      OnboardingStep.personal => l10n.partPersonal,
+      OnboardingStep.homeLocation => l10n.partHome,
+      OnboardingStep.medicalBasics => l10n.partMedicalBasics,
+      OnboardingStep.medicalDetails => l10n.partMedicalDetails,
+      OnboardingStep.healthHistory => l10n.partHealthHistory,
+      OnboardingStep.implantsSurgeries => l10n.partImplants,
+      OnboardingStep.emergencyContacts => l10n.partContacts,
+      OnboardingStep.preferences => l10n.partPreferences,
+    };
   }
 }
 
@@ -180,12 +227,12 @@ class _CompleteCard extends StatelessWidget {
                     letterSpacing: 0.4,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Text(
                   context.l10n.allSet,
                   style: AppTextStyles.heroName.copyWith(fontSize: 28),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   context.l10n.profileReady,
                   style: AppTextStyles.body.copyWith(
@@ -193,20 +240,12 @@ class _CompleteCard extends StatelessWidget {
                     color: OnboardingColors.mutedText,
                   ),
                 ),
-                const SizedBox(height: 22),
-                Text(
-                  context.l10n.oneStepAtATime,
-                  style: AppTextStyles.body.copyWith(
-                    fontSize: 14.5,
-                    color: AppColors.ink,
-                  ),
-                ),
               ],
             ),
           ),
           Image.asset(
             'assets/illustrations/ai_assistant.png',
-            width: 120,
+            width: 104,
             excludeFromSemantics: true,
           ),
         ],
@@ -215,57 +254,165 @@ class _CompleteCard extends StatelessWidget {
   }
 }
 
-/// One row of "Your setup": soft purple, label left, state right. With
-/// [onTap] it opens that part again.
+/// One row of "Your setup": title and state, optional segments (one per
+/// part) and a note. With [onTap] it opens that section again.
 class _SetupRow extends StatelessWidget {
-  const _SetupRow(this.label, this.value, {this.onTap});
+  const _SetupRow({
+    required this.title,
+    required this.status,
+    required this.statusColor,
+    this.parts,
+    this.note,
+    this.noteColor = OnboardingColors.mutedText,
+    this.onTap,
+    this.disabled = false,
+  });
 
-  final String label;
-  final String value;
+  final String title;
+  final String status;
+  final Color statusColor;
+
+  /// Done (true) or not, per part.
+  final List<bool>? parts;
+  final String? note;
+  final Color noteColor;
   final VoidCallback? onTap;
+  final bool disabled;
+
+  static const _disabledFill = Color(0xFFF6F4F8);
 
   @override
   Widget build(BuildContext context) {
+    final parts = this.parts;
+    final note = this.note;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: AppColors.colorSoft,
+        color: disabled ? _disabledFill : AppColors.colorSoft,
         borderRadius: BorderRadius.circular(AppRadius.field),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.field),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                spacing: 8,
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: AppTextStyles.label.copyWith(fontSize: 15.5),
-                    ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 11, 10, 11),
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: AppTextStyles.label.copyWith(
+                                fontSize: 15.5,
+                                color: disabled
+                                    ? OnboardingColors.mutedText
+                                    : AppColors.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            status,
+                            style: AppTextStyles.label.copyWith(
+                              fontSize: 14,
+                              color: statusColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (parts != null) _PartsBar(parts),
+                      if (note != null)
+                        Text(
+                          note,
+                          style: AppTextStyles.body.copyWith(
+                            fontSize: 13,
+                            color: noteColor,
+                          ),
+                        ),
+                    ],
                   ),
-                  Text(
-                    value,
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 14.5,
-                      color: AppColors.ink,
-                    ),
+                ),
+                if (onTap != null)
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: AppColors.colorPressed,
                   ),
-                  if (onTap != null)
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 20,
-                      color: AppColors.colorPressed,
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One small segment per part: filled when done, outlined when not.
+class _PartsBar extends StatelessWidget {
+  const _PartsBar(this.parts, {this.width});
+
+  final List<bool> parts;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    final segment = width ?? (parts.length <= 2 ? 72.0 : 34.0);
+    return Row(
+      spacing: 4,
+      children: [
+        for (final done in parts)
+          Container(
+            width: segment,
+            height: 6,
+            decoration: BoxDecoration(
+              color: done ? AppColors.colorBrand : AppColors.white,
+              borderRadius: BorderRadius.circular(3),
+              border: done
+                  ? null
+                  : Border.all(
+                      color: OnboardingColors.progressBorder,
+                      width: 1.2,
+                    ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Explains the segments: done and skipped.
+class _Legend extends StatelessWidget {
+  const _Legend({required this.done, required this.skipped});
+
+  final String done;
+  final String skipped;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.body.copyWith(
+      fontSize: 12.5,
+      color: OnboardingColors.mutedText,
+    );
+    return Wrap(
+      spacing: 14,
+      runSpacing: 6,
+      children: [
+        for (final (isDone, text) in [(true, done), (false, skipped)])
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              _PartsBar([isDone], width: 16),
+              Text(text, style: style),
+            ],
+          ),
+      ],
     );
   }
 }

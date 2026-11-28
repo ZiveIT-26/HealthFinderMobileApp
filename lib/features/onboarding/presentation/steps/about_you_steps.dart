@@ -121,6 +121,7 @@ class _PersonalStepState extends State<PersonalStep> {
     final hasName = _name.text.trim().isNotEmpty;
     return widget.nav.layout(
       context,
+      requirementMet: hasName,
       name: context.l10n.aboutYouSection,
       title: context.l10n.aboutYouTitle,
       description: context.l10n.aboutYouDescription,

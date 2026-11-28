@@ -1333,6 +1333,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location is off on this device'**
   String get locationOff;
+
+  /// No description provided for @medicalCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical card'**
+  String get medicalCardTitle;
+
+  /// No description provided for @remindersPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & privacy'**
+  String get remindersPrivacy;
+
+  /// No description provided for @signedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get signedIn;
+
+  /// No description provided for @partsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String partsShort(int done, int total);
+
+  /// No description provided for @skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get skipped;
+
+  /// No description provided for @comesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Comes later'**
+  String get comesLater;
+
+  /// No description provided for @skippedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped: {names}'**
+  String skippedList(String names);
+
+  /// No description provided for @tapToSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to set it up now'**
+  String get tapToSetUp;
+
+  /// No description provided for @legendSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped · tap a section to finish it'**
+  String get legendSkipped;
+
+  /// No description provided for @partPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get partPermissions;
+
+  /// No description provided for @partPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get partPersonal;
+
+  /// No description provided for @partHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home location'**
+  String get partHome;
+
+  /// No description provided for @partMedicalBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get partMedicalBasics;
+
+  /// No description provided for @partMedicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy & access'**
+  String get partMedicalDetails;
+
+  /// No description provided for @partHealthHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Health history'**
+  String get partHealthHistory;
+
+  /// No description provided for @partImplants.
+  ///
+  /// In en, this message translates to:
+  /// **'Implants & surgeries'**
+  String get partImplants;
+
+  /// No description provided for @partContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contacts'**
+  String get partContacts;
+
+  /// No description provided for @partPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & privacy'**
+  String get partPreferences;
+
+  /// No description provided for @permTurnOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it off in the phone settings'**
+  String get permTurnOffTitle;
+
+  /// No description provided for @permTurnOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'HealthFinder can\'t take a permission back by itself. In the phone settings open Permissions → {name} and choose Don\'t allow.'**
+  String permTurnOffText(String name);
+
+  /// No description provided for @permBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is blocked'**
+  String permBlockedTitle(String name);
+
+  /// No description provided for @permBlockedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Android won\'t ask again. In the phone settings open Permissions → {name} and allow it.'**
+  String permBlockedText(String name);
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
 }
 
 class _AppLocalizationsDelegate

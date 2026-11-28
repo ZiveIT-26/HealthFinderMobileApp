@@ -9,18 +9,17 @@ import '../onboarding_screen.dart';
 import '../widgets/onboarding_controls.dart';
 import '../widgets/onboarding_layout.dart';
 
-/// Permissions: what the user wants to allow.
+/// Permissions: each switch shows the real state of the permission and
+/// acts at once.
 ///
-/// Each switch shows the real state of the permission:
-/// - allowed: on; tapping it opens the phone's settings (the app cannot take
-///   a permission back by itself);
-/// - not decided yet: the user's choice; the system dialog is shown on
-///   "Continue", only for the switches that are on;
-/// - blocked ("Don't allow" twice, or off in the phone's settings): Android
-///   shows no dialog any more, so "Continue" tells the user and offers the
-///   settings instead.
+/// - Turned on while Android may still ask: the system dialog is shown.
+/// - Turned on while blocked ("Don't allow" twice, or off in the phone's
+///   settings): Android shows no dialog any more, so a dialog explains it
+///   and opens the app's settings.
+/// - Turned off while allowed: the app cannot take a permission back, so
+///   the same dialog explains how to do it in the settings.
 ///
-/// The choices are kept when the user comes back with "Back".
+/// The state is read again when the user comes back from the settings.
 /// Notifications are asked later, when the user turns on a reminder: the
 /// app has no reminders to send yet.
 class PermissionsStep extends StatefulWidget {
@@ -34,16 +33,25 @@ class PermissionsStep extends StatefulWidget {
 
 class _PermissionsStepState extends State<PermissionsStep>
     with WidgetsBindingObserver {
-  // Survive leaving the step with "Back" and coming back to it.
-  static bool _wantLocation = true;
-  static bool _wantMicrophone = false;
-
   final _location = const LocationService();
   final _speech = SpeechToText();
 
   LocationAccess? _locationAccess;
   bool _microphoneAllowed = false;
-  bool _busy = false;
+
+  /// A system dialog is open; the switches wait for its answer.
+  bool _asking = false;
+
+  /// Android will not show its dialog any more. Geolocator reports this as
+  /// a plain "denied", so the app guesses: the answer came without a dialog
+  /// (too fast to have been read), or the user said no before (Android
+  /// stops asking after the second "Don't allow").
+  bool _locationBlocked = false;
+  static int _locationDenials = 0;
+  static int _microphoneDenials = 0;
+
+  /// Faster than anyone can read and answer the system dialog.
+  static const _noDialog = Duration(milliseconds: 1000);
 
   @override
   void initState() {
@@ -61,99 +69,157 @@ class _PermissionsStepState extends State<PermissionsStep>
   /// Back from the phone's settings: the permissions may have changed.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _refresh();
+    if (state == AppLifecycleState.resumed && !_asking) _refresh();
   }
 
   Future<void> _refresh() async {
     final location = await _location.access();
-    var microphone = false;
-    try {
-      microphone = await _speech.hasPermission;
-    } catch (error) {
-      debugPrint('Microphone permission: $error');
-    }
+    final microphone = await _microphoneGranted();
     if (!mounted) return;
     setState(() {
       _locationAccess = location;
       _microphoneAllowed = microphone;
+      if (location == LocationAccess.allowed) _locationBlocked = false;
     });
   }
 
-  Future<void> _continue() async {
-    setState(() => _busy = true);
-    final l10n = context.l10n;
-    final blocked = <String>[];
-
-    if (_wantLocation && _locationAccess != LocationAccess.allowed) {
-      final access = await _location.requestPermission();
-      if (access == LocationAccess.deniedForever) {
-        blocked.add(l10n.permLocation);
-      }
+  Future<bool> _microphoneGranted() async {
+    try {
+      return await _speech.hasPermission;
+    } catch (error) {
+      debugPrint('Microphone permission: $error');
+      return false;
     }
-    if (_wantMicrophone && !_microphoneAllowed) {
-      try {
-        // Initializing speech recognition shows the microphone dialog.
-        await _speech.initialize();
-        if (!await _speech.hasPermission) {
-          blocked.add(l10n.permMicrophone);
+  }
+
+  Future<void> _toggleLocation(bool on) async {
+    final name = context.l10n.permLocation;
+    switch (_locationAccess) {
+      case LocationAccess.allowed:
+        if (!on) await _explainSettings(name, turnOff: true);
+      case LocationAccess.deniedForever:
+        if (on) await _explainSettings(name, turnOff: false);
+      case LocationAccess.serviceDisabled:
+        // The phone's location switch, not the app's permission.
+        if (on) await _location.openLocationSettings();
+      case LocationAccess.notAsked || null:
+        if (!on) return;
+        if (_locationBlocked) {
+          await _explainSettings(name, turnOff: false);
+          return;
         }
-      } catch (error) {
-        debugPrint('Microphone permission: $error');
-      }
+        setState(() => _asking = true);
+        final watch = Stopwatch()..start();
+        final access = await _location.requestPermission();
+        final noDialog = watch.elapsed < _noDialog;
+        if (!mounted) return;
+        if (access != LocationAccess.allowed) _locationDenials++;
+        final blocked = access == LocationAccess.deniedForever ||
+            (access == LocationAccess.notAsked &&
+                (noDialog || _locationDenials > 1));
+        setState(() {
+          _asking = false;
+          _locationAccess = access;
+          _locationBlocked = blocked;
+        });
+        if (blocked) await _explainSettings(name, turnOff: false);
     }
+  }
 
-    if (blocked.isNotEmpty && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.permBlocked(blocked.join(', '))),
-          action: SnackBarAction(
-            label: context.l10n.settings,
-            onPressed: _location.openAppSettings,
-          ),
-        ),
-      );
+  Future<void> _toggleMicrophone(bool on) async {
+    final name = context.l10n.permMicrophone;
+    if (_microphoneAllowed) {
+      if (!on) await _explainSettings(name, turnOff: true);
+      return;
     }
-    await widget.nav.done();
+    if (!on) return;
+    setState(() => _asking = true);
+    final watch = Stopwatch()..start();
+    try {
+      // Initializing speech recognition shows the microphone dialog.
+      await _speech.initialize();
+    } catch (error) {
+      debugPrint('Microphone permission: $error');
+    }
+    final noDialog = watch.elapsed < _noDialog;
+    final granted = await _microphoneGranted();
+    if (!mounted) return;
+    setState(() {
+      _asking = false;
+      _microphoneAllowed = granted;
+    });
+    if (!granted) _microphoneDenials++;
+    // Only the settings can change it now. After a first plain "Don't
+    // allow" the switch just stays off.
+    if (!granted && (noDialog || _microphoneDenials > 1)) {
+      await _explainSettings(name, turnOff: false);
+    }
+  }
+
+  /// Tells why the app cannot change [name] itself and offers the app's
+  /// page in the phone settings (Android has no public link straight to
+  /// its permissions list).
+  Future<void> _explainSettings(String name, {required bool turnOff}) async {
+    final l10n = context.l10n;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          turnOff ? l10n.permTurnOffTitle : l10n.permBlockedTitle(name),
+        ),
+        content: Text(
+          turnOff ? l10n.permTurnOffText(name) : l10n.permBlockedText(name),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.openSettings),
+          ),
+        ],
+      ),
+    );
+    if (open == true) await _location.openAppSettings();
   }
 
   @override
   Widget build(BuildContext context) {
-    final locationAllowed = _locationAccess == LocationAccess.allowed;
-    final locationBlocked = _locationAccess == LocationAccess.deniedForever;
+    final l10n = context.l10n;
+    final access = _locationAccess;
+    final locationAllowed = access == LocationAccess.allowed;
     return widget.nav.layout(
       context,
-      name: context.l10n.permissionsSection,
-      title: context.l10n.permTitle,
-      description: context.l10n.permDescription,
+      name: l10n.permissionsSection,
+      title: l10n.permTitle,
+      description: l10n.permDescription,
       children: [
         OnboardingSwitch(
-          title: context.l10n.permLocation,
-          text: locationAllowed
-              ? context.l10n.permAllowed
-              : locationBlocked
-              ? context.l10n.permLocationBlocked
-              : context.l10n.permLocationText,
-          value: locationAllowed || (!locationBlocked && _wantLocation),
-          onChanged: locationAllowed || locationBlocked
-              ? (_) => _location.openAppSettings()
-              : (v) => setState(() => _wantLocation = v),
+          title: l10n.permLocation,
+          text: switch (access) {
+            LocationAccess.allowed => l10n.permAllowed,
+            LocationAccess.deniedForever => l10n.permLocationBlocked,
+            _ when _locationBlocked => l10n.permLocationBlocked,
+            LocationAccess.serviceDisabled => l10n.locationOff,
+            _ => l10n.permLocationText,
+          },
+          value: locationAllowed,
+          onChanged: _asking ? null : _toggleLocation,
         ),
         OnboardingSwitch(
-          title: context.l10n.permMicrophone,
-          text: _microphoneAllowed
-              ? context.l10n.permAllowed
-              : context.l10n.permMicrophoneText,
-          value: _microphoneAllowed || _wantMicrophone,
-          onChanged: _microphoneAllowed
-              ? (_) => _location.openAppSettings()
-              : (v) => setState(() => _wantMicrophone = v),
+          title: l10n.permMicrophone,
+          text: _microphoneAllowed ? l10n.permAllowed : l10n.permMicrophoneText,
+          value: _microphoneAllowed,
+          onChanged: _asking ? null : _toggleMicrophone,
         ),
         OnboardingInfo(
-          title: context.l10n.permChangeLaterTitle,
-          text: context.l10n.permChangeLaterText,
+          title: l10n.permChangeLaterTitle,
+          text: l10n.permChangeLaterText,
         ),
       ],
-      primary: OnboardingLayout.continueButton(onTap: _busy ? null : _continue),
+      primary: OnboardingLayout.continueButton(onTap: widget.nav.done),
     );
   }
 }

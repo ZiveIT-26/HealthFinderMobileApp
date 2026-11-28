@@ -666,4 +666,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationOff => 'Location is off on this device';
+
+  @override
+  String get medicalCardTitle => 'Medical card';
+
+  @override
+  String get remindersPrivacy => 'Reminders & privacy';
+
+  @override
+  String get signedIn => 'Signed in';
+
+  @override
+  String partsShort(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get skipped => 'Skipped';
+
+  @override
+  String get comesLater => 'Comes later';
+
+  @override
+  String skippedList(String names) {
+    return 'Skipped: $names';
+  }
+
+  @override
+  String get tapToSetUp => 'Tap to set it up now';
+
+  @override
+  String get legendSkipped => 'Skipped · tap a section to finish it';
+
+  @override
+  String get partPermissions => 'Permissions';
+
+  @override
+  String get partPersonal => 'Personal details';
+
+  @override
+  String get partHome => 'Home location';
+
+  @override
+  String get partMedicalBasics => 'Basics';
+
+  @override
+  String get partMedicalDetails => 'Pregnancy & access';
+
+  @override
+  String get partHealthHistory => 'Health history';
+
+  @override
+  String get partImplants => 'Implants & surgeries';
+
+  @override
+  String get partContacts => 'Emergency contacts';
+
+  @override
+  String get partPreferences => 'Reminders & privacy';
+
+  @override
+  String get permTurnOffTitle => 'Turn it off in the phone settings';
+
+  @override
+  String permTurnOffText(String name) {
+    return 'HealthFinder can\'t take a permission back by itself. In the phone settings open Permissions → $name and choose Don\'t allow.';
+  }
+
+  @override
+  String permBlockedTitle(String name) {
+    return '$name is blocked';
+  }
+
+  @override
+  String permBlockedText(String name) {
+    return 'Android won\'t ask again. In the phone settings open Permissions → $name and allow it.';
+  }
+
+  @override
+  String get openSettings => 'Open settings';
 }

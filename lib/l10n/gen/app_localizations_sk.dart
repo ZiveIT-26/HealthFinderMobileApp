@@ -673,4 +673,83 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get locationOff => 'Poloha je v tomto zariadení vypnutá';
+
+  @override
+  String get medicalCardTitle => 'Zdravotná karta';
+
+  @override
+  String get remindersPrivacy => 'Pripomienky a súkromie';
+
+  @override
+  String get signedIn => 'Prihlásený';
+
+  @override
+  String partsShort(int done, int total) {
+    return '$done z $total';
+  }
+
+  @override
+  String get skipped => 'Preskočené';
+
+  @override
+  String get comesLater => 'Príde neskôr';
+
+  @override
+  String skippedList(String names) {
+    return 'Preskočené: $names';
+  }
+
+  @override
+  String get tapToSetUp => 'Ťuknutím to nastavíte teraz';
+
+  @override
+  String get legendSkipped => 'Preskočené · ťuknutím na časť ju dokončíte';
+
+  @override
+  String get partPermissions => 'Povolenia';
+
+  @override
+  String get partPersonal => 'Osobné údaje';
+
+  @override
+  String get partHome => 'Domov';
+
+  @override
+  String get partMedicalBasics => 'Základné údaje';
+
+  @override
+  String get partMedicalDetails => 'Tehotenstvo a prístup';
+
+  @override
+  String get partHealthHistory => 'Zdravotná história';
+
+  @override
+  String get partImplants => 'Implantáty a operácie';
+
+  @override
+  String get partContacts => 'Núdzové kontakty';
+
+  @override
+  String get partPreferences => 'Pripomienky a súkromie';
+
+  @override
+  String get permTurnOffTitle => 'Vypnite to v nastaveniach telefónu';
+
+  @override
+  String permTurnOffText(String name) {
+    return 'HealthFinder nemôže povolenie odobrať sám. V nastaveniach telefónu otvorte Povolenia → $name a zvoľte Nepovoliť.';
+  }
+
+  @override
+  String permBlockedTitle(String name) {
+    return 'Prístup zablokovaný: $name';
+  }
+
+  @override
+  String permBlockedText(String name) {
+    return 'Android sa už nespýta. V nastaveniach telefónu otvorte Povolenia → $name a povoľte ho.';
+  }
+
+  @override
+  String get openSettings => 'Otvoriť nastavenia';
 }

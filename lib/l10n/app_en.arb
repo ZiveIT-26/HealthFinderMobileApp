@@ -280,5 +280,66 @@
   "accessAllowed": "Location access: allowed",
   "accessNotAsked": "Location access: not allowed yet. The app asks when you use it.",
   "accessBlocked": "Location access: blocked",
-  "locationOff": "Location is off on this device"
+  "locationOff": "Location is off on this device",
+  "medicalCardTitle": "Medical card",
+  "remindersPrivacy": "Reminders & privacy",
+  "signedIn": "Signed in",
+  "partsShort": "{done} of {total}",
+  "@partsShort": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "skipped": "Skipped",
+  "comesLater": "Comes later",
+  "skippedList": "Skipped: {names}",
+  "@skippedList": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToSetUp": "Tap to set it up now",
+  "legendSkipped": "Skipped · tap a section to finish it",
+  "partPermissions": "Permissions",
+  "partPersonal": "Personal details",
+  "partHome": "Home location",
+  "partMedicalBasics": "Basics",
+  "partMedicalDetails": "Pregnancy & access",
+  "partHealthHistory": "Health history",
+  "partImplants": "Implants & surgeries",
+  "partContacts": "Emergency contacts",
+  "partPreferences": "Reminders & privacy",
+  "permTurnOffTitle": "Turn it off in the phone settings",
+  "permTurnOffText": "HealthFinder can't take a permission back by itself. In the phone settings open Permissions → {name} and choose Don't allow.",
+  "@permTurnOffText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permBlockedTitle": "{name} is blocked",
+  "@permBlockedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "permBlockedText": "Android won't ask again. In the phone settings open Permissions → {name} and allow it.",
+  "@permBlockedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openSettings": "Open settings"
 }

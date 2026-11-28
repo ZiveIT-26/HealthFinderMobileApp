@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/l10n.dart';
@@ -52,6 +54,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   /// Set while a part is opened from the summary.
   OnboardingSection? _reviewing;
 
+  /// The screens are switching: taps on either of them are ignored, so a
+  /// double tap on "Continue" cannot answer the next step too.
+  bool _switching = false;
+  Timer? _switchTimer;
+
+  static const _switchDuration = Duration(milliseconds: 260);
+
   OnboardingProgress get _progress => _store.of(_userId);
 
   @override
@@ -64,12 +73,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _step = _progress.next(resume: widget.resume);
   }
 
-  Future<void> _answer(StepStatus status) async {
-    final step = _step;
-    if (step == null) return;
-    await _store.mark(_userId, step, status);
-    if (!mounted) return;
+  @override
+  void dispose() {
+    _switchTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Shows another screen. Called only from user actions.
+  void _go(VoidCallback change) {
     setState(() {
+      change();
+      _switching = true;
+    });
+    _switchTimer?.cancel();
+    _switchTimer = Timer(_switchDuration, () {
+      if (mounted) setState(() => _switching = false);
+    });
+  }
+
+  /// [step] is the step the answer belongs to: a late call from a screen
+  /// that is no longer shown (a second tap, a slow save) is ignored.
+  Future<void> _answer(OnboardingStep step, StepStatus status) async {
+    if (_step != step || _switching) return;
+    await _store.mark(_userId, step, status);
+    if (!mounted || _step != step) return;
+    _go(() {
       _history.add(step);
       _step = _nextAfter(step);
       if (_step == null) _reviewing = null;
@@ -91,8 +119,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   /// From the summary: open the first step of [section].
   void _review(OnboardingSection section) {
+    if (_switching) return;
     final first = OnboardingStep.values.firstWhere((s) => s.section == section);
-    setState(() {
+    _go(() {
       _history.add(null);
       _reviewing = section;
       _step = first;
@@ -100,15 +129,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _back() {
+    if (_switching) return;
     if (_history.isEmpty) {
       if (widget.resume) {
         _leave();
-      } else {
-        _useAnotherAccount();
+        return;
       }
+      // Opened in the middle (the earlier steps were answered before the
+      // app was closed): Back goes to the step before, in the setup order.
+      final step = _step;
+      final index = step == null ? OnboardingStep.values.length : step.index;
+      if (index > 0) {
+        _go(() => _step = OnboardingStep.values[index - 1]);
+        return;
+      }
+      // The very first step: the only way back is to sign out.
+      _useAnotherAccount();
       return;
     }
-    setState(() {
+    _go(() {
       _step = _history.removeLast();
       if (_step == null) _reviewing = null;
     });
@@ -160,8 +199,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ? null
         : StepNav(
             step: step,
-            done: () => _answer(StepStatus.done),
-            skip: () => _answer(StepStatus.skipped),
+            done: () => _answer(step, StepStatus.done),
+            skip: () => _answer(step, StepStatus.skipped),
             back: _back,
             later: _canLeave ? _leave : null,
           );
@@ -173,7 +212,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         if (!didPop) _back();
       },
       child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
+        duration: _switchDuration,
+        // Fade through: the old screen fades out, then the new one fades
+        // in. Two full screens never show through each other.
+        switchInCurve: const Interval(0.5, 1, curve: Curves.easeOut),
+        switchOutCurve: const Interval(0.5, 1, curve: Curves.easeIn),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: IgnorePointer(ignoring: _switching, child: child),
+        ),
         child: KeyedSubtree(
           key: ValueKey(step),
           child: nav == null
@@ -248,6 +295,7 @@ class StepNav {
     required String description,
     required List<Widget> children,
     required Widget primary,
+    bool requirementMet = false,
   }) {
     final parts = step.partsInSection;
     final counter = parts > 1 ? '  ${step.partInSection}/$parts' : '';
@@ -262,7 +310,7 @@ class StepNav {
       primary: primary,
       footnote: later == null
           ? OnboardingLayout.note(
-              step.required
+              step.required && !requirementMet
                   ? context.l10n.addNameToContinue
                   : context.l10n.updateLater,
             )
