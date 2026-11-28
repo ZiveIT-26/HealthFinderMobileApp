@@ -35,10 +35,16 @@ class AppPreferences extends ChangeNotifier {
   Future<void> setFirstLaunchDone(bool value) =>
       _setBool(_Keys.firstLaunchDone, value);
 
-  bool get onboardingCompleted =>
-      _prefs.getBool(_Keys.onboardingCompleted) ?? false;
-  Future<void> setOnboardingCompleted(bool value) =>
-      _setBool(_Keys.onboardingCompleted, value);
+  /// The language and welcome screens were shown on this device; later
+  /// launches start at sign-in.
+  bool get welcomeSeen => _prefs.getBool(_Keys.welcomeSeen) ?? false;
+  Future<void> setWelcomeSeen(bool value) => _setBool(_Keys.welcomeSeen, value);
+
+  /// First-launch setup per account: which steps were done or skipped.
+  /// A JSON object keyed by user id; read it through `OnboardingStore`.
+  String? get onboardingProgress => _prefs.getString(_Keys.onboardingProgress);
+  Future<void> setOnboardingProgress(String value) =>
+      _setString(_Keys.onboardingProgress, value);
 
   String? get lastSeenAppVersion => _prefs.getString(_Keys.lastSeenAppVersion);
   Future<void> setLastSeenAppVersion(String value) =>
@@ -130,7 +136,8 @@ class AppPreferences extends ChangeNotifier {
 abstract final class _Keys {
   // General
   static const firstLaunchDone = 'firstLaunchDone';
-  static const onboardingCompleted = 'onboardingCompleted';
+  static const welcomeSeen = 'welcomeSeen';
+  static const onboardingProgress = 'onboardingProgress';
   static const lastSeenAppVersion = 'lastSeenAppVersion';
   static const locale = 'locale';
   static const themeMode = 'themeMode';
@@ -145,7 +152,8 @@ abstract final class _Keys {
 
   static const all = <String>{
     firstLaunchDone,
-    onboardingCompleted,
+    welcomeSeen,
+    onboardingProgress,
     lastSeenAppVersion,
     locale,
     themeMode,

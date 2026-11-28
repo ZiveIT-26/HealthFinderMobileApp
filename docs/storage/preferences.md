@@ -20,7 +20,8 @@ here. Per-account settings and consents are in the local database
 |---|---|---|---|
 | **General** | | | |
 | `firstLaunchDone` | bool | `false` | Whether the app has been launched before. If not, secure storage is cleared (on iOS, old tokens and the DB key survive reinstall in the Keychain) |
-| `onboardingCompleted` | bool | `false` | Whether to show the onboarding screens |
+| `welcomeSeen` | bool | `false` | The language and welcome screens were shown; later launches without an account start at sign-in |
+| `onboardingProgress` | string? (JSON) | `null` | First-launch setup per account: `{ "<userId>": { "settled": bool, "steps": { "<step>": "done" \| "skipped" } } }`. Read and written through `OnboardingStore`, see [docs/onboarding.md](../onboarding.md) |
 | `lastSeenAppVersion` | string? | `null` | App version at last launch. If changed, show "What's new" or run a one-time migration |
 | `locale` | string? | `null` | UI language. `null` means follow the system |
 | `themeMode` | string? | `null` | Light or dark theme. `null` means follow the system |
