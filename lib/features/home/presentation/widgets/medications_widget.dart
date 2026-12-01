@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
-import 'home_card.dart';
 import 'widget_header.dart';
 
 /// "Today's Medications": daily progress and the next dose.
@@ -13,7 +13,7 @@ class MedicationsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return HomeCard(
+    return GradientSurface(
       background: AppGradients.medications,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,8 +43,11 @@ class _ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // Figma "Home · 90%": 7.2 padding all round.
-      padding: const EdgeInsets.all(AppSpacing.s),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.field),
