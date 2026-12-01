@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/chat_models.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_button.dart';
 
+/// Doctor-first result card inside the AI chat (Figma "Chat / Doctor card").
 class DoctorCard extends StatelessWidget {
-  const DoctorCard({required this.doctor});
+  const DoctorCard({super.key, required this.doctor});
 
   final Doctor doctor;
 
@@ -17,90 +17,86 @@ class DoctorCard extends StatelessWidget {
     final email = doctor.email;
     final info = doctor.additionalInfo;
     final website = _websiteUri(doctor.url);
+    final hasDoctorName = doctor.doctorName?.isNotEmpty ?? false;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.card, 17, AppSpacing.card, AppSpacing.card),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(color: Color(0x0F6D5085), offset: Offset(0, 7), blurRadius: 10),
-        ],
+        gradient: AppGradients.doctorCard,
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.xxs,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.m,
         children: [
-          if (doctor.speciality.isNotEmpty)
-            Text(doctor.speciality, style: AppTextStyles.chatEyebrow),
-          Text(
-            (doctor.doctorName?.isNotEmpty ?? false) ? doctor.doctorName! : doctor.name,
-            style: AppTextStyles.chatCardTitle,
+          Row(
+            spacing: AppSpacing.m,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.medical_services_outlined,
+                  size: 24,
+                  color: AppColors.actionPurplePressed,
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    if (doctor.speciality.isNotEmpty)
+                      Text(doctor.speciality.toUpperCase(), style: AppTextStyles.chatEyebrow),
+                    Text(
+                      hasDoctorName ? doctor.doctorName! : doctor.name,
+                      style: AppTextStyles.chatCardTitle,
+                    ),
+                    // The place, smaller, under the doctor's name.
+                    if (hasDoctorName) Text(doctor.name, style: AppTextStyles.chatMeta),
+                  ],
+                ),
+              ),
+            ],
           ),
-          if (doctor.doctorName?.isNotEmpty ?? false)
-            Text(
-              doctor.name, // the place, smaller, under the doctor's name
-              style: AppTextStyles.chatMeta.copyWith(color: AppColors.secondaryText),
-            ), 
           if (doctor.address.isNotEmpty)
-            _MetaLine(icon: Icons.location_on_outlined, text: doctor.address),
+            _InfoLine(icon: Icons.location_on_outlined, text: doctor.address),
           if (phone != null && phone.isNotEmpty)
-            _MetaLine(
+            _InfoLine(
               icon: Icons.phone_outlined,
               text: phone,
               onTap: () => _launch(context, Uri(scheme: 'tel', path: phone)),
             ),
           if (email != null && email.isNotEmpty)
-            _MetaLine(
+            _InfoLine(
               icon: Icons.mail_outline,
               text: email,
               onTap: () => _launch(context, Uri(scheme: 'mailto', path: email)),
             ),
           if (info != null && info.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Text(
-                info,
-                style: AppTextStyles.chatBody.copyWith(color: AppColors.secondaryText),
-              ),
-            ),
+            Text(info, style: AppTextStyles.chatInfo.copyWith(color: AppColors.secondaryText)),
           if (website != null) ...[
-            const SizedBox(height: 5),
-            Material(
-              color: AppColors.colorBrand,
-              borderRadius: BorderRadius.circular(13),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(13),
-                onTap: () => _launch(context, website),
-                child: SizedBox(
-                  height: 38,
-                  width: double.infinity,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: AppSpacing.s,
-                    children: [
-                      Text('Visit Website', style: AppTextStyles.chatButton),
-                      const Icon(Icons.chevron_right, size: 20, color: AppColors.textOnAction),
-                    ],
+            AppButton.text(
+              'Visit website',
+              size: AppButtonSize.compact,
+              expanded: true,
+              onTap: () => _launch(context, website),
+            ),
+            Row(
+              spacing: AppSpacing.xs,
+              children: [
+                const Icon(Icons.shield_outlined, size: 20, color: AppColors.actionPurplePressed),
+                Flexible(
+                  child: Text(
+                    'Source: ${website.host} ↗',
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.chatMeta.copyWith(color: AppColors.actionBlue),
                   ),
                 ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.l),
-              child: Row(
-                spacing: AppSpacing.xs,
-                children: [
-                  const Icon(Icons.verified_user_outlined, size: 20, color: AppColors.colorBrand),
-                  Flexible(
-                    child: Text(
-                      website.host,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.chatMeta.copyWith(color: AppColors.chatLink),
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ],
         ],
@@ -109,8 +105,9 @@ class DoctorCard extends StatelessWidget {
   }
 }
 
-class _MetaLine extends StatelessWidget {
-  const _MetaLine({required this.icon, required this.text, this.onTap});
+/// Icon + text line: address, phone, email.
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.text, this.onTap});
 
   final IconData icon;
   final String text;
@@ -119,25 +116,13 @@ class _MetaLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.s,
       children: [
-        Icon(icon, size: 20, color: AppColors.secondaryText),
-        Expanded(
-          child: Text(
-            text,
-            style: onTap == null
-                ? AppTextStyles.chatMeta
-                : AppTextStyles.chatMeta.copyWith(color: AppColors.chatLink),
-          ),
-        ),
+        Icon(icon, size: 20, color: AppColors.actionPurplePressed),
+        Expanded(child: Text(text, style: AppTextStyles.chatInfo)),
       ],
     );
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 5),
-      child: onTap == null ? row : InkWell(onTap: onTap, child: row),
-    );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }
 

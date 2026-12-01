@@ -34,8 +34,8 @@ class ChatHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.l,
-        vertical: AppSpacing.m,
+        horizontal: AppSpacing.screen,
+        vertical: AppSpacing.s,
       ),
       child: Row(
         spacing: AppSpacing.m,
@@ -43,14 +43,14 @@ class ChatHeader extends StatelessWidget {
           AppButton.icon(
             Icons.history,
             onTap: onHistory,
-            size: AppButtonSize.medium,
+            size: AppButtonSize.compact,
             tooltip: 'Chats history',
           ),
           Expanded(child: _titleAndLocation()),
           AppButton.icon(
             Icons.add,
             onTap: onNewChat,
-            size: AppButtonSize.medium,
+            size: AppButtonSize.compact,
             tooltip: 'New chat',
           ),
         ],
@@ -60,14 +60,10 @@ class ChatHeader extends StatelessWidget {
 
   Widget _titleAndLocation() {
     final title = Text(
-      'AI Health Assistant',
+      'HealthFinder AI',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: AppTextStyles.body.copyWith(
-        fontSize: 22,
-        fontWeight: FontWeight.w600,
-        color: AppColors.ink,
-      ),
+      style: AppTextStyles.chatHeaderTitle,
     );
 
     final location = this.location;

@@ -67,7 +67,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.field);
     return Material(
-      color: isActive ? AppColors.colorSoft : Colors.transparent,
+      color: isActive ? AppColors.purpleSoft : Colors.transparent,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -78,13 +78,11 @@ class _NavItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: AppSpacing.xxs,
             children: [
-              Icon(icon, size: 22, color: AppColors.colorBrand),
-              Text(
-                label,
-                style: AppTextStyles.meta.copyWith(
-                  color: isActive ? AppColors.colorBrand : AppColors.secondaryText,
-                ),
+              SizedBox.square(
+                dimension: 24,
+                child: Icon(icon, size: 20, color: AppColors.ink),
               ),
+              Text(label, style: AppTextStyles.meta),
             ],
           ),
         ),

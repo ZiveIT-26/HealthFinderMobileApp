@@ -22,7 +22,10 @@ class ChatSuggestions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.l),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screen,
+        vertical: AppSpacing.l,
+      ),
       child: HomeScaled(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

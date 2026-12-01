@@ -20,6 +20,7 @@ import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_header.dart';
+import '../widgets/chat_history_drawer.dart';
 import '../widgets/chat_messages.dart';
 import '../widgets/chat_welcome.dart';
 import '../widgets/location_request_card.dart';
@@ -283,6 +284,17 @@ class _AiChatScreenState extends State<AiChatScreen> {
     }
   }
 
+  void _openHistory() {
+    showChatHistoryDrawer(
+      context,
+      chats: RepositoriesScope.of(context).chatCache.watchChats(),
+      onNewChat: _newChat,
+      // TODO: load the chosen chat into the screen (ChatController has no
+      // way to open a saved session yet).
+      onOpenChat: (_) {},
+    );
+  }
+
   Future<void> _onVoiceTap() async {
     final ok = await _voice.toggle(_text);
     if (ok || !mounted) return;
@@ -300,7 +312,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.white,
+      color: AppColors.canvas,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -311,7 +323,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 final location = _locationSubtitle();
                 return ChatHeader(
                   onNewChat: _chat.messages.isEmpty || _chat.loading ? null : _newChat,
-                  onHistory: () {}, // TODO: open chats history
+                  onHistory: _openHistory,
                   location: location,
                   onLocationTap:
                       location == null ? null : _changeRememberedLocation,
@@ -377,9 +389,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
     return ListView.separated(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(17, 28, 17, AppSpacing.l),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.s,
+        AppSpacing.screen,
+        AppSpacing.screen,
+      ),
       itemCount: messages.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 20),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.l),
       itemBuilder: (context, index) {
         final m = messages[index];
         final isLast = index == messages.length - 1;

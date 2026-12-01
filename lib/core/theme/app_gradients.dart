@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_colors.dart';
+
 /// Widget backgrounds from Figma. Each background is a linear gradient
 /// with several soft elliptical radial glows on top.
 /// Rendered by GradientSurface in core/widgets.
@@ -30,7 +32,7 @@ abstract final class AppGradients {
     base: LinearGradient(
       begin: Alignment(-0.83, -1.44),
       end: Alignment(0.83, 1.44),
-      colors: [Color(0xFF53EDC9), Color(0xFF9DE18D), Color(0xFFE1FF48)],
+      colors: [Color(0xFF53C7ED), Color(0xFF9DE18D), Color(0xFFFFFD4B)],
       stops: [0, 0.48, 1],
     ),
     glows: [
@@ -97,6 +99,20 @@ abstract final class AppGradients {
   static const medicationDue = LinearGradient(
     colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFFD8B8FF)],
     stops: [0, 0.8, 1],
+  );
+
+  /// AI chat: doctor result card (pink to lavender, 120deg as in Figma).
+  static const doctorCard = LinearGradient(
+    begin: Alignment(-1.05, -0.88),
+    end: Alignment(1.05, 0.88),
+    colors: [AppColors.chipGradientStart, AppColors.chipGradientEnd],
+  );
+
+  /// AI chat: history drawer background (99deg as in Figma).
+  static const historyDrawer = LinearGradient(
+    begin: Alignment(-1.36, -0.08),
+    end: Alignment(1.36, 0.08),
+    colors: [AppColors.chipGradientStart, AppColors.chipGradientEnd],
   );
 
   /// AI chat: user message bubble.

@@ -6,6 +6,7 @@ import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
 import '../../data/mood_repository.dart';
 import '../../logic/mood_controller.dart';
+import 'voice_input_button.dart';
 import 'widget_header.dart';
 
 /// "Mood Today": mood picker and note. Selection and note live in
@@ -159,6 +160,7 @@ class _NoteField extends StatelessWidget {
               ),
             ),
           ),
+          const VoiceInputButton(),
         ],
       ),
     );

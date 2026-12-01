@@ -33,6 +33,7 @@ abstract final class AppColors {
   static const feedbackUrgentText = Color(0xFF9F3800);
   static const feedbackInformationBackground = Color(0xFFE7CAFF);
   static const feedbackUnavailableBackground = Color(0xFFDBE5F2);
+  static const feedbackModerateText = Color(0xFF885100);
 
   // Not from Figma, but used in the app for chat links and track lines.
 

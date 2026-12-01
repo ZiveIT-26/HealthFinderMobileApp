@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:health_finder/core/network/chat_models.dart';
 
 import '../../../core/theme/theme.dart';
-import 'chat_header.dart';
 import 'doctor_card.dart';
 
-/// User message: teal bubble aligned to the right.
+/// User message: soft purple bubble aligned to the right.
 class UserBubble extends StatelessWidget {
   const UserBubble({super.key, required this.text});
 
@@ -16,29 +15,28 @@ class UserBubble extends StatelessWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
+        // Figma: text up to 272 wide plus 14 px padding on each side.
+        constraints: const BoxConstraints(maxWidth: 300),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.card, vertical: AppSpacing.m),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.card, vertical: 10),
           decoration: const BoxDecoration(
-            gradient: AppGradients.chatUserBubble,
+            color: AppColors.purpleSoft,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(17),
-              topRight: Radius.circular(17),
-              bottomLeft: Radius.circular(17),
-              bottomRight: Radius.circular(5),
+              topLeft: Radius.circular(AppRadius.field),
+              topRight: Radius.circular(AppRadius.field),
+              bottomLeft: Radius.circular(AppRadius.field),
+              bottomRight: Radius.circular(4),
             ),
           ),
-          child: Text(
-            text,
-            style: AppTextStyles.chatBody.copyWith(color: AppColors.ink),
-          ),
+          child: Text(text, style: AppTextStyles.chatUserBody),
         ),
       ),
     );
   }
 }
 
-/// Assistant reply: sender label, streamed text, doctor cards and a disclaimer.
+/// Assistant reply without a bubble (as in Figma): streamed text, doctor
+/// cards and a disclaimer.
 class AssistantReply extends StatelessWidget {
   const AssistantReply({
     super.key,
@@ -80,15 +78,8 @@ class AssistantReply extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 11,
+      spacing: AppSpacing.m,
       children: [
-        Row(
-          spacing: 7,
-          children: [
-            const ChatAvatar(size: 36, radius: 12),
-            Text('HealthFinder AI', style: AppTextStyles.chatSender),
-          ],
-        ),
         // Before the first token arrives
         if (text.isEmpty && isStreaming && location == null)
           const _TypingIndicator(),
@@ -121,7 +112,7 @@ class _TypingIndicator extends StatelessWidget {
       child: SizedBox(
         width: 18,
         height: 18,
-        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.colorBrand),
+        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.actionPurple),
       ),
     );
   }

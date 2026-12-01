@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/gradient_surface.dart';
+import 'voice_input_button.dart';
 import 'widget_header.dart';
 
 /// "AI Health Assistant": intro text, illustration and a question field.
@@ -79,7 +80,7 @@ class _QuestionField extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       child: Row(
-        spacing: AppSpacing.s,
+        spacing: AppSpacing.xxs,
         children: [
           Expanded(
             child: Text('Type your health question...', style: AppTextStyles.body),
@@ -97,6 +98,7 @@ class _QuestionField extends StatelessWidget {
               color: AppColors.textOnAction,
             ),
           ),
+          VoiceInputButton(onTap: () => context.go(AppRoutes.chat)),
         ],
       ),
     );

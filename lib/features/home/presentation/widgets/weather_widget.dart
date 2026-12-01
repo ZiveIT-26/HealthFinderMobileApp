@@ -66,6 +66,13 @@ class _MetricTile extends StatelessWidget {
         MetricTone.good || MetricTone.neutral => AppGradients.metricGood,
       };
 
+  Color get _valueColor => switch (metric.tone) {
+        MetricTone.low => AppColors.actionBlue,
+        MetricTone.moderate => AppColors.feedbackModerateText,
+        MetricTone.good => AppColors.actionGreen,
+        MetricTone.neutral => AppColors.ink,
+      };
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -86,7 +93,7 @@ class _MetricTile extends StatelessWidget {
           ),
           Text(
             metric.value,
-            style: AppTextStyles.metric,
+            style: AppTextStyles.metric.copyWith(color: _valueColor),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

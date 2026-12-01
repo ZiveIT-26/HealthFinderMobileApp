@@ -62,7 +62,7 @@ class _ProgressCard extends StatelessWidget {
               Text("Today's progress", style: AppTextStyles.body),
               Text(
                 '$taken of $total taken',
-                style: AppTextStyles.label.copyWith(color: AppColors.actionBlue),
+                style: AppTextStyles.label.copyWith(color: AppColors.actionGreen),
               ),
             ],
           ),
@@ -75,7 +75,7 @@ class _ProgressCard extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: total == 0 ? 0 : taken / total,
                 heightFactor: 1,
-                child: const ColoredBox(color: AppColors.actionBlue),
+                child: const ColoredBox(color: AppColors.actionGreen),
               ),
             ),
           ),

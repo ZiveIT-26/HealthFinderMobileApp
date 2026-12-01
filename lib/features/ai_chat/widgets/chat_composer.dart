@@ -17,10 +17,10 @@ class ChatComposer extends StatefulWidget {
     this.onVoiceTap,
     this.isListening = false,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.l,
+      AppSpacing.screen,
+      AppSpacing.s,
+      AppSpacing.screen,
       AppSpacing.m,
-      AppSpacing.l,
-      AppSpacing.card,
     ),
   });
 
@@ -48,8 +48,8 @@ class ChatComposer extends StatefulWidget {
 }
 
 class _ChatComposerState extends State<ChatComposer> {
-  static const _rowHeight = 52.0;
-  static const _fieldRadius = 14.0;
+  static const _rowHeight = 46.0;
+  static const _fieldRadius = AppRadius.field;
 
   late final bool _ownsController = widget.controller == null;
   late final bool _ownsFocusNode = widget.focusNode == null;
@@ -83,12 +83,7 @@ class _ChatComposerState extends State<ChatComposer> {
           final focused = _focusNode.hasFocus;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.m,
-              0,
-              AppSpacing.xs,
-              0,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, 5, 0),
             decoration: BoxDecoration(
               color: AppColors.purpleSoft,
               borderRadius: BorderRadius.circular(_fieldRadius),
@@ -108,7 +103,7 @@ class _ChatComposerState extends State<ChatComposer> {
         },
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
-          spacing: AppSpacing.s,
+          spacing: AppSpacing.xxs,
           children: [
             if (widget.leading != null) widget.leading!,
             Expanded(
@@ -140,7 +135,7 @@ class _ChatComposerState extends State<ChatComposer> {
                     errorBorder: InputBorder.none,
                     focusedErrorBorder: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
                   ),
                 ),
               ),
@@ -195,7 +190,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(10);
+    final radius = BorderRadius.circular(AppRadius.control);
     final isPrimary = style == _ActionStyle.primary;
     final background = isPrimary ? AppColors.actionPurple : AppColors.white;
     final foreground =
@@ -216,7 +211,7 @@ class _ActionButton extends StatelessWidget {
                 : AppColors.purpleSoft,
             onTap: onTap,
             child: SizedBox.square(
-              dimension: 40,
+              dimension: 36,
               child: Icon(icon, size: 20, color: foreground),
             ),
           ),
