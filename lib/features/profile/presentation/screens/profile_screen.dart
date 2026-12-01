@@ -7,6 +7,7 @@ import '../../../../core/formatting/masking.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../medical_card/presentation/widgets/medical_card_hero.dart';
@@ -62,13 +63,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
+            // Real text size, as the settings pages it leads to.
             Expanded(
-              child: StreamBuilder<Profile?>(
-                stream: _profile,
-                builder: (context, profile) => StreamBuilder<PersonalInfo>(
-                  stream: _personalInfo,
-                  builder: (context, personal) =>
-                      _content(profile.data, personal.data?.displayName),
+              child: UnscaledText(
+                child: StreamBuilder<Profile?>(
+                  stream: _profile,
+                  builder: (context, profile) => StreamBuilder<PersonalInfo>(
+                    stream: _personalInfo,
+                    builder: (context, personal) =>
+                        _content(profile.data, personal.data?.displayName),
+                  ),
                 ),
               ),
             ),
