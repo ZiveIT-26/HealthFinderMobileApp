@@ -52,4 +52,7 @@ abstract final class AppColors {
   static const chatBorder = Color.fromARGB(255, 255, 0, 255);
   static const chatPlaceholder = Color.fromARGB(255, 255, 0, 255);
   static const border = Color(0xFFC1DBE5); // Base/Border
+
+  /// Outline of a white text field at rest; on focus it is [actionPurple].
+  static const fieldBorder = Color(0x665F3085); // actionPurple at 40%
 }

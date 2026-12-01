@@ -49,7 +49,7 @@ class ChatComposer extends StatefulWidget {
 }
 
 class _ChatComposerState extends State<ChatComposer> {
-  static const _rowHeight = 46.0;
+  static const _buttonSize = 36.0;
   static const _fieldRadius = AppRadius.field;
 
   late final bool _ownsController = widget.controller == null;
@@ -82,21 +82,21 @@ class _ChatComposerState extends State<ChatComposer> {
         listenable: _focusNode,
         builder: (context, child) {
           final focused = _focusNode.hasFocus;
+          // White field with an outline, darker on focus (as Figma
+          // "Input / Field"): 46 high, 5 px around the 36 px buttons.
           return AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.fromLTRB(AppSpacing.m, 0, 5, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5),
             decoration: BoxDecoration(
-              color: AppColors.purpleSoft,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(_fieldRadius),
             ),
-            // Focus ring painted on top, so it never shifts the layout.
+            // Outline painted on top, so its width never shifts the layout.
             foregroundDecoration: BoxDecoration(
               borderRadius: BorderRadius.circular(_fieldRadius),
               border: Border.all(
-                width: 2,
-                color: focused
-                    ? AppColors.actionPurple
-                    : AppColors.actionPurple.withValues(alpha: 0),
+                width: focused ? 2 : 1.5,
+                color: focused ? AppColors.actionPurple : AppColors.fieldBorder,
               ),
             ),
             child: child,
@@ -109,7 +109,7 @@ class _ChatComposerState extends State<ChatComposer> {
             if (widget.leading != null) widget.leading!,
             Expanded(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _rowHeight),
+                constraints: const BoxConstraints(minHeight: _buttonSize),
                 child: TextField(
                   controller: _controller,
                   focusNode: _focusNode,
@@ -128,7 +128,13 @@ class _ChatComposerState extends State<ChatComposer> {
                     hintStyle: AppTextStyles.body.copyWith(
                       color: AppColors.secondaryText.withValues(alpha: 0.75),
                     ),
+                    // The box around paints the field; the input itself stays
+                    // fully transparent in every state (the app theme fills
+                    // fields white).
                     filled: false,
+                    fillColor: Colors.transparent,
+                    focusColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -136,7 +142,8 @@ class _ChatComposerState extends State<ChatComposer> {
                     errorBorder: InputBorder.none,
                     focusedErrorBorder: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                    // One 20 px line + 8 + 8 = the 36 px button height.
+                    contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                   ),
                 ),
               ),
@@ -194,7 +201,9 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.control);
     final isPrimary = style == _ActionStyle.primary;
-    final background = isPrimary ? AppColors.actionPurple : AppColors.white;
+    // Soft purple, not white: the field itself is white now (same as the
+    // Home voice button).
+    final background = isPrimary ? AppColors.actionPurple : AppColors.purpleSoft;
     final foreground =
         isPrimary ? AppColors.textOnAction : AppColors.actionPurple;
 
@@ -210,7 +219,7 @@ class _ActionButton extends StatelessWidget {
             borderRadius: radius,
             splashColor: isPrimary
                 ? AppColors.actionPurplePressed
-                : AppColors.purpleSoft,
+                : AppColors.actionPurple.withValues(alpha: 0.12),
             onTap: onTap,
             child: SizedBox.square(
               dimension: 36,
