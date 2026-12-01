@@ -99,7 +99,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           size: AppButtonSize.large,
           expanded: true,
           foregroundColor: AppColors.actionPink,
-          onTap: () => confirmDeleteMyData(context),
+          onTap: () => confirmDeleteAccount(context),
         ),
       ],
     );

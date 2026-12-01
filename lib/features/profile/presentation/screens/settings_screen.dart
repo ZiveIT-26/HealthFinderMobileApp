@@ -220,7 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'on this device',
             titleColor: AppColors.actionPink,
             enabled: hasAccount,
-            onTap: () => confirmDeleteMyData(context),
+            onTap: () => confirmDeleteLocalData(context),
             trailing: const Icon(
               Icons.delete_outline,
               size: 20,

@@ -19,7 +19,8 @@ late final AuthController authController;
 /// (the cached profile is refreshed on every sign-in).
 /// Storage and sign-out are done by `AccountService`; this class only adds
 /// the network part and keeps the token in memory for API calls.
-/// The backend issues a 90-day token without refresh, so a 401 signs the user out.
+/// The backend token is valid 90 days after its last use; a 401 (expired or
+/// revoked) signs the user out.
 class AuthController extends ChangeNotifier {
   AuthController(
     this._api,
@@ -109,9 +110,39 @@ class AuthController extends ChangeNotifier {
     _setToken(session.accessToken);
   }
 
-  /// Deletes the profile, chat cache and tokens (see `AccountService.signOut`).
-  /// The medical card stays on the device for the next sign-in.
+  /// Revokes the token on the server (`POST /auth/logout`), then deletes the
+  /// profile, chat cache and tokens (see `AccountService.signOut`). The
+  /// medical card stays on the device for the next sign-in.
+  ///
+  /// The local sign-out happens even if the server cannot be reached: the
+  /// token then simply expires there.
   Future<void> signOut() async {
+    final token = _accessToken;
+    if (token != null) {
+      try {
+        await _api.logout(token);
+      } catch (e) {
+        debugPrint('Server logout failed: $e');
+      }
+    }
+    await _signOutLocally();
+  }
+
+  /// Deletes the account on the server (`DELETE /user`: chats, memories and
+  /// tokens go with it), then all of the user's data on this device.
+  ///
+  /// Throws [AuthException] if the server could not delete it; nothing is
+  /// removed then.
+  Future<void> deleteAccount() async {
+    final token = _accessToken;
+    if (token == null) throw const AuthException('You are not signed in.');
+    await _api.deleteAccount(token);
+    // Also signs out locally; the token is gone on the server already.
+    await _repositories.account.deleteMyData();
+    await _signOutLocally();
+  }
+
+  Future<void> _signOutLocally() async {
     await _repositories.account.signOut();
     _setToken(null);
 
@@ -132,8 +163,9 @@ class AuthController extends ChangeNotifier {
       );
 
   void _onUnauthorized(String rejectedToken) {
-    // Ignore late 401s for a token that has already been replaced.
-    if (_accessToken == rejectedToken) signOut();
+    // Ignore late 401s for a token that has already been replaced. The
+    // server rejected the token, so there is nothing to revoke there.
+    if (_accessToken == rejectedToken) _signOutLocally();
   }
 
   void _setToken(String? token) {
