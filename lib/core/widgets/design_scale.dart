@@ -80,7 +80,8 @@ class UnscaledText extends StatelessWidget {
     final system = media.textScaler.scale(_bodyFontSize) / _bodyFontSize;
     return MediaQuery(
       data: media.copyWith(textScaler: TextScaler.linear(system / scale)),
-      child: child,
+      // Text below is real size already: a nested UnscaledText does nothing.
+      child: _DesignScaleScope(scale: 1, child: child),
     );
   }
 }

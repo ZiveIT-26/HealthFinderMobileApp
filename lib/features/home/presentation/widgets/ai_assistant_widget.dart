@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import 'voice_input_button.dart';
 import 'widget_header.dart';
@@ -103,7 +104,7 @@ class _QuestionField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5),
+      padding: FieldStyle.actionPadding,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.field),

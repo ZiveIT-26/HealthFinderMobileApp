@@ -13,6 +13,10 @@ import 'placeholder_text.dart';
 abstract final class FieldStyle {
   static const height = 46.0;
   static const padding = EdgeInsets.symmetric(horizontal: AppSpacing.m);
+
+  /// Field with 36 px buttons at the end (chat, Home cards, search):
+  /// 5 px around the buttons makes it 46 high, as in Figma.
+  static const actionPadding = EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5);
   static const radius = BorderRadius.all(Radius.circular(AppRadius.field));
 
   static BorderSide border({bool active = false}) => BorderSide(
@@ -45,7 +49,7 @@ class LabeledField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
+      spacing: AppSpacing.s,
       children: [
         Text(label, style: AppTextStyles.fieldLabel),
         child,

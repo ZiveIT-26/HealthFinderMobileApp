@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 import 'grouped_card.dart';
-import 'placeholder_text.dart';
 
 /// One row of a [GroupedCard]: title, optional subtitle and a trailing
 /// widget (switch, value, chevron).
@@ -34,12 +33,12 @@ class CardTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: GroupedCard.tileMinHeight),
       padding: GroupedCard.tilePadding,
       child: Row(
-        spacing: 12,
+        spacing: AppSpacing.m,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
+              spacing: AppSpacing.xxs,
               children: [
                 Text(
                   title,
@@ -64,23 +63,6 @@ class CardTile extends StatelessWidget {
         ignoring: !enabled,
         child: onTap == null ? row : InkWell(onTap: onTap, child: row),
       ),
-    );
-  }
-}
-
-/// Row of an empty list: "Nothing added".
-class EmptyCardTile extends StatelessWidget {
-  const EmptyCardTile({super.key, this.text = 'Nothing added'});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: GroupedCard.tileMinHeight),
-      padding: GroupedCard.tilePadding,
-      alignment: Alignment.centerLeft,
-      child: PlaceholderText(text),
     );
   }
 }

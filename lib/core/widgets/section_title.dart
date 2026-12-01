@@ -15,7 +15,8 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 9, 2, 0),
+      // Extra space above: 16 (list gap) + 8 between sections.
+      padding: const EdgeInsets.fromLTRB(2, AppSpacing.s, 2, 0),
       child: Row(
         spacing: AppSpacing.m,
         children: [

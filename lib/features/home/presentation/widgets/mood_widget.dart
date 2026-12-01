@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/design_scale.dart';
+import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
 import '../../data/mood_repository.dart';
@@ -120,7 +121,7 @@ class _NoteField extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5),
+      padding: FieldStyle.actionPadding,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.field),

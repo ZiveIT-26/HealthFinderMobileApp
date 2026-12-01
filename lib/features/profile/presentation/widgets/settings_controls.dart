@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/card_tile.dart';
+import '../../../../core/widgets/design_scale.dart';
 
 /// Row with a switch. Tapping anywhere on the row toggles it.
 class SettingsSwitchTile extends StatelessWidget {
@@ -59,7 +60,7 @@ class SettingsValueTile extends StatelessWidget {
       onTap: onTap,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 2,
+        spacing: AppSpacing.xxs,
         children: [
           Text(value, style: AppTextStyles.detailRowValue),
           const Icon(Icons.chevron_right, size: 20, color: AppColors.ink),
@@ -127,11 +128,18 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
     // list then scrolls instead of overflowing.
     isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     ),
-    builder: (context) => SafeArea(
+    // Real text size, as the pages that open it.
+    builder: (context) => UnscaledText(
+      child: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.l, 0, AppSpacing.l, AppSpacing.l),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          0,
+          AppSpacing.screen,
+          AppSpacing.screen,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,6 +168,7 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
           ],
         ),
       ),
+      ),
     ),
   );
 }
@@ -184,9 +193,9 @@ class _OptionRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.field),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.m),
           child: Row(
-            spacing: 12,
+            spacing: AppSpacing.m,
             children: [
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,

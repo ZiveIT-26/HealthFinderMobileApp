@@ -1,34 +1,79 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/card_tile.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/grouped_card.dart';
+import '../../../../core/widgets/placeholder_text.dart';
 import '../../../../core/widgets/section_title.dart';
 
-/// One list of the medical card (allergies, contacts...): title with an
-/// "add" button and a card with one row per item, or "Nothing added".
+/// One list of the medical card (allergies, contacts...), as in the
+/// onboarding: title, the entries in one card (a `CardTile` per item, tap to
+/// edit) or "Nothing added", and an "Add" button.
 class MedicalListSection extends StatelessWidget {
-  const MedicalListSection({super.key, required this.title, required this.items});
+  const MedicalListSection({
+    super.key,
+    required this.title,
+    required this.addLabel,
+    required this.onAdd,
+    required this.items,
+  });
 
   final String title;
+
+  /// "Add allergy or intolerance".
+  final String addLabel;
+  final VoidCallback onAdd;
   final List<Widget> items;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      // Same gaps as the rest of the page (SectionList).
+      spacing: AppSpacing.l,
       children: [
-        SectionTitle(
-          title,
-          // Same button as "New chat" in the chat header.
-          // TODO: open the add form once list items are editable.
-          trailing: AppButton.icon(const Icon(Icons.add), onTap: () {}, tooltip: 'Add'),
-        ),
-        GroupedCard(
-          children: items.isEmpty ? const [EmptyCardTile()] : items,
-        ),
+        SectionTitle(title),
+        if (items.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2),
+            child: PlaceholderText('Nothing added'),
+          )
+        else
+          GroupedCard(children: items),
+        _AddButton(addLabel, onTap: onAdd),
       ],
+    );
+  }
+}
+
+/// White outlined "+ Add ..." button under a list.
+class _AddButton extends StatelessWidget {
+  const _AddButton(this.label, {required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.white,
+      shape: FieldStyle.shape(),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: FieldStyle.radius,
+        child: SizedBox(
+          height: FieldStyle.height,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: AppSpacing.s,
+            children: [
+              const AppIcon(AppIcons.plus, size: 20, color: AppColors.colorBrand),
+              Text(label, style: AppTextStyles.label.copyWith(color: AppColors.colorBrand)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

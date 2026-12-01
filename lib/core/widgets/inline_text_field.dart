@@ -21,6 +21,7 @@ class InlineTextField extends StatefulWidget {
     this.inputFormatters,
     this.suffix,
     this.prefill,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   /// Phone number field that starts with the Slovak code.
@@ -34,7 +35,8 @@ class InlineTextField extends StatefulWidget {
         keyboardType = TextInputType.phone,
         inputFormatters = null,
         suffix = null,
-        prefill = '+421 ';
+        prefill = '+421 ',
+        textCapitalization = TextCapitalization.none;
 
   final TextEditingController controller;
 
@@ -52,6 +54,9 @@ class InlineTextField extends StatefulWidget {
   /// Put into an empty field when it gets focus, removed again if nothing
   /// was typed after it.
   final String? prefill;
+
+  /// For names and free text: capital first letter of sentences or words.
+  final TextCapitalization textCapitalization;
 
   @override
   State<InlineTextField> createState() => _InlineTextFieldState();
@@ -104,6 +109,7 @@ class _InlineTextFieldState extends State<InlineTextField> {
         textAlign: widget.textAlign,
         maxLines: widget.maxLines,
         keyboardType: widget.keyboardType,
+        textCapitalization: widget.textCapitalization,
         inputFormatters: widget.inputFormatters,
         style: alignedRight
             ? AppTextStyles.detailRowValue

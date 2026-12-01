@@ -10,7 +10,10 @@ class GroupedCard extends StatelessWidget {
 
   final List<Widget> children;
 
-  static const tilePadding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
+  static const tilePadding = EdgeInsets.symmetric(
+    horizontal: AppSpacing.card,
+    vertical: AppSpacing.m,
+  );
   static const tileMinHeight = 56.0;
 
   @override
@@ -23,8 +26,8 @@ class GroupedCard extends StatelessWidget {
               const Divider(
                 height: 1,
                 thickness: 1,
-                indent: 14,
-                endIndent: 14,
+                indent: AppSpacing.card,
+                endIndent: AppSpacing.card,
                 color: AppColors.colorSoft,
               ),
             children[i],

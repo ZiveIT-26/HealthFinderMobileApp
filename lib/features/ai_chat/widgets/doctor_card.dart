@@ -35,7 +35,7 @@ class DoctorCard extends StatelessWidget {
             children: [
               Container(
                 // Figma: 20 px glyph in a 24 px icon box.
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.m),
                 decoration: const BoxDecoration(
                   color: AppColors.white,
                   shape: BoxShape.circle,

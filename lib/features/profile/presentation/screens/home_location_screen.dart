@@ -10,6 +10,7 @@ import '../../../../core/location/location_service.dart';
 import '../../../../core/location/show_location_problem.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../data/models/personal_info.dart';
 
@@ -217,7 +218,8 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
                       ),
                     ),
             ),
-            if (_ready) _buildPanel(),
+            // Real text size, as the other settings pages.
+            if (_ready) UnscaledText(child: _buildPanel()),
           ],
         ),
       ),

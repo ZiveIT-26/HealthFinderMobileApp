@@ -86,6 +86,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final preferences = SettingsScope.of(context);
     return DetailPage(
       title: 'Settings',
+      realTextSize: true,
       body: StreamBuilder<UserSettings>(
         stream: _settings,
         builder: (context, settings) => StreamBuilder<bool>(

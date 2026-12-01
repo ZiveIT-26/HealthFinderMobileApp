@@ -4,6 +4,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../data/models/chat_cache.dart';
 
 /// Slides the chats history in from the left (Figma "Chat · History drawer").
@@ -150,7 +151,7 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5),
+      padding: FieldStyle.actionPadding,
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(AppRadius.field),

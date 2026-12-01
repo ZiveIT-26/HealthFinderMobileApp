@@ -81,6 +81,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
     final info = draft;
     return DetailPage(
       title: 'Personal Information',
+      realTextSize: true,
       action: saveButton,
       body: SectionList(
         children: [
