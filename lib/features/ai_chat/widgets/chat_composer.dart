@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_icon.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -146,7 +147,7 @@ class _ChatComposerState extends State<ChatComposer> {
               builder: (context, value, _) {
                 final hasText = value.text.trim().isNotEmpty;
                 return _ActionButton(
-                  icon: Icons.arrow_forward,
+                  icon: const AppIcon(AppIcons.send),
                   tooltip: 'Send',
                   style: _ActionStyle.primary,
                   onTap: widget.enabled && hasText ? _submit : null,
@@ -157,8 +158,8 @@ class _ChatComposerState extends State<ChatComposer> {
             if (widget.onVoiceTap != null)
               _ActionButton(
                 icon: widget.isListening
-                    ? Icons.stop_rounded
-                    : Icons.mic_none_rounded,
+                    ? const Icon(Icons.stop_rounded)
+                    : const AppIcon(AppIcons.mic),
                 tooltip: widget.isListening ? 'Stop recording' : 'Voice input',
                 style: widget.isListening
                     ? _ActionStyle.primary
@@ -183,7 +184,8 @@ class _ActionButton extends StatelessWidget {
     required this.style,
   });
 
-  final IconData icon;
+  /// [Icon] or AppIcon; color and size come from the button.
+  final Widget icon;
   final String tooltip;
   final VoidCallback? onTap;
   final _ActionStyle style;
@@ -212,7 +214,10 @@ class _ActionButton extends StatelessWidget {
             onTap: onTap,
             child: SizedBox.square(
               dimension: 36,
-              child: Icon(icon, size: 20, color: foreground),
+              child: IconTheme(
+                data: IconThemeData(size: 20, color: foreground),
+                child: icon,
+              ),
             ),
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../data/models/chat_cache.dart';
 
 /// Slides the chats history in from the left (Figma "Chat · History drawer").
@@ -95,7 +96,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                   children: [
                     Expanded(child: Text('Chats', style: AppTextStyles.chatHeaderTitle)),
                     AppButton.icon(
-                      Icons.close,
+                      const AppIcon(AppIcons.close),
                       size: AppButtonSize.compact,
                       tooltip: 'Close',
                       onTap: () => Navigator.of(context).pop(),
@@ -104,7 +105,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
                 ),
                 AppButton.text(
                   'New chat',
-                  leading: const Icon(Icons.add),
+                  leading: const AppIcon(AppIcons.plus),
                   size: AppButtonSize.compact,
                   expanded: true,
                   onTap: widget.onNewChat,
@@ -175,7 +176,7 @@ class _SearchField extends StatelessWidget {
                 color: AppColors.actionPurple,
                 borderRadius: BorderRadius.all(Radius.circular(AppRadius.control)),
               ),
-              child: Icon(Icons.search, size: 20, color: AppColors.textOnAction),
+              child: AppIcon(AppIcons.search, size: 20, color: AppColors.textOnAction),
             ),
           ),
         ],

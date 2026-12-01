@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import 'voice_input_button.dart';
 import 'widget_header.dart';
@@ -92,8 +93,8 @@ class _QuestionField extends StatelessWidget {
               color: AppColors.actionPurple,
               borderRadius: BorderRadius.circular(AppRadius.control),
             ),
-            child: const Icon(
-              Icons.arrow_forward,
+            child: const AppIcon(
+              AppIcons.send,
               size: 20,
               color: AppColors.textOnAction,
             ),

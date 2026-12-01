@@ -52,7 +52,7 @@ enum AppButtonSize {
 ///
 /// // Shortcuts
 /// AppButton.text('Book', onTap: ...)
-/// AppButton.icon(Icons.add, tooltip: 'Add', onTap: ...)
+/// AppButton.icon(const AppIcon(AppIcons.plus), tooltip: 'Add', onTap: ...)
 /// ```
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -101,9 +101,10 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  /// Icon-only (square) shortcut.
+  /// Icon-only (square) shortcut. [icon] is an [Icon] or an AppIcon; it
+  /// takes the button's color and size from [IconTheme].
   factory AppButton.icon(
-    IconData icon, {
+    Widget icon, {
     Key? key,
     VoidCallback? onTap,
     AppButtonVariant variant = AppButtonVariant.filled,
@@ -114,7 +115,7 @@ class AppButton extends StatelessWidget {
   }) {
     return AppButton(
       key: key,
-      leading: Icon(icon),
+      leading: icon,
       onTap: onTap,
       variant: variant,
       size: size,

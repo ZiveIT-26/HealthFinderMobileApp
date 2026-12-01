@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Soft purple 36 x 36 microphone button used inside Home input fields.
 class VoiceInputButton extends StatelessWidget {
@@ -19,7 +20,7 @@ class VoiceInputButton extends StatelessWidget {
         onTap: onTap,
         child: const SizedBox.square(
           dimension: 36,
-          child: Icon(Icons.mic_none_rounded, size: 20, color: AppColors.actionPurple),
+          child: AppIcon(AppIcons.mic, size: 20, color: AppColors.actionPurple),
         ),
       ),
     );

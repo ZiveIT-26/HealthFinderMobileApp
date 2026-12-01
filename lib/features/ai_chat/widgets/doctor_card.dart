@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_icon.dart';
 
 /// Doctor-first result card inside the AI chat (Figma "Chat / Doctor card").
 class DoctorCard extends StatelessWidget {
@@ -33,14 +34,15 @@ class DoctorCard extends StatelessWidget {
             spacing: AppSpacing.m,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                // Figma: 20 px glyph in a 24 px icon box.
+                padding: const EdgeInsets.all(12),
                 decoration: const BoxDecoration(
                   color: AppColors.white,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.medical_services_outlined,
-                  size: 24,
+                child: const AppIcon(
+                  AppIcons.doctor,
+                  size: 20,
                   color: AppColors.actionPurplePressed,
                 ),
               ),
@@ -63,16 +65,17 @@ class DoctorCard extends StatelessWidget {
             ],
           ),
           if (doctor.address.isNotEmpty)
-            _InfoLine(icon: Icons.location_on_outlined, text: doctor.address),
+            _InfoLine(icon: const AppIcon(AppIcons.pin), text: doctor.address),
           if (phone != null && phone.isNotEmpty)
             _InfoLine(
-              icon: Icons.phone_outlined,
+              icon: const AppIcon(AppIcons.phone),
               text: phone,
               onTap: () => _launch(context, Uri(scheme: 'tel', path: phone)),
             ),
           if (email != null && email.isNotEmpty)
             _InfoLine(
-              icon: Icons.mail_outline,
+              // No mail icon in the Figma set yet.
+              icon: const Icon(Icons.mail_outline),
               text: email,
               onTap: () => _launch(context, Uri(scheme: 'mailto', path: email)),
             ),
@@ -88,7 +91,7 @@ class DoctorCard extends StatelessWidget {
             Row(
               spacing: AppSpacing.xs,
               children: [
-                const Icon(Icons.shield_outlined, size: 20, color: AppColors.actionPurplePressed),
+                const AppIcon(AppIcons.shield, size: 20, color: AppColors.actionPurplePressed),
                 Flexible(
                   child: Text(
                     'Source: ${website.host} ↗',
@@ -109,7 +112,8 @@ class DoctorCard extends StatelessWidget {
 class _InfoLine extends StatelessWidget {
   const _InfoLine({required this.icon, required this.text, this.onTap});
 
-  final IconData icon;
+  /// [Icon] or AppIcon, tinted by the line.
+  final Widget icon;
   final String text;
   final VoidCallback? onTap;
 
@@ -118,7 +122,10 @@ class _InfoLine extends StatelessWidget {
     final row = Row(
       spacing: AppSpacing.s,
       children: [
-        Icon(icon, size: 20, color: AppColors.actionPurplePressed),
+        IconTheme(
+          data: const IconThemeData(size: 20, color: AppColors.actionPurplePressed),
+          child: icon,
+        ),
         Expanded(child: Text(text, style: AppTextStyles.chatInfo)),
       ],
     );

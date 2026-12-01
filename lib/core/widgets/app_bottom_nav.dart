@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'app_icon.dart';
 
 /// Bottom navigation: Home / Chat / Profile.
 class AppBottomNav extends StatelessWidget {
@@ -14,9 +15,9 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const _items = [
-    (icon: Icons.home_outlined, label: 'Home'),
-    (icon: Icons.chat_bubble_outline, label: 'Chat'),
-    (icon: Icons.person_outline, label: 'Profile'),
+    (icon: AppIcons.home, label: 'Home'),
+    (icon: AppIcons.chat, label: 'Chat'),
+    (icon: AppIcons.profile, label: 'Profile'),
   ];
 
   @override
@@ -58,7 +59,7 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final AppIcons icon;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
@@ -80,7 +81,7 @@ class _NavItem extends StatelessWidget {
             children: [
               SizedBox.square(
                 dimension: 24,
-                child: Icon(icon, size: 20, color: AppColors.ink),
+                child: AppIcon(icon, size: 20, color: AppColors.ink),
               ),
               Text(label, style: AppTextStyles.meta),
             ],

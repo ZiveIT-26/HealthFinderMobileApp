@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:health_finder/core/widgets/app_button.dart';
+import 'package:health_finder/core/widgets/app_icon.dart';
 
 import '../../../core/theme/theme.dart';
 
@@ -41,14 +42,14 @@ class ChatHeader extends StatelessWidget {
         spacing: AppSpacing.m,
         children: [
           AppButton.icon(
-            Icons.history,
+            const AppIcon(AppIcons.history),
             onTap: onHistory,
             size: AppButtonSize.compact,
             tooltip: 'Chats history',
           ),
           Expanded(child: _titleAndLocation()),
           AppButton.icon(
-            Icons.add,
+            const AppIcon(AppIcons.plus),
             onTap: onNewChat,
             size: AppButtonSize.compact,
             tooltip: 'New chat',
