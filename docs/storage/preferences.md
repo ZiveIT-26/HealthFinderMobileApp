@@ -24,6 +24,7 @@ here. Per-account settings and consents are in the local database
 | `lastSeenAppVersion` | string? | `null` | App version at last launch. If changed, show "What's new" or run a one-time migration |
 | `locale` | string? | `null` | UI language. `null` means follow the system |
 | `themeMode` | string? | `null` | Light or dark theme. `null` means follow the system |
+| `grannyMode` | bool | `false` | Granny mode: the simpler, larger variant of the screens. See [docs/granny-mode.md](../granny-mode.md) |
 | **Notifications** | | | |
 | `notificationPermissionAsked` | bool | `false` | Whether the system notification prompt has been shown. It can only be shown once; after that, direct the user to system settings |
 | **Privacy & Data** | | | |

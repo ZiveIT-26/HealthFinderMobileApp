@@ -1,0 +1,133 @@
+# Granny mode
+
+A second variant of the screens for older users: larger text and controls,
+fewer things per screen, simpler flows. Design: Figma page
+"11 · Screen Granymode".
+
+Users see it as **"Easy view"**: that is the only name in the UI (Settings,
+any future texts and translations). "Granny mode" is the internal name for
+code, branches and design, and is never shown to users.
+
+The user turns it on in Settings → App preferences → "Easy view". It is a
+device setting (`AppPreferences.grannyMode`, see
+[storage/preferences.md](storage/preferences.md)), so it is known before
+sign-in and shared by every account on the phone.
+
+- [How it works](#how-it-works)
+- [Adding a granny variant of a screen](#adding-a-granny-variant-of-a-screen)
+- [What to reuse, what not to copy](#what-to-reuse-what-not-to-copy)
+- [Branches](#branches)
+- [Checklist](#checklist)
+
+## How it works
+
+| File | Role |
+|---|---|
+| `lib/core/storage/app_preferences.dart` | `grannyMode` / `setGrannyMode`: the stored switch |
+| `lib/core/mode/mode_variant.dart` | `ModeVariant` widget and `context.isGrannyMode` |
+| `lib/core/router/app_router.dart` | Every screen is built through `ModeVariant` |
+| `lib/features/profile/presentation/screens/settings_screen.dart` | The switch in Settings |
+
+`ModeVariant` builds the granny variant when the mode is on and the screen
+has one, otherwise the standard screen. A screen without a granny variant
+looks the same in both modes, so variants can be added one by one.
+
+Switching the mode rebuilds the open screens at once (`SettingsScope`
+notifies them). The state of a screen that changes variant is lost (for
+example, an unsaved form), the data in the database is not.
+
+## Adding a granny variant of a screen
+
+Example: Home.
+
+1. **Create the screen** next to the standard one, in a `granny/` folder:
+
+   ```
+   lib/features/home/presentation/screens/granny/home_granny_screen.dart
+   ```
+
+   Class name: the standard name + `Granny`: `HomeGrannyScreen`.
+   Widgets used only by the granny variant go to
+   `lib/features/home/presentation/widgets/granny/`.
+
+2. **Plug it into the router** (`app_router.dart`), in the existing
+   `ModeVariant` of the route:
+
+   ```dart
+   GoRoute(
+     path: AppRoutes.home,
+     builder: (context, state) => ModeVariant(
+       standard: (_) => const HomeScreen(),
+       granny: (_) => const HomeGrannyScreen(),
+     ),
+   ),
+   ```
+
+   Do not add new routes or route names for the variant: links,
+   `context.go(...)` and the bottom navigation keep working in both modes.
+
+3. **Inside shared widgets** (a card or a row used by both variants), branch
+   on `context.isGrannyMode` only for small differences (a size, a hidden
+   line). When the differences grow, make a separate granny widget instead.
+
+   ```dart
+   final big = context.isGrannyMode;
+   Text(title, style: big ? AppTextStyles.title : AppTextStyles.label);
+   ```
+
+4. **Update this file**: add the screen to the [list below](#screens).
+
+## What to reuse, what not to copy
+
+The granny variant is a different layout over the same app.
+
+| Reuse as is | Write anew |
+|---|---|
+| Repositories, controllers, models (`MedicalCardRepository`, `MoodController`, ...) | The screen layout |
+| Routes, navigation, `DetailPage`, `SectionList` | Granny-only widgets in `widgets/granny/` |
+| Form widgets (`LabeledField`, `ChoiceGroup`, `PickerField`), sheets | |
+| Tokens: `AppColors`, `AppSpacing`, `AppRadius`, `AppTextStyles` | New tokens only when the design needs sizes that do not exist yet; add them to the token files, not into the screen |
+
+Never copy a whole standard screen with its logic into the granny one: the
+logic would then have to be fixed twice. If both variants need the same
+logic, move it to a controller first and use it from both.
+
+Text: screens of both variants use real text size where the standard screen
+does (`UnscaledText`, `DetailPage(realTextSize: true)`), see
+`lib/core/widgets/design_scale.dart`.
+
+## Branches
+
+- `feature/granny-mode` is the base: the switch, `ModeVariant` and this
+  document. It is merged into `main` once the base is reviewed.
+- One branch per screen variant, from `feature/granny-mode`:
+  `feature/granny-<screen>` (`feature/granny-home`,
+  `feature/granny-chat`, ...).
+- A screen branch changes its own feature folder, its line in
+  `app_router.dart` and its line in [Screens](#screens). Changes to shared
+  code (`core/`, tokens) go to `feature/granny-mode` first, so the other
+  screen branches get them too.
+- Before opening a pull request, merge the current `feature/granny-mode`
+  into the screen branch; the pull request targets `feature/granny-mode`.
+
+## Checklist
+
+- [ ] The screen is in `screens/granny/`, named `<Name>GrannyScreen`
+- [ ] It reads and writes through the same repositories/controllers as the
+      standard one; no copied logic
+- [ ] Plugged in through `granny:` of the route's `ModeVariant`; no new route
+- [ ] Turning the mode on and off on that screen works
+- [ ] Added to [Screens](#screens)
+
+## Screens
+
+| Screen | Standard | Granny variant |
+|---|---|---|
+| Home | `HomeScreen` | — |
+| AI chat | `AiChatScreen` | — |
+| Clinic details | `ClinicDetailsScreen` | — |
+| Profile | `ProfileScreen` | — |
+| Medical card | `MedicalCardScreen` | — |
+| Personal information | `PersonalInfoScreen` | — |
+| Settings | `SettingsScreen` | — |
+| Home location | `HomeLocationScreen` | — |

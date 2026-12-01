@@ -141,6 +141,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
         ),
+        // Device setting; switches screens to their granny variant
+        // (ModeVariant, docs/granny-mode.md).
+        GroupedCard(children: [
+          SettingsSwitchTile(
+            // Shown to users as "Easy view"; "Granny mode" is the internal name.
+            title: 'Easy view',
+            subtitle: 'Larger text and simpler screens',
+            value: preferences.grannyMode,
+            onChanged: preferences.setGrannyMode,
+          ),
+        ]),
         const SectionTitle('Notifications'),
         GroupedCard(children: [
           SettingsSwitchTile(

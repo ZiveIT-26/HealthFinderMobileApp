@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
+import '../mode/mode_variant.dart';
 import '../../features/ai_chat/screens/ai_chat_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/clinics/presentation/screens/clinic_details_screen.dart';
@@ -13,6 +14,9 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
+
+// Every screen goes through ModeVariant: its Granny mode variant is added
+// there (docs/granny-mode.md). The login stays the same in both modes.
 
 /// Root navigator. Routes with parentNavigatorKey: _rootKey
 /// open above the bottom navigation (without it).
@@ -37,7 +41,9 @@ final appRouter = GoRouter(
     // Above the tabs (no bottom navigation).
     GoRoute(
       path: AppRoutes.homeLocation,
-      builder: (context, state) => const HomeLocationScreen(),
+      builder: (context, state) => ModeVariant(
+        standard: (_) => const HomeLocationScreen(),
+      ),
     ),
     // Three tabs with bottom navigation. Each tab keeps its own state.
     StatefulShellRoute.indexedStack(
@@ -48,7 +54,9 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.home,
-              builder: (context, state) => const HomeScreen(),
+              builder: (context, state) => ModeVariant(
+                standard: (_) => const HomeScreen(),
+              ),
             ),
           ],
         ),
@@ -56,13 +64,17 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.chat,
-              builder: (context, state) => const AiChatScreen(),
+              builder: (context, state) => ModeVariant(
+                standard: (_) => const AiChatScreen(),
+              ),
               routes: [
                 GoRoute(
                   path: 'clinic/:clinicId',
                   parentNavigatorKey: _rootKey,
-                  builder: (context, state) => ClinicDetailsScreen(
-                    clinicId: state.pathParameters['clinicId']!,
+                  builder: (context, state) => ModeVariant(
+                    standard: (_) => ClinicDetailsScreen(
+                      clinicId: state.pathParameters['clinicId']!,
+                    ),
                   ),
                 ),
               ],
@@ -73,22 +85,30 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.profile,
-              builder: (context, state) => const ProfileScreen(),
+              builder: (context, state) => ModeVariant(
+                standard: (_) => const ProfileScreen(),
+              ),
               routes: [
                 GoRoute(
                   path: 'medical-card',
                   parentNavigatorKey: _rootKey,
-                  builder: (context, state) => const MedicalCardScreen(),
+                  builder: (context, state) => ModeVariant(
+                    standard: (_) => const MedicalCardScreen(),
+                  ),
                 ),
                 GoRoute(
                   path: 'personal-info',
                   parentNavigatorKey: _rootKey,
-                  builder: (context, state) => const PersonalInfoScreen(),
+                  builder: (context, state) => ModeVariant(
+                    standard: (_) => const PersonalInfoScreen(),
+                  ),
                 ),
                 GoRoute(
                   path: 'settings',
                   parentNavigatorKey: _rootKey,
-                  builder: (context, state) => const SettingsScreen(),
+                  builder: (context, state) => ModeVariant(
+                    standard: (_) => const SettingsScreen(),
+                  ),
                 ),
               ],
             ),
