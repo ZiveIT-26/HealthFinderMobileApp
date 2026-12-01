@@ -13,7 +13,6 @@ import '../../../medical_card/presentation/widgets/medical_card_hero.dart';
 import '../../data/models/personal_info.dart';
 import '../../data/models/profile.dart';
 import '../../data/profile_mock_data.dart';
-import '../widgets/account_actions.dart';
 import '../widgets/profile_sections.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -84,23 +83,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SectionTitle(group.title),
           for (final item in group.items) SettingsRow(item: item),
         ],
-      ],
-      belowFold: [
-        AppButton.text(
-          'Sign out',
-          variant: AppButtonVariant.soft,
-          size: AppButtonSize.large,
-          expanded: true,
-          onTap: authController.signOut,
-        ),
-        AppButton.text(
-          'Delete account',
-          variant: AppButtonVariant.soft,
-          size: AppButtonSize.large,
-          expanded: true,
-          foregroundColor: AppColors.actionPink,
-          onTap: () => confirmDeleteMyData(context),
-        ),
       ],
     );
   }

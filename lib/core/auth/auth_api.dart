@@ -18,6 +18,35 @@ class AuthApi {
   /// POST /auth/test-login: works only when the backend has TEST_AUTH_ENABLED=true.
   Future<AuthSession> signInForTesting() => _post('/auth/test-login', null);
 
+  /// POST /auth/logout: revokes [accessToken] on the server.
+  Future<void> logout(String accessToken) =>
+      _authorized('POST', '/auth/logout', accessToken);
+
+  /// DELETE /user: deletes the account with its chats, memories and tokens.
+  Future<void> deleteAccount(String accessToken) =>
+      _authorized('DELETE', '/user', accessToken);
+
+  /// A call with the user's token. Throws [AuthException] on any failure.
+  ///
+  /// Not through `AuthorizedClient`: its 401 handler signs out, which would
+  /// call [logout] again.
+  Future<void> _authorized(String method, String path, String accessToken) async {
+    final request = http.Request(method, Uri.parse('$baseUrl$path'))
+      ..headers['Authorization'] = 'Bearer $accessToken';
+    final http.Response res;
+    try {
+      res = await http.Response.fromStream(await request.send());
+    } on http.ClientException catch (e) {
+      debugPrint('Auth request $method $path failed: $e');
+      throw const AuthException('Could not reach the server. Check your connection.');
+    }
+
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      debugPrint('Auth request $method $path: ${res.statusCode} ${res.body}');
+      throw const AuthException('Oops, something went wrong. Please try again later.');
+    }
+  }
+
   Future<AuthSession> _post(String path, Map<String, dynamic>? body) async {
     final http.Response res;
     try {
