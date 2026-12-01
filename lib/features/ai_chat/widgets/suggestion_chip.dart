@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_icon.dart';
 
 class SuggestionChip extends StatelessWidget {
   const SuggestionChip({super.key, required this.label, required this.onTap});
@@ -42,8 +43,8 @@ class SuggestionChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.xs,
               children: [
-                const Icon(
-                  Icons.auto_awesome_outlined,
+                const AppIcon(
+                  AppIcons.sparkle,
                   size: 20,
                   color: AppColors.actionPurple,
                 ),

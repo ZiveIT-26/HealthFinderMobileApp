@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,6 +14,15 @@ import 'widget_header.dart';
 class AiAssistantWidget extends StatelessWidget {
   const AiAssistantWidget({super.key});
 
+  /// Illustration size and its offset from the right edge (Figma).
+  static const _imageWidth = 148.0;
+  static const _imageHeight = 145.0;
+  static const _imageRight = 4.0;
+
+  /// Intro text width and the card's content width in Figma.
+  static const _textWidth = 232.0;
+  static const _figmaContentWidth = 362.0;
+
   @override
   Widget build(BuildContext context) {
     return GradientSurface(
@@ -24,43 +35,60 @@ class AiAssistantWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.m,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Painted first so the header button stays on top of it.
-              Positioned(
-                top: -17,
-                right: 4,
-                width: 148,
-                height: 145,
-                child: Image.asset(
-                  'assets/illustrations/ai_assistant.png',
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.medium,
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.xxs,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              // The intro text keeps its Figma share of the card width, and
+              // shrinks with it on narrower cards so it never covers the
+              // illustration.
+              final textScale =
+                  math.min(1.0, constraints.maxWidth / _figmaContentWidth);
+              return Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  WidgetHeader(
-                    title: 'AI Health Assistant',
-                    // Switches to the Chat tab (bottom navigation updates too).
-                    action: WidgetArrowButton(
-                      color: AppColors.actionPurple,
-                      onTap: () => context.go(AppRoutes.chat),
+                  // Painted first so the header button stays on top of it.
+                  Positioned(
+                    top: -17,
+                    right: _imageRight,
+                    width: _imageWidth,
+                    height: _imageHeight,
+                    child: Image.asset(
+                      'assets/illustrations/ai_assistant.png',
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.medium,
                     ),
                   ),
-                  SizedBox(
-                    width: 232,
-                    child: Text(
-                      'Ask about symptoms, find clinics, or get health information.',
-                      style: AppTextStyles.body,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: AppSpacing.xxs,
+                    children: [
+                      WidgetHeader(
+                        title: 'AI Health Assistant',
+                        // Switches to the Chat tab (bottom navigation updates too).
+                        action: WidgetArrowButton(
+                          color: AppColors.actionPurple,
+                          onTap: () => context.go(AppRoutes.chat),
+                        ),
+                      ),
+                      SizedBox(
+                        width: _textWidth * textScale,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: SizedBox(
+                            width: _textWidth,
+                            // Line break as in Figma.
+                            child: Text(
+                              'Ask about symptoms, find clinics,\nor get health information.',
+                              style: AppTextStyles.body,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
+              );
+            },
           ),
           const _QuestionField(),
         ],

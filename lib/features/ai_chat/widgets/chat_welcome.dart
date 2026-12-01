@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/gradient_surface.dart';
-import 'home_scaled.dart';
 
 /// Hero card shown at the top while the conversation is empty
 /// (Figma: Chat / Welcome hero). The mascot head overlaps the card's
 /// top-left corner and the tail its bottom-right corner.
-///
-/// Scaled like the Home screen, see [HomeScaled].
 class ChatGreeting extends StatelessWidget {
   const ChatGreeting({super.key});
 
@@ -44,7 +42,7 @@ class ChatGreeting extends StatelessWidget {
         AppSpacing.l,
         0,
       ),
-      child: HomeScaled(child: _hero()),
+      child: _hero(),
     );
   }
 
@@ -148,7 +146,7 @@ class _DisclaimerPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
         children: [
-          const Icon(Icons.shield_outlined, size: 20, color: AppColors.actionPurple),
+          const AppIcon(AppIcons.shield, size: 20, color: AppColors.actionPurple),
           Text('Not a diagnosis · Emergencies: 112', style: AppTextStyles.meta),
         ],
       ),

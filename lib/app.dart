@@ -5,6 +5,7 @@ import 'core/router/app_router.dart';
 import 'core/storage/app_preferences.dart';
 import 'core/storage/settings_scope.dart';
 import 'core/theme/theme.dart';
+import 'core/widgets/design_scale.dart';
 
 class App extends StatelessWidget {
   const App({super.key, required this.preferences, required this.repositories});
@@ -23,6 +24,8 @@ class App extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           routerConfig: appRouter,
+          // One scale for every screen, dialog and sheet.
+          builder: (context, child) => DesignScale(child: child!),
         ),
       ),
     );

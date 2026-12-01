@@ -20,7 +20,8 @@ enum AppIcons {
   pin,
   clock,
   phone,
-  shield;
+  shield,
+  sparkle;
 
   const AppIcons([this._file]);
 
