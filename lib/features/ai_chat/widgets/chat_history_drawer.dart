@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/design_scale.dart';
 import '../data/models/chat_cache.dart';
 
 /// Slides the chats history in from the left (Figma "Chat · History drawer").
@@ -158,14 +159,16 @@ class _SearchField extends StatelessWidget {
         spacing: AppSpacing.s,
         children: [
           Expanded(
-            child: TextField(
-              controller: controller,
-              style: AppTextStyles.body.copyWith(color: AppColors.ink),
-              cursorColor: AppColors.actionPurple,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration.collapsed(
-                hintText: 'Search chats',
-                hintStyle: AppTextStyles.body,
+            child: UnscaledText(
+              child: TextField(
+                controller: controller,
+                style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                cursorColor: AppColors.actionPurple,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration.collapsed(
+                  hintText: 'Search chats',
+                  hintStyle: AppTextStyles.body,
+                ),
               ),
             ),
           ),

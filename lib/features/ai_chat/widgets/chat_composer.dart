@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/design_scale.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -110,40 +111,43 @@ class _ChatComposerState extends State<ChatComposer> {
             Expanded(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _buttonSize),
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  enabled: widget.enabled,
-                  minLines: widget.minLines,
-                  maxLines: widget.maxLines,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  textAlignVertical: TextAlignVertical.center,
-                  cursorColor: AppColors.actionPurple,
-                  style: AppTextStyles.body.copyWith(color: AppColors.ink),
-                  decoration: InputDecoration(
-                    hintText: widget.isListening
-                        ? widget.listeningHintText
-                        : widget.hintText,
-                    hintStyle: AppTextStyles.body.copyWith(
-                      color: AppColors.secondaryText.withValues(alpha: 0.75),
+                // Typed text keeps its real size, like the messages.
+                child: UnscaledText(
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    enabled: widget.enabled,
+                    minLines: widget.minLines,
+                    maxLines: widget.maxLines,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    textAlignVertical: TextAlignVertical.center,
+                    cursorColor: AppColors.actionPurple,
+                    style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                    decoration: InputDecoration(
+                      hintText: widget.isListening
+                          ? widget.listeningHintText
+                          : widget.hintText,
+                      hintStyle: AppTextStyles.body.copyWith(
+                        color: AppColors.secondaryText.withValues(alpha: 0.75),
+                      ),
+                      // The box around paints the field; the input itself stays
+                      // fully transparent in every state (the app theme fills
+                      // fields white).
+                      filled: false,
+                      fillColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isDense: true,
+                      // One 20 px line + 8 + 8 = the 36 px button height.
+                      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                     ),
-                    // The box around paints the field; the input itself stays
-                    // fully transparent in every state (the app theme fills
-                    // fields white).
-                    filled: false,
-                    fillColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    isDense: true,
-                    // One 20 px line + 8 + 8 = the 36 px button height.
-                    contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                   ),
                 ),
               ),

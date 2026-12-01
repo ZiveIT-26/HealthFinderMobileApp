@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:health_finder/core/network/chat_models.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_button.dart';
 import 'doctor_card.dart';
 
 /// User message: soft purple bubble aligned to the right.
@@ -46,6 +48,8 @@ class AssistantReply extends StatelessWidget {
     this.location,
     this.locationTextOffset = 0,
     this.awaitingLocation = false,
+    this.error,
+    this.onRetry,
   });
 
   final String text;
@@ -61,6 +65,12 @@ class AssistantReply extends StatelessWidget {
 
   /// The question in [location] is still open: the reply waits for the user.
   final bool awaitingLocation;
+
+  /// Shown when the reply failed, under what did arrive.
+  final String? error;
+
+  /// Sends the question again; null hides the button (older replies).
+  final VoidCallback? onRetry;
 
   /// The backend streams plain text, so split on blank lines into paragraphs.
   static Iterable<Widget> _paragraphs(String text) => text
@@ -81,7 +91,7 @@ class AssistantReply extends StatelessWidget {
       spacing: AppSpacing.m,
       children: [
         // Before the first token arrives
-        if (text.isEmpty && isStreaming && location == null)
+        if (text.isEmpty && isStreaming && location == null && error == null)
           const _TypingIndicator(),
         ..._paragraphs(text.substring(0, split)),
         if (location != null) ...[
@@ -92,12 +102,79 @@ class AssistantReply extends StatelessWidget {
           ..._paragraphs(text.substring(split)),
         ],
         for (final doctor in doctors) DoctorCard(doctor: doctor),
-        if (!isStreaming && text.isNotEmpty)
+        if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
+        if (!isStreaming && text.isNotEmpty && error == null)
           Text(
             'Not medical advice. Consult a professional.',
             style: AppTextStyles.chatFootnote,
           ),
       ],
+    );
+  }
+}
+
+/// Why the reply failed, written like a reply of the assistant (no bubble):
+/// the message, emergency numbers to call and a "Try again" button.
+class _ReplyError extends StatelessWidget {
+  const _ReplyError({required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
+      children: [
+        Text(message, style: AppTextStyles.chatBody),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text("If it's urgent, call ", style: AppTextStyles.chatBody),
+            const _CallLink('112'),
+            Text(' (emergency) or ', style: AppTextStyles.chatBody),
+            const _CallLink('155'),
+            Text(' (ambulance).', style: AppTextStyles.chatBody),
+          ],
+        ),
+        if (onRetry != null)
+          AppButton.text(
+            'Try again',
+            variant: AppButtonVariant.soft,
+            size: AppButtonSize.compact,
+            onTap: onRetry,
+          ),
+      ],
+    );
+  }
+}
+
+/// Phone number that opens the dialer.
+class _CallLink extends StatelessWidget {
+  const _CallLink(this.number);
+
+  final String number;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      label: 'Call $number',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => launchUrl(Uri(scheme: 'tel', path: number)),
+        child: Text(
+          number,
+          style: AppTextStyles.chatBody.copyWith(
+            color: AppColors.chatLink,
+            fontWeight: FontWeight.w600,
+            decoration: TextDecoration.underline,
+            decorationColor: AppColors.chatLink,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -12,10 +12,12 @@ import 'package:health_finder/features/ai_chat/widgets/voice_input_contoller.dar
 import '../../../core/data/repositories.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/location/show_location_problem.dart';
+import '../../../core/network/chat_errors.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/settings_scope.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/design_scale.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../widgets/chat_composer.dart';
@@ -282,9 +284,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       debugPrint('Could not send the location answer: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not send it. Check your connection and try again.'),
-        ),
+        const SnackBar(content: Text(chatErrorText)),
       );
     }
   }
@@ -428,7 +428,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
         final isLast = index == messages.length - 1;
         final request = m.locationRequest;
 
-        return m.isUser
+        final Widget item = m.isUser
             ? UserBubble(text: m.text)
             : AssistantReply(
                 text: m.text,
@@ -436,6 +436,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 isStreaming: _chat.loading && isLast,
                 locationTextOffset: request?.textOffset ?? 0,
                 awaitingLocation: request?.isOpen ?? false,
+                error: m.error,
+                // Only the last reply can be asked again.
+                onRetry: isLast && !_chat.loading ? _chat.retry : null,
                 location: request == null
                     ? null
                     : LocationRequestCard(
@@ -455,6 +458,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
                             _chat.setRemember(request, value),
                       ),
               );
+        // Messages keep their real text size; see [UnscaledText].
+        return UnscaledText(child: item);
       },
     );
   }

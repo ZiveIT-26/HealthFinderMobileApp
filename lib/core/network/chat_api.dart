@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'chat_errors.dart';
 import 'chat_models.dart';
 
 class ChatApi {
@@ -36,7 +37,7 @@ class ChatApi {
 
     // NestJS POST returns 201 by default, so accept any 2xx
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Chat failed: ${res.statusCode} ${res.body}');
+      throw ChatApiException('Chat', res.statusCode, res.body);
     }
 
     final j = jsonDecode(res.body) as Map<String, dynamic>;
@@ -76,7 +77,7 @@ class ChatApi {
 
     if (res.statusCode == 404) throw const LocationRequestExpired();
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Location answer failed: ${res.statusCode} ${res.body}');
+      throw ChatApiException('Location answer', res.statusCode, res.body);
     }
   }
 
@@ -90,7 +91,7 @@ class ChatApi {
 
       final res = await client.send(req);
       if (res.statusCode != 200) {
-        throw Exception('Stream failed: ${res.statusCode}');
+        throw ChatApiException('Stream', res.statusCode);
       }
 
       // bytes -> text -> one line at a time

@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'chat_api.dart';
+import 'chat_errors.dart';
 import 'chat_models.dart';
 
 class Message {
   final bool isUser;
   String text;
   List<Doctor> doctors;
+
+  /// Shown when the reply failed ([chatErrorText]); null if it did not.
+  String? error;
 
   /// Set when the assistant asked where to search during this reply.
   LocationRequest? locationRequest;
@@ -113,7 +117,7 @@ class ChatController extends ChangeNotifier {
             case DoctorsEvent(:final doctors):
               reply.doctors = doctors;
             case ErrorEvent(:final message):
-              reply.text += '\n⚠️ $message';
+              _fail(reply, ChatStreamError(message));
             case LocationRequestEvent(
                 :final requestId,
                 :final reason,
@@ -137,8 +141,8 @@ class ChatController extends ChangeNotifier {
           }
           notifyListeners();
         },
-        onError: (e) {
-          reply.text += '\n⚠️ $e';
+        onError: (Object e) {
+          _fail(reply, e);
           _expireLocationRequest(reply);
           loading = false;
           notifyListeners();
@@ -150,10 +154,27 @@ class ChatController extends ChangeNotifier {
         },
       );
     } catch (e) {
-      reply.text = 'Error: $e';
+      _fail(reply, e);
       loading = false;
       notifyListeners();
     }
+  }
+
+  /// Shows a readable error under [reply]; the details go to the debug log.
+  void _fail(Message reply, Object error) {
+    debugPrint('Chat request failed: $error');
+    reply.error = chatErrorText;
+  }
+
+  /// Asks the last question again after its reply failed.
+  Future<void> retry() async {
+    if (loading || messages.length < 2) return;
+    final failed = messages.last;
+    final question = messages[messages.length - 2];
+    if (failed.isUser || failed.error == null || !question.isUser) return;
+
+    messages.removeRange(messages.length - 2, messages.length);
+    await send(question.text);
   }
 
   /// Marks [request] as being handled (e.g. while the GPS is read), so the
