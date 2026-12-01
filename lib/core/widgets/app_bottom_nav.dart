@@ -28,9 +28,12 @@ class AppBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          // Figma "Home · 90%": 9 px all round at 90%, tabs side by side.
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screen,
+            vertical: AppSpacing.m,
+          ),
           child: Row(
+            spacing: AppSpacing.m,
             children: [
               for (var i = 0; i < _items.length; i++)
                 Expanded(

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
-import 'home_card.dart';
 import 'widget_header.dart';
 
 /// "Weather & Health": weather and six health metrics.
@@ -15,7 +15,7 @@ class WeatherWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = [data.metrics.sublist(0, 3), data.metrics.sublist(3, 6)];
 
-    return HomeCard(
+    return GradientSurface(
       background: AppGradients.weather,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -30,16 +30,16 @@ class WeatherWidget extends StatelessWidget {
             children: [
               Text(data.temperature, style: AppTextStyles.temperature),
               Expanded(child: Text(data.condition, style: AppTextStyles.body)),
-              Text(data.city, style: AppTextStyles.body),
+              Text(data.city, style: AppTextStyles.meta),
             ],
           ),
-          const SizedBox(height: AppSpacing.s),
+          const SizedBox(height: AppSpacing.m),
           Column(
-            spacing: AppSpacing.xs,
+            spacing: AppSpacing.s,
             children: [
               for (final row in rows)
                 Row(
-                  spacing: AppSpacing.xs,
+                  spacing: AppSpacing.s,
                   children: [
                     for (final metric in row)
                       Expanded(child: _MetricTile(metric: metric)),
