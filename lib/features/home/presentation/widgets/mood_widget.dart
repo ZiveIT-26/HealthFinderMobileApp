@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/form_fields.dart';
-import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
 import '../../data/mood_repository.dart';
 import '../../logic/mood_controller.dart';
+import 'home_card.dart';
 import 'voice_input_button.dart';
 import 'widget_header.dart';
 
@@ -35,7 +35,7 @@ class _MoodWidgetState extends State<MoodWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return GradientSurface(
+    return HomeCard(
       background: AppGradients.mood,
       child: ListenableBuilder(
         listenable: _controller,

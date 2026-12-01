@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 import 'app_icon.dart';
+import 'design_scale.dart';
 
 /// Bottom navigation: Home / Chat / Profile.
 class AppBottomNav extends StatelessWidget {
@@ -27,12 +28,9 @@ class AppBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.screen,
-            vertical: AppSpacing.m,
-          ),
+          // Figma "Home · 90%": 9 px all round at 90%, tabs side by side.
+          padding: const EdgeInsets.all(10),
           child: Row(
-            spacing: AppSpacing.m,
             children: [
               for (var i = 0; i < _items.length; i++)
                 Expanded(
@@ -83,7 +81,8 @@ class _NavItem extends StatelessWidget {
                 dimension: 24,
                 child: AppIcon(icon, size: 20, color: AppColors.ink),
               ),
-              Text(label, style: AppTextStyles.meta),
+              // Real text size: the labels are small already.
+              UnscaledText(child: Text(label, style: AppTextStyles.meta)),
             ],
           ),
         ),

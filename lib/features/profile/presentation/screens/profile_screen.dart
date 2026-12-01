@@ -6,7 +6,7 @@ import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/masking.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/icon_tile.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
@@ -91,11 +91,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           name: displayName ?? profile?.name ?? 'Not signed in',
           subtitle: email == null ? '' : maskEmail(email),
           avatarUrl: profile?.avatarUrl,
-          // White on the soft card, like the buttons of the Home cards.
-          action: AppButton.icon(
-            const Icon(Icons.logout),
-            variant: AppButtonVariant.soft,
-            backgroundColor: AppColors.white,
+          // Same tile as the emergency card badge below.
+          action: IconTile(
+            Icons.logout,
             tooltip: 'Sign out',
             onTap: authController.signOut,
           ),

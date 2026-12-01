@@ -14,9 +14,9 @@ abstract final class AppTextStyles {
         color: color,
       );
 
-  /// "HealthFinder" logo (24/28 Bold).
+  /// "HealthFinder" logo (22/28 Bold, Figma "Home · 90%").
   static TextStyle get logo =>
-      _inter(24, 28, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.48);
+      _inter(22, 28, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.44);
 
   /// Page title: "Clinic Details", "Medical Card", "Profile" (22/28 SemiBold,
   /// as the chat header).
@@ -26,10 +26,10 @@ abstract final class AppTextStyles {
   static TextStyle get title => _inter(18, 24, FontWeight.w600, AppColors.ink);
 
   /// Large temperature: "15°C" (26/32 SemiBold).
-  static TextStyle get temperature => _inter(26, 32, FontWeight.w600, AppColors.ink);
+  static TextStyle get temperature => _inter(22, 32, FontWeight.w600, AppColors.ink);
 
   /// Medication name: "Vitamin D" (15/20 SemiBold).
-  static TextStyle get medication => _inter(15, 20, FontWeight.w600, AppColors.ink);
+  static TextStyle get medication => _inter(16, 20, FontWeight.w600, AppColors.ink);
 
   /// Body text, placeholders (14/20 Regular).
   static TextStyle get body => _inter(14, 20, FontWeight.w400, AppColors.secondaryText);

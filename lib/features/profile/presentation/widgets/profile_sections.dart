@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/icon_tile.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../data/profile_mock_data.dart';
 
@@ -78,8 +79,6 @@ class SettingsRow extends StatelessWidget {
 
   final SettingsItem item;
 
-  static const _iconTile = 44.0;
-
   @override
   Widget build(BuildContext context) {
     final route = item.route;
@@ -91,19 +90,11 @@ class SettingsRow extends StatelessWidget {
         vertical: AppSpacing.l,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _iconTile),
+        constraints: const BoxConstraints(minHeight: IconTile.size),
         child: Row(
           spacing: AppSpacing.m,
           children: [
-            Container(
-              width: _iconTile,
-              height: _iconTile,
-              decoration: BoxDecoration(
-                color: AppColors.colorSoft,
-                borderRadius: BorderRadius.circular(AppRadius.field),
-              ),
-              child: Icon(item.icon, size: 20, color: AppColors.colorBrand),
-            ),
+            IconTile(item.icon, color: AppColors.colorSoft),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/gradient_surface.dart';
+import '../../../../core/widgets/icon_tile.dart';
 
 /// "Emergency Health Information" card with a shield emblem.
 ///
@@ -37,16 +38,8 @@ class MedicalCardHero extends StatelessWidget {
               ],
             ),
           ),
-          // Same size as the icon tiles of the profile menu rows.
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(AppRadius.field),
-            ),
-            child: const Icon(Icons.shield_outlined, size: 20, color: AppColors.colorBrand),
-          ),
+          // Same tile as the sign-out button and the profile menu icons.
+          const IconTile(Icons.shield_outlined),
         ],
       ),
     );
