@@ -55,7 +55,7 @@ abstract final class ProfileMockData {
         subtitle: 'Articles and practical health advice',
       ),
     ]),
-    SettingsGroup('Account', [
+    SettingsGroup('General', [
       SettingsItem(
         icon: Icons.person_outline,
         title: 'Personal Information',
@@ -65,7 +65,7 @@ abstract final class ProfileMockData {
       SettingsItem(
         icon: Icons.settings_outlined,
         title: 'Settings',
-        subtitle: 'Notifications, privacy, language, help',
+        subtitle: 'Notifications, privacy, language, help, account',
         route: AppRoutes.settings,
       ),
     ]),

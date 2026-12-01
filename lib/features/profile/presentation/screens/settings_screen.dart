@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/config/app_links.dart';
 import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/dates.dart';
@@ -9,6 +10,7 @@ import '../../../../core/storage/app_preferences.dart';
 import '../../../../core/storage/consent.dart';
 import '../../../../core/storage/settings_scope.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/card_tile.dart';
 import '../../../../core/widgets/detail_page.dart';
 import '../../../../core/widgets/grouped_card.dart';
@@ -255,6 +257,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ]),
+        const SectionTitle('Account'),
+        AppButton.text(
+          'Sign out',
+          variant: AppButtonVariant.soft,
+          size: AppButtonSize.large,
+          expanded: true,
+          onTap: hasAccount ? authController.signOut : null,
+        ),
+        AppButton.text(
+          'Delete account',
+          variant: AppButtonVariant.soft,
+          size: AppButtonSize.large,
+          expanded: true,
+          foregroundColor: AppColors.actionPink,
+          onTap: hasAccount ? () => confirmDeleteAccount(context) : null,
+        ),
       ],
     );
   }
