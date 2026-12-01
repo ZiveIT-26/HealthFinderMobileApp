@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static const colorBrand = Color(0xFF6D5085);
-  static const colorPressed = Color(0xFF563B6B);
-  static const colorSoft = Color(0xFFF0EAF5);
+  // Aliases of the approved Figma palette (page 12 · Component palette).
+  static const colorBrand = actionPurple;
+  static const colorPressed = actionPurplePressed;
+  static const colorSoft = purpleSoft;
 
   static const ink = Color(0xFF19202F);
   static const secondaryText = Color(0xFF3A4862);
@@ -41,13 +42,13 @@ abstract final class AppColors {
   static const fadeStart = Color(0x00D1A7E7);
   static const fadeEnd = Color(0xFFD0A3EA);
 
-  static const chipGradientStart = Color(0xFFF7BEF7); // pink
-  static const chipGradientEnd = Color(0xFFD3BAF9);   // lavender
+  static const chipGradientStart = Color(0xFFFFBAFC); // pink
+  static const chipGradientEnd = Color(0xFFCEBEFF);   // lavender
 
 
   // Placeholders
 
   static const chatBorder = Color.fromARGB(255, 255, 0, 255);
   static const chatPlaceholder = Color.fromARGB(255, 255, 0, 255);
-  static const border = Color.fromARGB(255, 255, 0, 255);
+  static const border = Color(0xFFC1DBE5); // Base/Border
 }

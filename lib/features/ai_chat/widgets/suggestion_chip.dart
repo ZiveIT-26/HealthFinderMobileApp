@@ -18,8 +18,9 @@ class SuggestionChip extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: borderRadius,
           gradient: const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
+            // 161deg, as in Figma.
+            begin: Alignment(-0.15, -3.19),
+            end: Alignment(0.15, 3.19),
             colors: [
               AppColors.chipGradientStart,
               AppColors.chipGradientEnd,

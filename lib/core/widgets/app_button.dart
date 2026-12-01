@@ -154,8 +154,8 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (defaultBackground, defaultForeground) = switch (variant) {
-      AppButtonVariant.filled => (AppColors.colorPressed, AppColors.textOnAction),
-      AppButtonVariant.soft => (AppColors.colorSoft, AppColors.colorPressed),
+      AppButtonVariant.filled => (AppColors.actionPurple, AppColors.textOnAction),
+      AppButtonVariant.soft => (AppColors.purpleSoft, AppColors.actionPurple),
     };
     final background = backgroundColor ?? defaultBackground;
     final foreground = foregroundColor ?? defaultForeground;
