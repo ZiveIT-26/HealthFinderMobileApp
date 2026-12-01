@@ -2,10 +2,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
 import '../../data/mood_repository.dart';
 import '../../logic/mood_controller.dart';
+import 'voice_input_button.dart';
 import 'widget_header.dart';
 
 /// "Mood Today": mood picker and note. Selection and note live in
@@ -127,14 +129,16 @@ class _NoteField extends StatelessWidget {
         spacing: AppSpacing.s,
         children: [
           Expanded(
-            child: TextField(
-              onChanged: controller.updateNote,
-              style: AppTextStyles.body.copyWith(color: AppColors.ink),
-              textInputAction: TextInputAction.done,
-              maxLines: 1,
-              decoration: InputDecoration.collapsed(
-                hintText: 'Note (optional)',
-                hintStyle: AppTextStyles.body,
+            child: UnscaledText(
+              child: TextField(
+                onChanged: controller.updateNote,
+                style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                textInputAction: TextInputAction.done,
+                maxLines: 1,
+                decoration: InputDecoration.collapsed(
+                  hintText: 'Note (optional)',
+                  hintStyle: AppTextStyles.body,
+                ),
               ),
             ),
           ),
@@ -159,6 +163,7 @@ class _NoteField extends StatelessWidget {
               ),
             ),
           ),
+          const VoiceInputButton(),
         ],
       ),
     );

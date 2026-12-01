@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'app_icon.dart';
 
 /// Bottom navigation: Home / Chat / Profile.
 class AppBottomNav extends StatelessWidget {
@@ -14,9 +15,9 @@ class AppBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const _items = [
-    (icon: Icons.home_outlined, label: 'Home'),
-    (icon: Icons.chat_bubble_outline, label: 'Chat'),
-    (icon: Icons.person_outline, label: 'Profile'),
+    (icon: AppIcons.home, label: 'Home'),
+    (icon: AppIcons.chat, label: 'Chat'),
+    (icon: AppIcons.profile, label: 'Profile'),
   ];
 
   @override
@@ -58,7 +59,7 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final AppIcons icon;
   final String label;
   final bool isActive;
   final VoidCallback onTap;
@@ -67,7 +68,7 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppRadius.field);
     return Material(
-      color: isActive ? AppColors.colorSoft : Colors.transparent,
+      color: isActive ? AppColors.purpleSoft : Colors.transparent,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -78,13 +79,11 @@ class _NavItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: AppSpacing.xxs,
             children: [
-              Icon(icon, size: 22, color: AppColors.colorBrand),
-              Text(
-                label,
-                style: AppTextStyles.meta.copyWith(
-                  color: isActive ? AppColors.colorBrand : AppColors.secondaryText,
-                ),
+              SizedBox.square(
+                dimension: 24,
+                child: AppIcon(icon, size: 20, color: AppColors.ink),
               ),
+              Text(label, style: AppTextStyles.meta),
             ],
           ),
         ),

@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:health_finder/core/network/chat_models.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
-import 'chat_header.dart';
+import '../../../core/widgets/app_button.dart';
 import 'doctor_card.dart';
 
-/// User message: teal bubble aligned to the right.
+/// User message: soft purple bubble aligned to the right.
 class UserBubble extends StatelessWidget {
   const UserBubble({super.key, required this.text});
 
@@ -16,29 +17,28 @@ class UserBubble extends StatelessWidget {
     return Align(
       alignment: Alignment.centerRight,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
+        // Figma: text up to 272 wide plus 14 px padding on each side.
+        constraints: const BoxConstraints(maxWidth: 300),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.card, vertical: AppSpacing.m),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.card, vertical: 10),
           decoration: const BoxDecoration(
-            gradient: AppGradients.chatUserBubble,
+            color: AppColors.purpleSoft,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(17),
-              topRight: Radius.circular(17),
-              bottomLeft: Radius.circular(17),
-              bottomRight: Radius.circular(5),
+              topLeft: Radius.circular(AppRadius.field),
+              topRight: Radius.circular(AppRadius.field),
+              bottomLeft: Radius.circular(AppRadius.field),
+              bottomRight: Radius.circular(4),
             ),
           ),
-          child: Text(
-            text,
-            style: AppTextStyles.chatBody.copyWith(color: AppColors.ink),
-          ),
+          child: Text(text, style: AppTextStyles.chatUserBody),
         ),
       ),
     );
   }
 }
 
-/// Assistant reply: sender label, streamed text, doctor cards and a disclaimer.
+/// Assistant reply without a bubble (as in Figma): streamed text, doctor
+/// cards and a disclaimer.
 class AssistantReply extends StatelessWidget {
   const AssistantReply({
     super.key,
@@ -48,6 +48,8 @@ class AssistantReply extends StatelessWidget {
     this.location,
     this.locationTextOffset = 0,
     this.awaitingLocation = false,
+    this.error,
+    this.onRetry,
   });
 
   final String text;
@@ -63,6 +65,12 @@ class AssistantReply extends StatelessWidget {
 
   /// The question in [location] is still open: the reply waits for the user.
   final bool awaitingLocation;
+
+  /// Shown when the reply failed, under what did arrive.
+  final String? error;
+
+  /// Sends the question again; null hides the button (older replies).
+  final VoidCallback? onRetry;
 
   /// The backend streams plain text, so split on blank lines into paragraphs.
   static Iterable<Widget> _paragraphs(String text) => text
@@ -80,17 +88,10 @@ class AssistantReply extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 11,
+      spacing: AppSpacing.m,
       children: [
-        Row(
-          spacing: 7,
-          children: [
-            const ChatAvatar(size: 36, radius: 12),
-            Text('HealthFinder AI', style: AppTextStyles.chatSender),
-          ],
-        ),
         // Before the first token arrives
-        if (text.isEmpty && isStreaming && location == null)
+        if (text.isEmpty && isStreaming && location == null && error == null)
           const _TypingIndicator(),
         ..._paragraphs(text.substring(0, split)),
         if (location != null) ...[
@@ -101,12 +102,79 @@ class AssistantReply extends StatelessWidget {
           ..._paragraphs(text.substring(split)),
         ],
         for (final doctor in doctors) DoctorCard(doctor: doctor),
-        if (!isStreaming && text.isNotEmpty)
+        if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
+        if (!isStreaming && text.isNotEmpty && error == null)
           Text(
             'Not medical advice. Consult a professional.',
             style: AppTextStyles.chatFootnote,
           ),
       ],
+    );
+  }
+}
+
+/// Why the reply failed, written like a reply of the assistant (no bubble):
+/// the message, emergency numbers to call and a "Try again" button.
+class _ReplyError extends StatelessWidget {
+  const _ReplyError({required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
+      children: [
+        Text(message, style: AppTextStyles.chatBody),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text("If it's urgent, call ", style: AppTextStyles.chatBody),
+            const _CallLink('112'),
+            Text(' (emergency) or ', style: AppTextStyles.chatBody),
+            const _CallLink('155'),
+            Text(' (ambulance).', style: AppTextStyles.chatBody),
+          ],
+        ),
+        if (onRetry != null)
+          AppButton.text(
+            'Try again',
+            variant: AppButtonVariant.soft,
+            size: AppButtonSize.compact,
+            onTap: onRetry,
+          ),
+      ],
+    );
+  }
+}
+
+/// Phone number that opens the dialer.
+class _CallLink extends StatelessWidget {
+  const _CallLink(this.number);
+
+  final String number;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      label: 'Call $number',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(4),
+        onTap: () => launchUrl(Uri(scheme: 'tel', path: number)),
+        child: Text(
+          number,
+          style: AppTextStyles.chatBody.copyWith(
+            color: AppColors.chatLink,
+            fontWeight: FontWeight.w600,
+            decoration: TextDecoration.underline,
+            decorationColor: AppColors.chatLink,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -121,7 +189,7 @@ class _TypingIndicator extends StatelessWidget {
       child: SizedBox(
         width: 18,
         height: 18,
-        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.colorBrand),
+        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.actionPurple),
       ),
     );
   }

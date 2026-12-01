@@ -14,9 +14,9 @@ abstract final class AppTextStyles {
         color: color,
       );
 
-  /// "HealthFinder" logo (22/28 Bold).
+  /// "HealthFinder" logo (24/28 Bold).
   static TextStyle get logo =>
-      _inter(22, 28, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.44);
+      _inter(24, 28, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.48);
 
   /// Page title: "Clinic Details", "Medical Card", "Profile" (19/24 Bold).
   static TextStyle get pageTitle =>
@@ -49,20 +49,33 @@ abstract final class AppTextStyles {
   static TextStyle get chatTitle =>
       _inter(19, 24, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.45);
 
-  /// Message text (14/24.75 Regular).
-  static TextStyle get chatBody => _inter(14, 24.75, FontWeight.w400, AppColors.secondaryText);
+  /// Message text (14/20 Medium).
+  static TextStyle get chatBody => _inter(14, 20, FontWeight.w500, AppColors.ink);
+
+  /// User message bubble text (14/20 Regular).
+  static TextStyle get chatUserBody => _inter(14, 20, FontWeight.w400, AppColors.ink);
+
+  /// Chat header title: "HealthFinder AI" (22/28 SemiBold).
+  static TextStyle get chatHeaderTitle => _inter(22, 28, FontWeight.w600, AppColors.ink);
+
+  /// Doctor card info line: address, hours, phone (14/20 Regular).
+  static TextStyle get chatInfo => _inter(14, 20, FontWeight.w400, AppColors.ink);
+
+  /// Chat history: row title and group label (14/20 SemiBold).
+  static TextStyle get chatRowTitle => _inter(14, 20, FontWeight.w600, AppColors.ink);
 
   /// "HealthFinder AI" label (14/24 Bold).
   static TextStyle get chatSender => _inter(14, 24, FontWeight.w700, AppColors.ink);
 
-  /// Card eyebrow: "NEUROLOGY · KOŠICE" (12/20 Bold).
-  static TextStyle get chatEyebrow => _inter(12, 20, FontWeight.w700, AppColors.colorBrand);
+  /// Card eyebrow: "NEUROLOGY · KOŠICE" (12/16 Regular, tracked).
+  static TextStyle get chatEyebrow =>
+      _inter(12, 16, FontWeight.w400, AppColors.actionPurple).copyWith(letterSpacing: 0.72);
 
-  /// Card title: doctor name (19/25 Bold).
-  static TextStyle get chatCardTitle => _inter(19, 25, FontWeight.w700, AppColors.colorPressed);
+  /// Card title: doctor name (18/24 SemiBold).
+  static TextStyle get chatCardTitle => _inter(18, 24, FontWeight.w600, AppColors.ink);
 
-  /// Card meta: clinic, address, hours (12.5/19.5 Regular).
-  static TextStyle get chatMeta => _inter(12.5, 19.5, FontWeight.w400, AppColors.secondaryText);
+  /// Card meta: clinic name, source, small notes (12/16 Regular).
+  static TextStyle get chatMeta => _inter(12, 16, FontWeight.w400, AppColors.secondaryText);
 
   /// Button label: "View Clinic" (12.6/16 Bold).
   static TextStyle get chatButton => _inter(12.6, 16, FontWeight.w700, AppColors.textOnAction);

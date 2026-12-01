@@ -70,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           subtitle: email == null ? '' : maskEmail(email),
           avatarUrl: profile?.avatarUrl,
           action: AppButton.icon(
-            Icons.logout,
+            const Icon(Icons.logout),
             variant: AppButtonVariant.soft,
             tooltip: 'Sign out',
             onTap: authController.signOut,

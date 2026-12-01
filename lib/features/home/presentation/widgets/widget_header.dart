@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_icon.dart';
 
 /// Home widget header: title on the left, white button on the right.
 class WidgetHeader extends StatelessWidget {
@@ -56,7 +57,7 @@ class WidgetArrowButton extends StatelessWidget {
                 Text(label!, style: AppTextStyles.label.copyWith(color: color)),
               SizedBox.square(
                 dimension: 24,
-                child: Icon(Icons.chevron_right, size: 20, color: color),
+                child: AppIcon(AppIcons.chevronRight, size: 20, color: color),
               ),
             ],
           ),

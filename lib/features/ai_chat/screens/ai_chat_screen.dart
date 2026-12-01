@@ -12,17 +12,21 @@ import 'package:health_finder/features/ai_chat/widgets/voice_input_contoller.dar
 import '../../../core/data/repositories.dart';
 import '../../../core/location/location_service.dart';
 import '../../../core/location/show_location_problem.dart';
+import '../../../core/network/chat_errors.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/settings_scope.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/design_scale.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../widgets/chat_composer.dart';
 import '../widgets/chat_header.dart';
+import '../widgets/chat_history_drawer.dart';
 import '../widgets/chat_messages.dart';
 import '../widgets/chat_welcome.dart';
 import '../widgets/location_request_card.dart';
+import '../widgets/measure_size.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -37,6 +41,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   late final ChatController _chat;
   final _scroll = ScrollController();
+
+  /// Height of the composer floating over the content; the content gets
+  /// this much bottom padding so its end can scroll out from under it.
+  double _composerHeight = 66;
   final _backendUrl = dotenv.get("BACKEND_URL");
 
   /// Text field of the composer. The screen owns it so that voice input can
@@ -276,11 +284,20 @@ class _AiChatScreenState extends State<AiChatScreen> {
       debugPrint('Could not send the location answer: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not send it. Check your connection and try again.'),
-        ),
+        const SnackBar(content: Text(chatErrorText)),
       );
     }
+  }
+
+  void _openHistory() {
+    showChatHistoryDrawer(
+      context,
+      chats: RepositoriesScope.of(context).chatCache.watchChats(),
+      onNewChat: _newChat,
+      // TODO: load the chosen chat into the screen (ChatController has no
+      // way to open a saved session yet).
+      onOpenChat: (_) {},
+    );
   }
 
   Future<void> _onVoiceTap() async {
@@ -300,7 +317,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.white,
+      color: AppColors.canvas,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -311,40 +328,60 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 final location = _locationSubtitle();
                 return ChatHeader(
                   onNewChat: _chat.messages.isEmpty || _chat.loading ? null : _newChat,
-                  onHistory: () {}, // TODO: open chats history
+                  onHistory: _openHistory,
                   location: location,
                   onLocationTap:
                       location == null ? null : _changeRememberedLocation,
                 );
               },
             ),
+            // The composer floats over the content, so the content shows
+            // through the space around the field instead of being cut off.
             Expanded(
-              child: ListenableBuilder(
-                listenable: _chat,
-                builder: (context, _) {
-                  final isEmpty = _chat.messages.isEmpty;
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ListenableBuilder(
+                      listenable: _chat,
+                      builder: (context, _) {
+                        final isEmpty = _chat.messages.isEmpty;
 
-                  return AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
-                    child: isEmpty
-                        ? _buildWelcome()
-                        : KeyedSubtree(
-                            key: const ValueKey('messages'),
-                            child: _buildMessageList(),
-                          ),
-                  );
-                },
-              ),
-            ),
-            // Pinned to the bottom. Rebuilds on chat state and on voice state.
-            ListenableBuilder(
-              listenable: Listenable.merge([_chat, _voice]),
-              builder: (context, _) => ChatComposer(
-                controller: _text,
-                enabled: !_chat.loading,
-                onSend: _send,
-                onVoiceTap: _onVoiceTap,
-                isListening: _voice.isListening,
+                        return AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          child: isEmpty
+                              ? _buildWelcome()
+                              : KeyedSubtree(
+                                  key: const ValueKey('messages'),
+                                  child: _buildMessageList(),
+                                ),
+                        );
+                      },
+                    ),
+                  ),
+                  // Rebuilds on chat state and on voice state.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: MeasureSize(
+                      onChange: (size) {
+                        if (size.height != _composerHeight) {
+                          setState(() => _composerHeight = size.height);
+                        }
+                      },
+                      child: ListenableBuilder(
+                        listenable: Listenable.merge([_chat, _voice]),
+                        builder: (context, _) => ChatComposer(
+                          controller: _text,
+                          enabled: !_chat.loading,
+                          onSend: _send,
+                          onVoiceTap: _onVoiceTap,
+                          isListening: _voice.isListening,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -361,6 +398,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       key: const ValueKey('welcome'),
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(bottom: _composerHeight),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -377,15 +415,20 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
     return ListView.separated(
       controller: _scroll,
-      padding: const EdgeInsets.fromLTRB(17, 28, 17, AppSpacing.l),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.s,
+        AppSpacing.screen,
+        AppSpacing.screen + _composerHeight,
+      ),
       itemCount: messages.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 20),
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.l),
       itemBuilder: (context, index) {
         final m = messages[index];
         final isLast = index == messages.length - 1;
         final request = m.locationRequest;
 
-        return m.isUser
+        final Widget item = m.isUser
             ? UserBubble(text: m.text)
             : AssistantReply(
                 text: m.text,
@@ -393,6 +436,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 isStreaming: _chat.loading && isLast,
                 locationTextOffset: request?.textOffset ?? 0,
                 awaitingLocation: request?.isOpen ?? false,
+                error: m.error,
+                // Only the last reply can be asked again.
+                onRetry: isLast && !_chat.loading ? _chat.retry : null,
                 location: request == null
                     ? null
                     : LocationRequestCard(
@@ -412,6 +458,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
                             _chat.setRemember(request, value),
                       ),
               );
+        // Messages keep their real text size; see [UnscaledText].
+        return UnscaledText(child: item);
       },
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'design_scale.dart';
 import 'placeholder_text.dart';
 
 /// Text input of a form row. Right aligned and borderless next to a label;
@@ -94,30 +95,33 @@ class _InlineTextFieldState extends State<InlineTextField> {
   @override
   Widget build(BuildContext context) {
     final alignedRight = widget.textAlign == TextAlign.right;
-    final field = TextField(
-      controller: widget.controller,
-      focusNode: _focus,
-      textAlign: widget.textAlign,
-      maxLines: widget.maxLines,
-      keyboardType: widget.keyboardType,
-      inputFormatters: widget.inputFormatters,
-      style: alignedRight
-          ? AppTextStyles.detailRowValue
-          : AppTextStyles.body.copyWith(color: AppColors.ink),
-      decoration: InputDecoration.collapsed(
-        hintText: widget.hint,
-        hintStyle: PlaceholderText.style,
-      ).copyWith(
-        filled: false,
-        suffixText: widget.suffix,
-        suffixStyle: PlaceholderText.style,
-        // The app theme gives fields an outline on focus; here the box
-        // around the field shows the focus instead.
-        border: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        focusedBorder: InputBorder.none,
+    // Typed text keeps its real size; see [UnscaledText].
+    final field = UnscaledText(
+      child: TextField(
+        controller: widget.controller,
+        focusNode: _focus,
+        textAlign: widget.textAlign,
+        maxLines: widget.maxLines,
+        keyboardType: widget.keyboardType,
+        inputFormatters: widget.inputFormatters,
+        style: alignedRight
+            ? AppTextStyles.detailRowValue
+            : AppTextStyles.body.copyWith(color: AppColors.ink),
+        decoration: InputDecoration.collapsed(
+          hintText: widget.hint,
+          hintStyle: PlaceholderText.style,
+        ).copyWith(
+          filled: false,
+          suffixText: widget.suffix,
+          suffixStyle: PlaceholderText.style,
+          // The app theme gives fields an outline on focus; here the box
+          // around the field shows the focus instead.
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+        ),
+        onChanged: _onChanged,
       ),
-      onChanged: _onChanged,
     );
     if (alignedRight) return field;
     return Container(

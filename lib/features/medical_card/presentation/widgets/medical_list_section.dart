@@ -23,7 +23,7 @@ class MedicalListSection extends StatelessWidget {
           title,
           // Same button as "New chat" in the chat header.
           // TODO: open the add form once list items are editable.
-          trailing: AppButton.icon(Icons.add, onTap: () {}, tooltip: 'Add'),
+          trailing: AppButton.icon(const Icon(Icons.add), onTap: () {}, tooltip: 'Add'),
         ),
         GroupedCard(
           children: items.isEmpty ? const [EmptyCardTile()] : items,

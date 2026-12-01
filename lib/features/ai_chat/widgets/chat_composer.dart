@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_icon.dart';
+import '../../../core/widgets/design_scale.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -17,10 +19,10 @@ class ChatComposer extends StatefulWidget {
     this.onVoiceTap,
     this.isListening = false,
     this.padding = const EdgeInsets.fromLTRB(
-      AppSpacing.l,
+      AppSpacing.screen,
+      AppSpacing.s,
+      AppSpacing.screen,
       AppSpacing.m,
-      AppSpacing.l,
-      AppSpacing.card,
     ),
   });
 
@@ -48,8 +50,8 @@ class ChatComposer extends StatefulWidget {
 }
 
 class _ChatComposerState extends State<ChatComposer> {
-  static const _rowHeight = 52.0;
-  static const _fieldRadius = 14.0;
+  static const _buttonSize = 36.0;
+  static const _fieldRadius = AppRadius.field;
 
   late final bool _ownsController = widget.controller == null;
   late final bool _ownsFocusNode = widget.focusNode == null;
@@ -81,26 +83,21 @@ class _ChatComposerState extends State<ChatComposer> {
         listenable: _focusNode,
         builder: (context, child) {
           final focused = _focusNode.hasFocus;
+          // White field with an outline, darker on focus (as Figma
+          // "Input / Field"): 46 high, 5 px around the 36 px buttons.
           return AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.m,
-              0,
-              AppSpacing.xs,
-              0,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5),
             decoration: BoxDecoration(
-              color: AppColors.purpleSoft,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(_fieldRadius),
             ),
-            // Focus ring painted on top, so it never shifts the layout.
+            // Outline painted on top, so its width never shifts the layout.
             foregroundDecoration: BoxDecoration(
               borderRadius: BorderRadius.circular(_fieldRadius),
               border: Border.all(
-                width: 2,
-                color: focused
-                    ? AppColors.actionPurple
-                    : AppColors.actionPurple.withValues(alpha: 0),
+                width: focused ? 2 : 1.5,
+                color: focused ? AppColors.actionPurple : AppColors.fieldBorder,
               ),
             ),
             child: child,
@@ -108,39 +105,49 @@ class _ChatComposerState extends State<ChatComposer> {
         },
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
-          spacing: AppSpacing.s,
+          spacing: AppSpacing.xxs,
           children: [
             if (widget.leading != null) widget.leading!,
             Expanded(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _rowHeight),
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  enabled: widget.enabled,
-                  minLines: widget.minLines,
-                  maxLines: widget.maxLines,
-                  keyboardType: TextInputType.multiline,
-                  textCapitalization: TextCapitalization.sentences,
-                  textAlignVertical: TextAlignVertical.center,
-                  cursorColor: AppColors.actionPurple,
-                  style: AppTextStyles.body.copyWith(color: AppColors.ink),
-                  decoration: InputDecoration(
-                    hintText: widget.isListening
-                        ? widget.listeningHintText
-                        : widget.hintText,
-                    hintStyle: AppTextStyles.body.copyWith(
-                      color: AppColors.secondaryText.withValues(alpha: 0.75),
+                constraints: const BoxConstraints(minHeight: _buttonSize),
+                // Typed text keeps its real size, like the messages.
+                child: UnscaledText(
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    enabled: widget.enabled,
+                    minLines: widget.minLines,
+                    maxLines: widget.maxLines,
+                    keyboardType: TextInputType.multiline,
+                    textCapitalization: TextCapitalization.sentences,
+                    textAlignVertical: TextAlignVertical.center,
+                    cursorColor: AppColors.actionPurple,
+                    style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                    decoration: InputDecoration(
+                      hintText: widget.isListening
+                          ? widget.listeningHintText
+                          : widget.hintText,
+                      hintStyle: AppTextStyles.body.copyWith(
+                        color: AppColors.secondaryText.withValues(alpha: 0.75),
+                      ),
+                      // The box around paints the field; the input itself stays
+                      // fully transparent in every state (the app theme fills
+                      // fields white).
+                      filled: false,
+                      fillColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      isDense: true,
+                      // One 20 px line + 8 + 8 = the 36 px button height.
+                      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                     ),
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                 ),
               ),
@@ -151,7 +158,7 @@ class _ChatComposerState extends State<ChatComposer> {
               builder: (context, value, _) {
                 final hasText = value.text.trim().isNotEmpty;
                 return _ActionButton(
-                  icon: Icons.arrow_forward,
+                  icon: const AppIcon(AppIcons.send),
                   tooltip: 'Send',
                   style: _ActionStyle.primary,
                   onTap: widget.enabled && hasText ? _submit : null,
@@ -162,8 +169,8 @@ class _ChatComposerState extends State<ChatComposer> {
             if (widget.onVoiceTap != null)
               _ActionButton(
                 icon: widget.isListening
-                    ? Icons.stop_rounded
-                    : Icons.mic_none_rounded,
+                    ? const Icon(Icons.stop_rounded)
+                    : const AppIcon(AppIcons.mic),
                 tooltip: widget.isListening ? 'Stop recording' : 'Voice input',
                 style: widget.isListening
                     ? _ActionStyle.primary
@@ -188,16 +195,19 @@ class _ActionButton extends StatelessWidget {
     required this.style,
   });
 
-  final IconData icon;
+  /// [Icon] or AppIcon; color and size come from the button.
+  final Widget icon;
   final String tooltip;
   final VoidCallback? onTap;
   final _ActionStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(10);
+    final radius = BorderRadius.circular(AppRadius.control);
     final isPrimary = style == _ActionStyle.primary;
-    final background = isPrimary ? AppColors.actionPurple : AppColors.white;
+    // Soft purple, not white: the field itself is white now (same as the
+    // Home voice button).
+    final background = isPrimary ? AppColors.actionPurple : AppColors.purpleSoft;
     final foreground =
         isPrimary ? AppColors.textOnAction : AppColors.actionPurple;
 
@@ -213,11 +223,14 @@ class _ActionButton extends StatelessWidget {
             borderRadius: radius,
             splashColor: isPrimary
                 ? AppColors.actionPurplePressed
-                : AppColors.purpleSoft,
+                : AppColors.actionPurple.withValues(alpha: 0.12),
             onTap: onTap,
             child: SizedBox.square(
-              dimension: 40,
-              child: Icon(icon, size: 20, color: foreground),
+              dimension: 36,
+              child: IconTheme(
+                data: IconThemeData(size: 20, color: foreground),
+                child: icon,
+              ),
             ),
           ),
         ),

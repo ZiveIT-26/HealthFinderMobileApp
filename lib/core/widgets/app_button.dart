@@ -14,6 +14,8 @@ enum AppButtonVariant {
 /// Size presets of an [AppButton].
 enum AppButtonSize {
   small(height: 32, icon: 16, radius: 11, fontSize: 13, padding: 12),
+  /// Figma "Button / Base": 36 high, 8 px corners.
+  compact(height: 36, icon: 20, radius: 8, fontSize: 14, padding: 16),
   medium(height: 38, icon: 20, radius: 13, fontSize: 15, padding: 16),
   large(height: 48, icon: 24, radius: 16, fontSize: 17, padding: 20);
 
@@ -50,7 +52,7 @@ enum AppButtonSize {
 ///
 /// // Shortcuts
 /// AppButton.text('Book', onTap: ...)
-/// AppButton.icon(Icons.add, tooltip: 'Add', onTap: ...)
+/// AppButton.icon(const AppIcon(AppIcons.plus), tooltip: 'Add', onTap: ...)
 /// ```
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -99,9 +101,10 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  /// Icon-only (square) shortcut.
+  /// Icon-only (square) shortcut. [icon] is an [Icon] or an AppIcon; it
+  /// takes the button's color and size from [IconTheme].
   factory AppButton.icon(
-    IconData icon, {
+    Widget icon, {
     Key? key,
     VoidCallback? onTap,
     AppButtonVariant variant = AppButtonVariant.filled,
@@ -112,7 +115,7 @@ class AppButton extends StatelessWidget {
   }) {
     return AppButton(
       key: key,
-      leading: Icon(icon),
+      leading: icon,
       onTap: onTap,
       variant: variant,
       size: size,
@@ -154,8 +157,8 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (defaultBackground, defaultForeground) = switch (variant) {
-      AppButtonVariant.filled => (AppColors.colorPressed, AppColors.textOnAction),
-      AppButtonVariant.soft => (AppColors.colorSoft, AppColors.colorPressed),
+      AppButtonVariant.filled => (AppColors.actionPurple, AppColors.textOnAction),
+      AppButtonVariant.soft => (AppColors.purpleSoft, AppColors.actionPurple),
     };
     final background = backgroundColor ?? defaultBackground;
     final foreground = foregroundColor ?? defaultForeground;
