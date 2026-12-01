@@ -5,7 +5,8 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/surface_card.dart';
 import '../../data/profile_mock_data.dart';
 
-/// Top card with avatar, name, subtitle and an optional [action] button.
+/// Top card with avatar, name, subtitle and an optional [action] button,
+/// on a plain soft purple background.
 class ProfileHero extends StatelessWidget {
   const ProfileHero({
     super.key,
@@ -25,17 +26,18 @@ class ProfileHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SurfaceCard(
-      padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 22),
+      color: AppColors.colorSoft,
+      padding: const EdgeInsets.all(AppSpacing.l),
       child: Row(
-        spacing: 15,
+        spacing: AppSpacing.m,
         children: [
           Container(
-            width: 55,
-            height: 55,
+            width: 56,
+            height: 56,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              color: AppColors.colorSoft,
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(AppRadius.field),
             ),
             child: avatarUrl == null
                 ? const _AvatarPlaceholder()
@@ -48,7 +50,7 @@ class ProfileHero extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 5,
+              spacing: AppSpacing.xxs,
               children: [
                 Text(name, style: AppTextStyles.heroName),
                 Text(subtitle, style: AppTextStyles.body),
@@ -76,24 +78,29 @@ class SettingsRow extends StatelessWidget {
 
   final SettingsItem item;
 
+  static const _iconTile = 44.0;
+
   @override
   Widget build(BuildContext context) {
     final route = item.route;
 
     return SurfaceCard(
       onTap: route == null ? null : () => context.push(route),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.card,
+        vertical: AppSpacing.l,
+      ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 43),
+        constraints: const BoxConstraints(minHeight: _iconTile),
         child: Row(
-          spacing: 13,
+          spacing: AppSpacing.m,
           children: [
             Container(
-              width: 43,
-              height: 43,
+              width: _iconTile,
+              height: _iconTile,
               decoration: BoxDecoration(
                 color: AppColors.colorSoft,
-                borderRadius: BorderRadius.circular(13),
+                borderRadius: BorderRadius.circular(AppRadius.field),
               ),
               child: Icon(item.icon, size: 20, color: AppColors.colorBrand),
             ),
@@ -102,7 +109,7 @@ class SettingsRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.xxs,
                 children: [
-                  Text(item.title, style: AppTextStyles.detailLabel),
+                  Text(item.title, style: AppTextStyles.label),
                   Text(item.subtitle, style: AppTextStyles.body),
                 ],
               ),

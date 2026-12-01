@@ -111,7 +111,7 @@ class SheetOption<T> {
 }
 
 /// Bottom sheet with a single-choice list. Returns the picked option, or
-/// null if the sheet was dismissed.
+/// null if the sheet was dismissed. A long list scrolls inside the sheet.
 Future<SheetOption<T>?> showOptionsSheet<T>({
   required BuildContext context,
   required String title,
@@ -123,6 +123,9 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
     context: context,
     backgroundColor: AppColors.white,
     showDragHandle: true,
+    // Lets the sheet grow with a long list (up to the screen height); the
+    // list then scrolls instead of overflowing.
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
@@ -135,12 +138,21 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
           children: [
             Text(title, style: AppTextStyles.detailHeading),
             const SizedBox(height: AppSpacing.s),
-            for (final option in options)
-              _OptionRow(
-                label: option.label,
-                selected: option.value == selected,
-                onTap: () => Navigator.of(context).pop(option),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final option in options)
+                      _OptionRow(
+                        label: option.label,
+                        selected: option.value == selected,
+                        onTap: () => Navigator.of(context).pop(option),
+                      ),
+                  ],
+                ),
               ),
+            ),
             if (note != null) ...[
               const SizedBox(height: AppSpacing.s),
               Text(note, style: AppTextStyles.body),

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/surface_card.dart';
+import '../../../../core/widgets/gradient_surface.dart';
 
 /// "Emergency Health Information" card with a shield emblem.
 ///
@@ -13,22 +13,23 @@ class MedicalCardHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SurfaceCard(
-      gradient: AppGradients.detailHero,
-      padding: const EdgeInsets.all(18),
+    // Same gradient as the chat history drawer.
+    return GradientSurface(
+      background: const CardBackground(base: AppGradients.historyDrawer),
+      padding: const EdgeInsets.all(AppSpacing.l),
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 13,
+        spacing: AppSpacing.m,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('HEALTHFINDER · EMERGENCY CARD', style: AppTextStyles.cardKicker),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.m),
                 Text('Emergency Health Information', style: AppTextStyles.heroTitle),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
                   'Important information you can keep in one place.',
                   style: AppTextStyles.body,
@@ -38,11 +39,11 @@ class MedicalCardHero extends StatelessWidget {
           ),
           // Same size as the icon tiles of the profile menu rows.
           Container(
-            width: 43,
-            height: 43,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: AppColors.white.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.circular(AppRadius.field),
             ),
             child: const Icon(Icons.shield_outlined, size: 20, color: AppColors.colorBrand),
           ),

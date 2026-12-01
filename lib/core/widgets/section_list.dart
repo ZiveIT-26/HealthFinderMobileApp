@@ -12,7 +12,12 @@ class SectionList extends StatelessWidget {
     super.key,
     required this.children,
     this.belowFold = const [],
-    this.padding = const EdgeInsets.fromLTRB(AppSpacing.l, AppSpacing.m, AppSpacing.l, 30),
+    this.padding = const EdgeInsets.fromLTRB(
+      AppSpacing.screen,
+      AppSpacing.s,
+      AppSpacing.screen,
+      30,
+    ),
     this.gap = 10,
   });
 

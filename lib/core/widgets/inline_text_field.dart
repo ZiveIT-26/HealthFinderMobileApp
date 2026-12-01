@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 import 'design_scale.dart';
+import 'form_fields.dart';
 import 'placeholder_text.dart';
 
 /// Text input of a form row. Right aligned and borderless next to a label;
-/// left aligned in a soft field box under a label (`InfoRow.field`).
+/// left aligned in an outlined field box ([FieldStyle]) under a label.
 /// Multi-line when [maxLines] is null.
 class InlineTextField extends StatefulWidget {
   const InlineTextField({
@@ -112,7 +113,8 @@ class _InlineTextFieldState extends State<InlineTextField> {
           hintStyle: PlaceholderText.style,
         ).copyWith(
           filled: false,
-          suffixText: widget.suffix,
+          // In the field box the unit is shown always (see below).
+          suffixText: alignedRight ? widget.suffix : null,
           suffixStyle: PlaceholderText.style,
           // The app theme gives fields an outline on focus; here the box
           // around the field shows the focus instead.
@@ -124,17 +126,25 @@ class _InlineTextFieldState extends State<InlineTextField> {
       ),
     );
     if (alignedRight) return field;
+    final suffix = widget.suffix;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m, vertical: 11),
-      decoration: BoxDecoration(
-        color: AppColors.colorSoft,
-        borderRadius: BorderRadius.circular(AppRadius.field),
-        border: Border.all(
-          color: _focus.hasFocus ? AppColors.colorBrand : Colors.transparent,
-          width: 1.5,
-        ),
+      constraints: const BoxConstraints(minHeight: FieldStyle.height),
+      alignment: Alignment.centerLeft,
+      // Vertical padding for multi-line notes; one line stays centered.
+      padding: FieldStyle.padding.copyWith(top: AppSpacing.m, bottom: AppSpacing.m),
+      decoration: ShapeDecoration(
+        color: AppColors.white,
+        shape: FieldStyle.shape(active: _focus.hasFocus),
       ),
-      child: field,
+      child: suffix == null
+          ? field
+          : Row(
+              spacing: AppSpacing.s,
+              children: [
+                Expanded(child: field),
+                UnscaledText(child: Text(suffix, style: PlaceholderText.style)),
+              ],
+            ),
     );
   }
 }

@@ -42,16 +42,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.white,
+      color: AppColors.canvas,
       child: SafeArea(
         bottom: false,
-        child: StreamBuilder<Profile?>(
-          stream: _profile,
-          builder: (context, profile) => StreamBuilder<PersonalInfo>(
-            stream: _personalInfo,
-            builder: (context, personal) =>
-                _content(profile.data, personal.data?.displayName),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Tab title, same size and padding as the chat header.
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+                vertical: AppSpacing.s,
+              ),
+              child: SizedBox(
+                height: 36,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Profile', style: AppTextStyles.pageTitle),
+                ),
+              ),
+            ),
+            Expanded(
+              child: StreamBuilder<Profile?>(
+                stream: _profile,
+                builder: (context, profile) => StreamBuilder<PersonalInfo>(
+                  stream: _personalInfo,
+                  builder: (context, personal) =>
+                      _content(profile.data, personal.data?.displayName),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -61,16 +82,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _content(Profile? profile, String? displayName) {
     final email = profile?.email;
     return SectionList(
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.l, AppSpacing.l, AppSpacing.l, 30),
       children: [
         ProfileHero(
           name: displayName ?? profile?.name ?? 'Not signed in',
           subtitle: email == null ? '' : maskEmail(email),
           avatarUrl: profile?.avatarUrl,
+          // White on the soft card, like the buttons of the Home cards.
           action: AppButton.icon(
             const Icon(Icons.logout),
             variant: AppButtonVariant.soft,
+            backgroundColor: AppColors.white,
             tooltip: 'Sign out',
             onTap: authController.signOut,
           ),

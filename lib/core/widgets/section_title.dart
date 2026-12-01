@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
 import 'grouped_card.dart';
 
-/// Uppercase section title on the profile pages: "MY HEALTH", "NOTIFICATIONS".
+/// Section title on the profile pages: "My health", "Notifications".
+/// Same style as the titles on Home and in the chat ("Try asking").
 /// [trailing] sits at the right end, e.g. an "add" button of a list.
 class SectionTitle extends StatelessWidget {
   const SectionTitle(this.title, {super.key, this.trailing});
@@ -19,7 +20,7 @@ class SectionTitle extends StatelessWidget {
         spacing: AppSpacing.m,
         children: [
           Expanded(
-            child: Text(title.toUpperCase(), style: AppTextStyles.groupTitle),
+            child: Text(title, style: AppTextStyles.title),
           ),
           // Lined up with the controls inside the cards below (switches).
           if (trailing case final trailing?)

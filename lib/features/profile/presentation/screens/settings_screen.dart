@@ -13,6 +13,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/card_tile.dart';
 import '../../../../core/widgets/detail_page.dart';
+import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
@@ -20,16 +21,16 @@ import '../../data/models/user_settings.dart';
 import '../widgets/account_actions.dart';
 import '../widgets/settings_controls.dart';
 
-const _languages = [
-  SheetOption<String?>(null, 'System'),
-  SheetOption<String?>('en', 'English'),
-  SheetOption<String?>('sk', 'Slovenčina'),
+const _languages = <(String?, String)>[
+  (null, 'System'),
+  ('en', 'English'),
+  ('sk', 'Slovenčina'),
 ];
 
 const _themes = [
-  SheetOption(ThemeMode.system, 'System'),
-  SheetOption(ThemeMode.light, 'Light'),
-  SheetOption(ThemeMode.dark, 'Dark'),
+  (ThemeMode.system, 'System'),
+  (ThemeMode.light, 'Light'),
+  (ThemeMode.dark, 'Dark'),
 ];
 
 const _repeatIntervals = [
@@ -117,18 +118,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SectionList(
       children: [
         const SectionTitle('App preferences'),
-        GroupedCard(children: [
-          SettingsValueTile(
-            title: 'Language',
-            value: _label(_languages, preferences.locale?.languageCode),
-            onTap: () => _pickLanguage(preferences),
+        // Labeled choices, as on Personal Information.
+        LabeledField(
+          label: 'Language',
+          helper: 'System uses the language of your phone.',
+          child: ChoiceGroup<String?>(
+            options: _languages,
+            value: preferences.locale?.languageCode,
+            allowNone: false,
+            onChanged: (code) => preferences.setLocale(code == null ? null : Locale(code)),
           ),
-          SettingsValueTile(
-            title: 'Theme',
-            value: _label(_themes, preferences.themeMode),
-            onTap: () => _pickTheme(preferences),
+        ),
+        LabeledField(
+          label: 'Theme',
+          child: ChoiceGroup<ThemeMode>(
+            options: _themes,
+            value: preferences.themeMode,
+            allowNone: false,
+            onChanged: (mode) {
+              if (mode != null) preferences.setThemeMode(mode);
+            },
           ),
-        ]),
+        ),
         const SectionTitle('Notifications'),
         GroupedCard(children: [
           SettingsSwitchTile(
@@ -270,6 +281,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           variant: AppButtonVariant.soft,
           size: AppButtonSize.large,
           expanded: true,
+          // Destructive: soft pink fill with pink text, like the mood
+          // card's voice button.
+          backgroundColor: AppColors.pinkSoft,
           foregroundColor: AppColors.actionPink,
           onTap: hasAccount ? () => confirmDeleteAccount(context) : null,
         ),
@@ -294,30 +308,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _setAiChat(bool granted) async {
     await _setConsent(ConsentType.aiChat, granted);
     if (!granted) await _setConsent(ConsentType.aiContext, false);
-  }
-
-  Future<void> _pickLanguage(AppPreferences preferences) async {
-    final picked = await showOptionsSheet(
-      context: context,
-      title: 'Language',
-      options: _languages,
-      selected: preferences.locale?.languageCode,
-      note: 'System uses the language of your phone. '
-          'Only English and Slovak are available.',
-    );
-    if (picked == null) return;
-    final code = picked.value;
-    await preferences.setLocale(code == null ? null : Locale(code));
-  }
-
-  Future<void> _pickTheme(AppPreferences preferences) async {
-    final picked = await showOptionsSheet(
-      context: context,
-      title: 'Theme',
-      options: _themes,
-      selected: preferences.themeMode,
-    );
-    if (picked != null) await preferences.setThemeMode(picked.value);
   }
 
   Future<void> _pickRepeat(UserSettings settings) async {

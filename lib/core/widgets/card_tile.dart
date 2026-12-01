@@ -43,7 +43,7 @@ class CardTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.detailLabel.copyWith(color: titleColor),
+                  style: AppTextStyles.label.copyWith(color: titleColor),
                 ),
                 if (subtitle != null)
                   Text(

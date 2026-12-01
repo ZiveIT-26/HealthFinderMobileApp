@@ -163,7 +163,10 @@ class _NoteField extends StatelessWidget {
               ),
             ),
           ),
-          const VoiceInputButton(),
+          const VoiceInputButton(
+            background: AppColors.pinkSoft,
+            foreground: AppColors.actionPink,
+          ),
         ],
       ),
     );

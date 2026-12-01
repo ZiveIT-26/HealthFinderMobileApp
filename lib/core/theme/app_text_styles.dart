@@ -18,9 +18,9 @@ abstract final class AppTextStyles {
   static TextStyle get logo =>
       _inter(24, 28, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.48);
 
-  /// Page title: "Clinic Details", "Medical Card", "Profile" (19/24 Bold).
-  static TextStyle get pageTitle =>
-      _inter(19, 24, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.45);
+  /// Page title: "Clinic Details", "Medical Card", "Profile" (22/28 SemiBold,
+  /// as the chat header).
+  static TextStyle get pageTitle => _inter(22, 28, FontWeight.w600, AppColors.ink);
 
   /// Widget title: "AI Health Assistant" (18/24 SemiBold).
   static TextStyle get title => _inter(18, 24, FontWeight.w600, AppColors.ink);
@@ -122,37 +122,20 @@ abstract final class AppTextStyles {
 
   // Profile and info cards
 
-  /// Top bar title on tab pages: "Profile" (22/27 Bold).
-  static TextStyle get tabTitle =>
-      _inter(22, 27, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.6);
+  /// Large hero name: "Alex Morgan" (22/28 SemiBold).
+  static TextStyle get heroName => _inter(22, 28, FontWeight.w600, AppColors.ink);
 
-  /// Large hero name: "Alex Morgan" (21/26 Bold).
-  static TextStyle get heroName => _inter(21, 26, FontWeight.w700, AppColors.ink);
+  /// Hero title: "Emergency Health Information" (18/24 SemiBold).
+  static TextStyle get heroTitle => _inter(18, 24, FontWeight.w600, AppColors.ink);
 
-  /// Hero title: "Emergency Health Information" (19.5/25 Bold).
-  static TextStyle get heroTitle =>
-      _inter(19.5, 25, FontWeight.w700, AppColors.ink).copyWith(letterSpacing: -0.45);
-
-  /// Small caps kicker: "HEALTHFINDER · MEDICAL CARD" (10/12 ExtraBold, tracked).
+  /// Small caps kicker: "HEALTHFINDER · MEDICAL CARD" (12/16, tracked, as
+  /// the chat card eyebrow).
   static TextStyle get cardKicker =>
-      _inter(10, 12, FontWeight.w800, AppColors.colorBrand).copyWith(letterSpacing: 0.9);
+      _inter(12, 16, FontWeight.w400, AppColors.colorBrand).copyWith(letterSpacing: 0.72);
+
+  /// Form field label: "Name", "Date of birth" (16/22 SemiBold).
+  static TextStyle get fieldLabel => _inter(16, 22, FontWeight.w600, AppColors.ink);
 
   /// Small helper text (11/18 Regular).
   static TextStyle get caption => _inter(11, 18, FontWeight.w400, AppColors.secondaryText);
-
-  /// Info row label: "Blood type" (11.5/16 Regular).
-  static TextStyle get infoLabel => _inter(11.5, 16, FontWeight.w400, AppColors.secondaryText);
-
-  /// Info row value: "O+" (13/19.5 SemiBold).
-  static TextStyle get infoValue => _inter(13, 19.5, FontWeight.w600, AppColors.ink);
-
-  /// Group title: "MY HEALTH" (15.5/20 Bold).
-  static TextStyle get groupTitle =>
-      _inter(15.5, 20, FontWeight.w700, AppColors.secondaryText).copyWith(letterSpacing: -0.25);
-
-  /// Settings row title: "Medical Card" (13.5/18 Bold).
-  static TextStyle get settingsTitle => _inter(13.5, 18, FontWeight.w700, AppColors.ink);
-
-  /// Settings row subtitle (11/16 Regular).
-  static TextStyle get settingsSubtitle => _inter(11, 16, FontWeight.w400, AppColors.ink);
 }

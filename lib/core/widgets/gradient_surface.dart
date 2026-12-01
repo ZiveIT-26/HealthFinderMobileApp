@@ -10,12 +10,16 @@ class GradientSurface extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppSpacing.card),
     this.borderRadius = const BorderRadius.all(Radius.circular(AppRadius.card)),
+    this.onTap,
   });
 
   final CardBackground background;
   final Widget child;
   final EdgeInsetsGeometry padding;
   final BorderRadius borderRadius;
+
+  /// Makes the whole card tappable, with the ripple clipped to its shape.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,16 @@ class GradientSurface extends StatelessWidget {
                   decoration: BoxDecoration(gradient: glow.toGradient()),
                 ),
               ),
-            Padding(padding: padding, child: child),
+            if (onTap == null)
+              Padding(padding: padding, child: child)
+            else
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Padding(padding: padding, child: child),
+                ),
+              ),
           ],
         ),
       ),

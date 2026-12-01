@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/data/repositories.dart';
+import '../../../../core/formatting/dates.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_dropdown.dart';
-import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/card_tile.dart';
-import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/detail_page.dart';
 import '../../../../core/widgets/draft_form.dart';
-import '../../../../core/widgets/info_rows_card.dart';
+import '../../../../core/widgets/form_fields.dart';
+import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/inline_text_field.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/tag.dart';
 import '../../../profile/data/models/personal_info.dart';
+import '../../../profile/presentation/widgets/settings_controls.dart';
 import '../../data/models/medical_card.dart';
 import '../../data/models/medical_card_data.dart';
 import '../../data/models/medical_records.dart';
@@ -117,51 +117,50 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
 
     return [
       const SectionTitle('Medical information'),
-      InfoRowsCard(rows: [
-        InfoRow.control(
-          'Blood type',
-          AppDropdown<BloodType?>(
-            value: card.bloodType,
-            options: [
-              (null, 'Not set'),
-              for (final type in BloodType.values) (type, type.label),
-            ],
-            onChanged: (value) => edit((c) => c.copyWith(bloodType: value)),
+      // Labeled fields, as on Personal Information; the switch stays a row.
+      _fields([
+        LabeledField(
+          label: 'Blood type',
+          child: PickerField(
+            value: card.bloodType?.label,
+            onTap: () => _pickBloodType(card.bloodType),
+            onClear: () => edit((c) => c.copyWith(bloodType: null)),
           ),
         ),
         // Only for women. A passed due date is kept but not shown.
         if (_personal.sex == Sex.female)
-          InfoRow.control(
-            'Pregnancy due date',
-            DateField(
-              value: dueDate != null && card.isPregnantOn(today) ? dueDate : null,
-              firstDate: today,
-              lastDate: today.add(const Duration(days: 300)),
-              onChanged: (value) =>
-                  edit((c) => c.copyWith(pregnancyDueDate: value)),
+          LabeledField(
+            label: 'Pregnancy due date',
+            child: PickerField(
+              value: dueDate != null && card.isPregnantOn(today)
+                  ? formatDate(dueDate)
+                  : null,
+              placeholder: 'DD / MM / YYYY',
+              icon: Icons.calendar_today_outlined,
+              onTap: () => _pickDueDate(today),
+              onClear: () => edit((c) => c.copyWith(pregnancyDueDate: null)),
             ),
           ),
-        InfoRow.control(
-          'Step-free access',
-          AppSwitch(
+        GroupedCard(children: [
+          SettingsSwitchTile(
+            title: 'Step-free access',
             value: card.needsStepFreeAccess,
             onChanged: (value) =>
                 edit((c) => c.copyWith(needsStepFreeAccess: value)),
           ),
-        ),
+        ]),
       ]),
       ..._lists(data),
       const SectionTitle('Insurance & GP'),
-      InfoRowsCard(rows: [
-        InfoRow.control(
-          'Insurance',
-          AppDropdown<InsuranceCompany?>(
-            value: card.insuranceCompany,
+      _fields([
+        LabeledField(
+          label: 'Health insurance',
+          child: ChoiceGroup<InsuranceCompany>(
             options: [
-              (null, 'Not set'),
               for (final company in InsuranceCompany.values)
                 (company, company.label),
             ],
+            value: card.insuranceCompany,
             onChanged: (value) {
               // The model drops the insurer name for any other choice.
               if (value != InsuranceCompany.other) _insurerName.clear();
@@ -170,33 +169,77 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
           ),
         ),
         if (card.insuranceCompany == InsuranceCompany.other)
-          InfoRow.field(
-            'Insurer name',
-            InlineTextField(
+          LabeledField(
+            label: 'Insurer name',
+            child: InlineTextField(
               controller: _insurerName,
               textAlign: TextAlign.left,
               onChanged: (value) =>
                   edit((c) => c.copyWith(insuranceCompanyOther: value)),
             ),
           ),
-        InfoRow.field(
-          'Personal doctor',
-          InlineTextField(
-            controller: _gpName,
-            textAlign: TextAlign.left,
-            onChanged: (value) => edit((c) => c.copyWith(gpName: value)),
-          ),
-        ),
-        InfoRow.field(
-          "Doctor's phone",
-          InlineTextField.phone(
-            controller: _gpPhone,
-            textAlign: TextAlign.left,
-            onChanged: (value) => edit((c) => c.copyWith(gpPhone: value)),
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.l,
+          children: [
+            Expanded(
+              child: LabeledField(
+                label: 'Personal doctor',
+                child: InlineTextField(
+                  controller: _gpName,
+                  textAlign: TextAlign.left,
+                  onChanged: (value) => edit((c) => c.copyWith(gpName: value)),
+                ),
+              ),
+            ),
+            Expanded(
+              child: LabeledField(
+                label: "Doctor's phone",
+                child: InlineTextField.phone(
+                  controller: _gpPhone,
+                  textAlign: TextAlign.left,
+                  onChanged: (value) => edit((c) => c.copyWith(gpPhone: value)),
+                ),
+              ),
+            ),
+          ],
         ),
       ]),
     ];
+  }
+
+  /// Fields of one section, with the same gap as on Personal Information.
+  static Widget _fields(List<Widget> children) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.l,
+        children: children,
+      );
+
+  Future<void> _pickBloodType(BloodType? current) async {
+    final picked = await showOptionsSheet<BloodType?>(
+      context: context,
+      title: 'Blood type',
+      options: [
+        const SheetOption(null, 'Not set'),
+        for (final type in BloodType.values) SheetOption(type, type.label),
+      ],
+      selected: current,
+    );
+    if (picked != null && mounted) {
+      edit((c) => c.copyWith(bloodType: picked.value));
+    }
+  }
+
+  Future<void> _pickDueDate(DateTime today) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: today,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 300)),
+    );
+    if (picked != null && mounted) {
+      edit((c) => c.copyWith(pregnancyDueDate: picked));
+    }
   }
 
   static List<Widget> _lists(MedicalCardData data) => [

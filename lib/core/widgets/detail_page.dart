@@ -21,7 +21,7 @@ class DetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.canvas,
       body: SafeArea(
         child: Column(
           children: [
@@ -30,7 +30,7 @@ class DetailPage extends StatelessWidget {
                 Expanded(child: PageHeader(title: title)),
                 if (action case final action?)
                   Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.l, bottom: 5),
+                    padding: const EdgeInsets.only(right: AppSpacing.screen),
                     child: action,
                   ),
               ],
