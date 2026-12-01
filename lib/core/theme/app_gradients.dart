@@ -177,7 +177,7 @@ abstract final class AppGradients {
 
 /// Card background: base gradient plus glows, bottom to top.
 class CardBackground {
-  const CardBackground({required this.base, required this.glows});
+  const CardBackground({required this.base, this.glows = const []});
 
   final LinearGradient base;
   final List<Glow> glows;

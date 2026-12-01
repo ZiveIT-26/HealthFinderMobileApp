@@ -3,22 +3,23 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/data/repositories.dart';
+import '../../../../core/formatting/dates.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_dropdown.dart';
-import '../../../../core/widgets/app_switch.dart';
-import '../../../../core/widgets/card_tile.dart';
-import '../../../../core/widgets/date_field.dart';
 import '../../../../core/widgets/detail_page.dart';
+import '../../../../core/widgets/card_tile.dart';
 import '../../../../core/widgets/draft_form.dart';
-import '../../../../core/widgets/info_rows_card.dart';
+import '../../../../core/widgets/form_fields.dart';
+import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/inline_text_field.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/tag.dart';
 import '../../../profile/data/models/personal_info.dart';
+import '../../../profile/presentation/widgets/settings_controls.dart';
 import '../../data/models/medical_card.dart';
 import '../../data/models/medical_card_data.dart';
 import '../../data/models/medical_records.dart';
+import '../widgets/medical_entry_sheets.dart';
 import '../widgets/medical_list_section.dart';
 
 const _storageNote = 'Information is stored locally on this device and is not '
@@ -95,6 +96,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
     final data = _data;
     return DetailPage(
       title: 'Medical Card',
+      realTextSize: true,
       action: saveButton,
       body: SectionList(
         children: [
@@ -117,51 +119,50 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
 
     return [
       const SectionTitle('Medical information'),
-      InfoRowsCard(rows: [
-        InfoRow.control(
-          'Blood type',
-          AppDropdown<BloodType?>(
-            value: card.bloodType,
-            options: [
-              (null, 'Not set'),
-              for (final type in BloodType.values) (type, type.label),
-            ],
-            onChanged: (value) => edit((c) => c.copyWith(bloodType: value)),
+      // Labeled fields, as on Personal Information; the switch stays a row.
+      _fields([
+        LabeledField(
+          label: 'Blood type',
+          child: PickerField(
+            value: card.bloodType?.label,
+            onTap: () => _pickBloodType(card.bloodType),
+            onClear: () => edit((c) => c.copyWith(bloodType: null)),
           ),
         ),
         // Only for women. A passed due date is kept but not shown.
         if (_personal.sex == Sex.female)
-          InfoRow.control(
-            'Pregnancy due date',
-            DateField(
-              value: dueDate != null && card.isPregnantOn(today) ? dueDate : null,
-              firstDate: today,
-              lastDate: today.add(const Duration(days: 300)),
-              onChanged: (value) =>
-                  edit((c) => c.copyWith(pregnancyDueDate: value)),
+          LabeledField(
+            label: 'Pregnancy due date',
+            child: PickerField(
+              value: dueDate != null && card.isPregnantOn(today)
+                  ? formatDate(dueDate)
+                  : null,
+              placeholder: 'DD / MM / YYYY',
+              icon: Icons.calendar_today_outlined,
+              onTap: () => _pickDueDate(today),
+              onClear: () => edit((c) => c.copyWith(pregnancyDueDate: null)),
             ),
           ),
-        InfoRow.control(
-          'Step-free access',
-          AppSwitch(
+        GroupedCard(children: [
+          SettingsSwitchTile(
+            title: 'Step-free access',
             value: card.needsStepFreeAccess,
             onChanged: (value) =>
                 edit((c) => c.copyWith(needsStepFreeAccess: value)),
           ),
-        ),
+        ]),
       ]),
       ..._lists(data),
       const SectionTitle('Insurance & GP'),
-      InfoRowsCard(rows: [
-        InfoRow.control(
-          'Insurance',
-          AppDropdown<InsuranceCompany?>(
-            value: card.insuranceCompany,
+      _fields([
+        LabeledField(
+          label: 'Health insurance',
+          child: ChoiceGroup<InsuranceCompany>(
             options: [
-              (null, 'Not set'),
               for (final company in InsuranceCompany.values)
                 (company, company.label),
             ],
+            value: card.insuranceCompany,
             onChanged: (value) {
               // The model drops the insurer name for any other choice.
               if (value != InsuranceCompany.other) _insurerName.clear();
@@ -170,67 +171,153 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
           ),
         ),
         if (card.insuranceCompany == InsuranceCompany.other)
-          InfoRow.field(
-            'Insurer name',
-            InlineTextField(
+          LabeledField(
+            label: 'Insurer name',
+            child: InlineTextField(
               controller: _insurerName,
               textAlign: TextAlign.left,
               onChanged: (value) =>
                   edit((c) => c.copyWith(insuranceCompanyOther: value)),
             ),
           ),
-        InfoRow.field(
-          'Personal doctor',
-          InlineTextField(
-            controller: _gpName,
-            textAlign: TextAlign.left,
-            onChanged: (value) => edit((c) => c.copyWith(gpName: value)),
-          ),
-        ),
-        InfoRow.field(
-          "Doctor's phone",
-          InlineTextField.phone(
-            controller: _gpPhone,
-            textAlign: TextAlign.left,
-            onChanged: (value) => edit((c) => c.copyWith(gpPhone: value)),
-          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.l,
+          children: [
+            Expanded(
+              child: LabeledField(
+                label: 'Personal doctor',
+                child: InlineTextField(
+                  controller: _gpName,
+                  textAlign: TextAlign.left,
+                  onChanged: (value) => edit((c) => c.copyWith(gpName: value)),
+                ),
+              ),
+            ),
+            Expanded(
+              child: LabeledField(
+                label: "Doctor's phone",
+                child: InlineTextField.phone(
+                  controller: _gpPhone,
+                  textAlign: TextAlign.left,
+                  onChanged: (value) => edit((c) => c.copyWith(gpPhone: value)),
+                ),
+              ),
+            ),
+          ],
         ),
       ]),
     ];
   }
 
-  static List<Widget> _lists(MedicalCardData data) => [
-        MedicalListSection(title: 'Allergies & intolerances', items: [
+  /// Fields of one section, with the same gap as on Personal Information.
+  static Widget _fields(List<Widget> children) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.l,
+        children: children,
+      );
+
+  Future<void> _pickBloodType(BloodType? current) async {
+    final picked = await showOptionsSheet<BloodType?>(
+      context: context,
+      title: 'Blood type',
+      options: [
+        const SheetOption(null, 'Not set'),
+        for (final type in BloodType.values) SheetOption(type, type.label),
+      ],
+      selected: current,
+    );
+    if (picked != null && mounted) {
+      edit((c) => c.copyWith(bloodType: picked.value));
+    }
+  }
+
+  Future<void> _pickDueDate(DateTime today) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: today,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 300)),
+    );
+    if (picked != null && mounted) {
+      edit((c) => c.copyWith(pregnancyDueDate: picked));
+    }
+  }
+
+  /// The lists, a row per entry; tapping an entry or "Add" opens its
+  /// sheet (`medical_entry_sheets.dart`), which saves by itself.
+  List<Widget> _lists(MedicalCardData data) {
+    final repo = _repositories!.medicalCard;
+    return [
+      MedicalListSection(
+        title: 'Allergies & intolerances',
+        addLabel: 'Add allergy or intolerance',
+        onAdd: () => showAllergySheet(context, repo),
+        items: [
           for (final a in data.allergies)
             CardTile(
               title: a.name,
               subtitle: _details([a.category.label, a.reaction]),
               trailing: Tag(a.kind.label),
+              onTap: () => showAllergySheet(context, repo, a),
             ),
-        ]),
-        MedicalListSection(title: 'Chronic conditions', items: [
+        ],
+      ),
+      MedicalListSection(
+        title: 'Chronic conditions',
+        addLabel: 'Add condition',
+        onAdd: () => showConditionSheet(context, repo),
+        items: [
           for (final c in data.conditions)
             CardTile(
               title: c.name,
               subtitle: _details([if (c.since != null) 'Since ${c.since}', c.note]),
+              onTap: () => showConditionSheet(context, repo, c),
             ),
-        ]),
-        MedicalListSection(title: 'Implants & devices', items: [
-          for (final i in data.implants) CardTile(title: i.name, subtitle: i.note),
-        ]),
-        MedicalListSection(title: 'Past surgeries', items: [
+        ],
+      ),
+      MedicalListSection(
+        title: 'Implants & devices',
+        addLabel: 'Add implant or device',
+        onAdd: () => showImplantSheet(context, repo),
+        items: [
+          for (final i in data.implants)
+            CardTile(
+              title: i.name,
+              subtitle: i.note,
+              onTap: () => showImplantSheet(context, repo, i),
+            ),
+        ],
+      ),
+      MedicalListSection(
+        title: 'Past surgeries',
+        addLabel: 'Add surgery',
+        onAdd: () => showSurgerySheet(context, repo),
+        items: [
           for (final s in data.surgeries)
-            CardTile(title: s.name, subtitle: _details([s.year?.toString(), s.note])),
-        ]),
-        MedicalListSection(title: 'Emergency contacts', items: [
+            CardTile(
+              title: s.name,
+              subtitle: _details([s.year?.toString(), s.note]),
+              onTap: () => showSurgerySheet(context, repo, s),
+            ),
+        ],
+      ),
+      MedicalListSection(
+        title: 'Emergency contacts',
+        addLabel: 'Add contact',
+        onAdd: () => showContactSheet(context, repo),
+        items: [
           for (final c in _primaryFirst(data.contacts))
             CardTile(
               title: c.name,
               subtitle: _details([c.relation, c.phone]),
               trailing: c.isPrimary ? const Tag('Primary') : null,
+              onTap: () => showContactSheet(context, repo, c),
             ),
-        ]),
-      ];
+        ],
+      ),
+    ];
+  }
 
   /// "Food · Rash"; null when every part is empty.
   static String? _details(List<String?> parts) {

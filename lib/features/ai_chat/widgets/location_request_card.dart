@@ -62,7 +62,7 @@ class LocationRequestCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.card),
       decoration: BoxDecoration(
         color: AppColors.colorSoft,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,7 +208,7 @@ class _IconTile extends StatelessWidget {
       height: 36,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.field),
       ),
       child: Icon(icon, size: 20, color: AppColors.colorBrand),
     );

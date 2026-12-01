@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
+import '../../../core/widgets/form_fields.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -87,7 +88,7 @@ class _ChatComposerState extends State<ChatComposer> {
           // "Input / Field"): 46 high, 5 px around the 36 px buttons.
           return AnimatedContainer(
             duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5),
+            padding: FieldStyle.actionPadding,
             decoration: BoxDecoration(
               color: AppColors.white,
               borderRadius: BorderRadius.circular(_fieldRadius),
@@ -104,7 +105,8 @@ class _ChatComposerState extends State<ChatComposer> {
           );
         },
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          // Buttons stay at the bottom while the text grows to several lines.
+          crossAxisAlignment: CrossAxisAlignment.end,
           spacing: AppSpacing.xxs,
           children: [
             if (widget.leading != null) widget.leading!,

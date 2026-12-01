@@ -23,7 +23,7 @@ class SurfaceCard extends StatelessWidget {
   final Gradient? gradient;
   final VoidCallback? onTap;
 
-  static const _radius = BorderRadius.all(Radius.circular(22));
+  static const _radius = BorderRadius.all(Radius.circular(AppRadius.card));
   static const _shadow = [
     BoxShadow(color: Color(0x0F6D5085), offset: Offset(0, 7), blurRadius: 20),
   ];

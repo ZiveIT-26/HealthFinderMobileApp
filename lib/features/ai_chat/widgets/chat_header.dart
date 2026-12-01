@@ -116,7 +116,7 @@ class ChatHeader extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         child: ConstrainedBox(
           // The whole title block is the target, at least 48 high.
           constraints: const BoxConstraints(minHeight: 48),

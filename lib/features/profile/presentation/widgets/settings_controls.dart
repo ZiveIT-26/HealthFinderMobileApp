@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/card_tile.dart';
+import '../../../../core/widgets/design_scale.dart';
 
 /// Row with a switch. Tapping anywhere on the row toggles it.
 class SettingsSwitchTile extends StatelessWidget {
@@ -59,7 +60,7 @@ class SettingsValueTile extends StatelessWidget {
       onTap: onTap,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 2,
+        spacing: AppSpacing.xxs,
         children: [
           Text(value, style: AppTextStyles.detailRowValue),
           const Icon(Icons.chevron_right, size: 20, color: AppColors.ink),
@@ -111,7 +112,7 @@ class SheetOption<T> {
 }
 
 /// Bottom sheet with a single-choice list. Returns the picked option, or
-/// null if the sheet was dismissed.
+/// null if the sheet was dismissed. A long list scrolls inside the sheet.
 Future<SheetOption<T>?> showOptionsSheet<T>({
   required BuildContext context,
   required String title,
@@ -123,30 +124,50 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
     context: context,
     backgroundColor: AppColors.white,
     showDragHandle: true,
+    // Lets the sheet grow with a long list (up to the screen height); the
+    // list then scrolls instead of overflowing.
+    isScrollControlled: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     ),
-    builder: (context) => SafeArea(
+    // Real text size, as the pages that open it.
+    builder: (context) => UnscaledText(
+      child: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.l, 0, AppSpacing.l, AppSpacing.l),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          0,
+          AppSpacing.screen,
+          AppSpacing.screen,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(title, style: AppTextStyles.detailHeading),
             const SizedBox(height: AppSpacing.s),
-            for (final option in options)
-              _OptionRow(
-                label: option.label,
-                selected: option.value == selected,
-                onTap: () => Navigator.of(context).pop(option),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final option in options)
+                      _OptionRow(
+                        label: option.label,
+                        selected: option.value == selected,
+                        onTap: () => Navigator.of(context).pop(option),
+                      ),
+                  ],
+                ),
               ),
+            ),
             if (note != null) ...[
               const SizedBox(height: AppSpacing.s),
               Text(note, style: AppTextStyles.body),
             ],
           ],
         ),
+      ),
       ),
     ),
   );
@@ -172,9 +193,9 @@ class _OptionRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.field),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.m),
           child: Row(
-            spacing: 12,
+            spacing: AppSpacing.m,
             children: [
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,

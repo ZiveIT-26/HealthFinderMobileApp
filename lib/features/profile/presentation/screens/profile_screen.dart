@@ -6,7 +6,8 @@ import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/masking.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/icon_tile.dart';
+import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../medical_card/presentation/widgets/medical_card_hero.dart';
@@ -42,16 +43,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.white,
+      color: AppColors.canvas,
       child: SafeArea(
         bottom: false,
-        child: StreamBuilder<Profile?>(
-          stream: _profile,
-          builder: (context, profile) => StreamBuilder<PersonalInfo>(
-            stream: _personalInfo,
-            builder: (context, personal) =>
-                _content(profile.data, personal.data?.displayName),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Tab title, same size and padding as the chat header.
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+                vertical: AppSpacing.s,
+              ),
+              child: SizedBox(
+                height: 36,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text('Profile', style: AppTextStyles.pageTitle),
+                ),
+              ),
+            ),
+            // Real text size, as the settings pages it leads to.
+            Expanded(
+              child: UnscaledText(
+                child: StreamBuilder<Profile?>(
+                  stream: _profile,
+                  builder: (context, profile) => StreamBuilder<PersonalInfo>(
+                    stream: _personalInfo,
+                    builder: (context, personal) =>
+                        _content(profile.data, personal.data?.displayName),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -61,16 +86,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _content(Profile? profile, String? displayName) {
     final email = profile?.email;
     return SectionList(
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.l, AppSpacing.l, AppSpacing.l, 30),
       children: [
         ProfileHero(
           name: displayName ?? profile?.name ?? 'Not signed in',
           subtitle: email == null ? '' : maskEmail(email),
           avatarUrl: profile?.avatarUrl,
-          action: AppButton.icon(
-            const Icon(Icons.logout),
-            variant: AppButtonVariant.soft,
+          // Same tile as the emergency card badge below.
+          action: IconTile(
+            Icons.logout,
             tooltip: 'Sign out',
             onTap: authController.signOut,
           ),

@@ -1,0 +1,208 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/theme.dart';
+import 'design_scale.dart';
+import 'placeholder_text.dart';
+
+/// Look of an outlined form field (the onboarding "Input / Base"): white,
+/// 12 px corners, a soft outline that turns brand purple on focus. Shared by
+/// text inputs ([InlineTextField]), [PickerField] and [ChoiceGroup].
+///
+/// Rule: an outline only on a white field. A field with a colored fill
+/// (selected choice, read-only value) has no outline.
+abstract final class FieldStyle {
+  static const height = 46.0;
+  static const padding = EdgeInsets.symmetric(horizontal: AppSpacing.m);
+
+  /// Field with 36 px buttons at the end (chat, Home cards, search):
+  /// 5 px around the buttons makes it 46 high, as in Figma.
+  static const actionPadding = EdgeInsets.fromLTRB(AppSpacing.m, 5, 5, 5);
+  static const radius = BorderRadius.all(Radius.circular(AppRadius.field));
+
+  static BorderSide border({bool active = false}) => BorderSide(
+        color: active ? AppColors.actionPurple : AppColors.fieldBorder,
+        width: active ? 2 : 1.5,
+      );
+
+  static ShapeBorder shape({bool active = false}) =>
+      RoundedRectangleBorder(borderRadius: radius, side: border(active: active));
+
+  /// Typed or picked value.
+  static TextStyle get value => AppTextStyles.body.copyWith(color: AppColors.ink);
+}
+
+/// Form field with a label above and an optional [helper] note below:
+/// "Name", the input, "From your Google account".
+class LabeledField extends StatelessWidget {
+  const LabeledField({
+    super.key,
+    required this.label,
+    required this.child,
+    this.helper,
+  });
+
+  final String label;
+  final Widget child;
+  final String? helper;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.s,
+      children: [
+        Text(label, style: AppTextStyles.fieldLabel),
+        child,
+        if (helper case final helper?) Text(helper, style: AppTextStyles.body),
+      ],
+    );
+  }
+}
+
+/// Field that opens a picker (date, map, list) instead of typing: the
+/// [value] or a [placeholder], and an [icon] at the end. With [onClear] a
+/// set value gets a cross that removes it. Without [onTap] it is read-only.
+class PickerField extends StatelessWidget {
+  const PickerField({
+    super.key,
+    required this.value,
+    required this.onTap,
+    this.placeholder = 'Not set',
+    this.icon = Icons.keyboard_arrow_down,
+    this.onClear,
+  });
+
+  final String? value;
+  final String placeholder;
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final VoidCallback? onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    final readOnly = onTap == null;
+    return Material(
+      // A read-only value sits on a soft fill, without an outline.
+      color: readOnly ? AppColors.colorSoft : AppColors.white,
+      shape: readOnly
+          ? const RoundedRectangleBorder(borderRadius: FieldStyle.radius)
+          : FieldStyle.shape(),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: FieldStyle.radius,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: FieldStyle.height),
+          child: Padding(
+            padding: FieldStyle.padding.copyWith(right: AppSpacing.xxs),
+            child: Row(
+              spacing: AppSpacing.xxs,
+              children: [
+                Expanded(
+                  child: UnscaledText(
+                    child: value == null
+                        ? PlaceholderText(placeholder)
+                        : Text(value, style: FieldStyle.value),
+                  ),
+                ),
+                if (value != null && onClear != null)
+                  IconButton(
+                    onPressed: onClear,
+                    tooltip: 'Clear',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close, size: 18, color: AppColors.secondaryText),
+                  )
+                else if (icon case final icon?)
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.s),
+                    child: Icon(icon, size: 20, color: AppColors.secondaryText),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Row of equal-width choices, one at most selected: "Female / Male /
+/// Other". With [allowNone] tapping the selected one clears it; without it
+/// one option always stays selected (language, theme).
+class ChoiceGroup<T> extends StatelessWidget {
+  const ChoiceGroup({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.allowNone = true,
+  });
+
+  final List<(T, String)> options;
+  final T? value;
+  final ValueChanged<T?> onChanged;
+  final bool allowNone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: AppSpacing.m,
+      children: [
+        for (final (option, text) in options)
+          Expanded(
+            child: _Choice(
+              text,
+              selected: option == value,
+              onTap: () {
+                if (option != value) {
+                  onChanged(option);
+                } else if (allowNone) {
+                  onChanged(null);
+                }
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Choice extends StatelessWidget {
+  const _Choice(this.text, {required this.selected, required this.onTap});
+
+  final String text;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        // Selected: soft fill only, no outline.
+        color: selected ? AppColors.colorSoft : AppColors.white,
+        shape: selected
+            ? const RoundedRectangleBorder(borderRadius: FieldStyle.radius)
+            : FieldStyle.shape(),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: FieldStyle.radius,
+          child: SizedBox(
+            height: FieldStyle.height,
+            child: Center(
+              child: UnscaledText(
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.label,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

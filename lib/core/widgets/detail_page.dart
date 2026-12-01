@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
+import 'design_scale.dart';
 import 'page_header.dart';
 
 /// Inner page opened above the bottom navigation: back button with [title]
@@ -12,16 +13,21 @@ class DetailPage extends StatelessWidget {
     required this.title,
     required this.body,
     this.action,
+    this.realTextSize = false,
   });
 
   final String title;
   final Widget body;
   final Widget? action;
 
+  /// Text of the [body] keeps its real size ([UnscaledText]): pages that are
+  /// read and filled in, such as settings and the medical card.
+  final bool realTextSize;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.canvas,
       body: SafeArea(
         child: Column(
           children: [
@@ -30,12 +36,12 @@ class DetailPage extends StatelessWidget {
                 Expanded(child: PageHeader(title: title)),
                 if (action case final action?)
                   Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.l, bottom: 5),
+                    padding: const EdgeInsets.only(right: AppSpacing.screen),
                     child: action,
                   ),
               ],
             ),
-            Expanded(child: body),
+            Expanded(child: realTextSize ? UnscaledText(child: body) : body),
           ],
         ),
       ),

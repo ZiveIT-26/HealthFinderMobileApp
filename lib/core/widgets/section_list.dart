@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 
-/// Scrollable column of page sections with the same gap after each one.
+/// Scrollable column of page sections with the same gap after each one
+/// ([AppSpacing.l], as between form fields). A [SectionTitle] adds more space
+/// above itself, so sections stand apart.
 ///
 /// [belowFold] sections start just below the visible area, so they are
 /// reached only by scrolling up, never tapped by accident (sign out, delete
@@ -12,8 +14,13 @@ class SectionList extends StatelessWidget {
     super.key,
     required this.children,
     this.belowFold = const [],
-    this.padding = const EdgeInsets.fromLTRB(AppSpacing.l, AppSpacing.m, AppSpacing.l, 30),
-    this.gap = 10,
+    this.padding = const EdgeInsets.fromLTRB(
+      AppSpacing.screen,
+      AppSpacing.s,
+      AppSpacing.screen,
+      30,
+    ),
+    this.gap = AppSpacing.l,
   });
 
   final List<Widget> children;
