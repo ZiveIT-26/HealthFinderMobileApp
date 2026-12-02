@@ -16,8 +16,7 @@ enum AppButtonSize {
   small(height: 32, icon: 16, radius: 11, fontSize: 13, padding: 12),
   /// Figma "Button / Base": 36 high, 8 px corners.
   compact(height: 36, icon: 20, radius: 8, fontSize: 14, padding: 16),
-  medium(height: 38, icon: 20, radius: 13, fontSize: 15, padding: 16),
-  large(height: 48, icon: 24, radius: 16, fontSize: 17, padding: 20),
+  medium(height: 38, icon: 20, radius: 13, fontSize: 15, padding: 16),  large(height: 48, icon: 24, radius: 16, fontSize: 17, padding: 20),
   xlarge(height: 60, icon: 30, radius: 12, fontSize: 22, padding: 24);
 
   const AppButtonSize({

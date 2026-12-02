@@ -18,6 +18,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/storage/settings_scope.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/design_scale.dart';
+import '../models/chat_prompt_request.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../widgets/chat_composer.dart';
@@ -29,7 +30,9 @@ import '../widgets/location_request_card.dart';
 import '../widgets/measure_size.dart';
 
 class AiChatScreen extends StatefulWidget {
-  const AiChatScreen({super.key});
+  const AiChatScreen({super.key, this.initialPrompt});
+
+  final ChatPromptRequest? initialPrompt;
 
   @override
   State<AiChatScreen> createState() => _AiChatScreenState();
@@ -76,6 +79,24 @@ class _AiChatScreenState extends State<AiChatScreen> {
     );
     _chat.addListener(_scrollToBottom);
     _chat.answerRemembered = _answerRemembered;
+    _scheduleInitialPrompt(widget.initialPrompt);
+  }
+
+  @override
+  void didUpdateWidget(covariant AiChatScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialPrompt != oldWidget.initialPrompt) {
+      _scheduleInitialPrompt(widget.initialPrompt);
+    }
+  }
+
+  void _scheduleInitialPrompt(ChatPromptRequest? request) {
+    final prompt = request?.prompt.trim();
+    if (prompt == null || prompt.isEmpty) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _send(prompt);
+    });
   }
 
   @override
