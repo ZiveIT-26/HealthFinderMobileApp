@@ -1,9 +1,11 @@
+import 'package:health_finder/features/home/presentation/screens/granny/home_granny_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
 import '../mode/mode_variant.dart';
 import '../../features/ai_chat/screens/ai_chat_screen.dart';
+import '../../features/ai_chat/models/chat_prompt_request.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/clinics/presentation/screens/clinic_details_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -56,6 +58,7 @@ final appRouter = GoRouter(
               path: AppRoutes.home,
               builder: (context, state) => ModeVariant(
                 standard: (_) => const HomeScreen(),
+                granny: (_) => const HomeGrannyScreen(),
               ),
             ),
           ],
@@ -64,9 +67,15 @@ final appRouter = GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.chat,
-              builder: (context, state) => ModeVariant(
-                standard: (_) => const AiChatScreen(),
-              ),
+              builder: (context, state) {
+                final extra = state.extra;
+                return ModeVariant(
+                  standard: (_) => AiChatScreen(
+                    initialPrompt:
+                        extra is ChatPromptRequest ? extra : null,
+                  ),
+                );
+              },
               routes: [
                 GoRoute(
                   path: 'clinic/:clinicId',
