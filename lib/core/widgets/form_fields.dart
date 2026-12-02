@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../mode/mode_variant.dart';
+import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
 import 'design_scale.dart';
 import 'placeholder_text.dart';
@@ -47,13 +49,20 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final granny = context.isGrannyMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s,
       children: [
-        Text(label, style: AppTextStyles.fieldLabel),
+        Text(label, style: granny ? GrannyTextStyles.label : AppTextStyles.fieldLabel),
         child,
-        if (helper case final helper?) Text(helper, style: AppTextStyles.body),
+        if (helper case final helper?)
+          Text(
+            helper,
+            style: granny
+                ? GrannyTextStyles.body.copyWith(color: GrannyColors.text)
+                : AppTextStyles.body,
+          ),
       ],
     );
   }
@@ -176,6 +185,7 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isGrannyMode) return _grannyChoice();
     return Semantics(
       selected: selected,
       button: true,
@@ -198,6 +208,52 @@ class _Choice extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.label,
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Granny mode: 55 high, an outline at rest (3:1), and a check mark on
+  /// the selected one, so it is not shown by the fill color alone. The
+  /// label wraps instead of being cut at large text sizes.
+  Widget _grannyChoice() {
+    final radius = BorderRadius.circular(GrannySizes.fieldRadius);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? GrannyColors.soft : GrannyColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? GrannyColors.actionOnSoft : GrannyColors.outline,
+            width: 2,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: GrannySizes.control),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.s),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: AppSpacing.xxs,
+                children: [
+                  if (selected)
+                    const Icon(Icons.check, size: 20, color: GrannyColors.actionOnSoft),
+                  Flexible(
+                    child: Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: GrannyTextStyles.label,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

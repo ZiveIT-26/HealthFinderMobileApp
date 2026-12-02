@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/auth/auth_user.dart';
 import '../../../../core/data/repositories.dart';
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/design_scale.dart';
 
 /// "Delete account" on the profile: after confirmation deletes the account
 /// on the server (chats and the assistant's memories go with it), then the
@@ -56,24 +59,38 @@ Future<bool> _confirmDelete(
   required String title,
   required String message,
 }) async {
+  final granny = context.isGrannyMode;
+  // Granny mode: larger text and 48 px buttons, the dark pink (7:1).
+  final buttonStyle = granny
+      ? TextButton.styleFrom(
+          minimumSize: const Size(GrannySizes.target, GrannySizes.target),
+          textStyle: GrannyTextStyles.button,
+        )
+      : null;
+  final dialog = AlertDialog(
+    backgroundColor: AppColors.white,
+    title: Text(title, style: granny ? GrannyTextStyles.heading : AppTextStyles.title),
+    content: Text(message, style: granny ? GrannyTextStyles.body : AppTextStyles.body),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(false),
+        style: buttonStyle,
+        child: const Text('Cancel'),
+      ),
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(true),
+        style: (buttonStyle ?? const ButtonStyle()).merge(
+          TextButton.styleFrom(
+            foregroundColor: granny ? AppColors.actionPinkPressed : AppColors.actionPink,
+          ),
+        ),
+        child: const Text('Delete'),
+      ),
+    ],
+  );
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: AppColors.white,
-      title: Text(title, style: AppTextStyles.title),
-      content: Text(message, style: AppTextStyles.body),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: TextButton.styleFrom(foregroundColor: AppColors.actionPink),
-          child: const Text('Delete'),
-        ),
-      ],
-    ),
+    builder: (context) => granny ? UnscaledText(child: dialog) : dialog,
   );
   return confirmed == true;
 }
