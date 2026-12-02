@@ -124,6 +124,7 @@ class _AiChatGrannyScreenState extends State<AiChatGrannyScreen> with AiChatScre
         return AssistantGrannyReply(
           text: m.text,
           doctors: m.doctors,
+          clinicIds: m.clinicIds,
           isStreaming: chat.loading && isLast,
           locationTextOffset: request?.textOffset ?? 0,
           awaitingLocation: request?.isOpen ?? false,

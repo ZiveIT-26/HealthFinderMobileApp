@@ -91,6 +91,13 @@ abstract final class GrannyTextStyles {
   /// "Main navigation"). The current tab is Bold.
   static TextStyle get tab => _inter(18, 24, FontWeight.w500, GrannyColors.ink);
 
+  /// Tappable text: a phone, an email, an address (18/27 SemiBold,
+  /// underlined, dark brand: 7:1 or more on white and the card gradients).
+  static TextStyle get link => _inter(18, 27, FontWeight.w600, GrannyColors.actionOnSoft).copyWith(
+        decoration: TextDecoration.underline,
+        decorationColor: GrannyColors.actionOnSoft,
+      );
+
   /// Small notes: dates, sources, disclaimers. The smallest text (16/24).
   static TextStyle get meta => _inter(16, 24, FontWeight.w400, GrannyColors.text);
 }

@@ -191,14 +191,11 @@ class Glow {
     required this.center,
     required this.radiusX,
     required this.radiusY,
-    Color? color,
-    double opacity = 1,
-    List<Color>? colors,
-    List<double>? stops,
-  })  : _color = color,
-        _opacity = opacity,
-        _colors = colors,
-        _stops = stops;
+    this._color,
+    this._opacity = 1,
+    this._colors,
+    this._stops,
+  });
 
   final Alignment center;
   final double radiusX;

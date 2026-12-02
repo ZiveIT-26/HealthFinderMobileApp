@@ -60,7 +60,11 @@ The coordinates are never given to the model.
 Profile → Personal Information → Home location (`/home-location`, also
 opened from the chat card).
 Two ways to set it: move the map under the pin (or tap the map), or
-**Use my current location**. The name comes from reverse geocoding on the
+**Use my current location**. That button reads a precise GPS position
+(`currentPosition(precise: true)`); the chat uses the faster network
+position, about 100 m off, which is enough to sort by distance. With only
+the approximate location allowed, the screen asks to move the pin. The name
+comes from reverse geocoding on the
 device (`geocoding`, no API key). Stored in `personal_info.fallbackLocation*`
 (local database, per account). The screen also shows whether location access
 is allowed, with a shortcut to the system settings.

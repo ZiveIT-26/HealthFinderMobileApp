@@ -50,6 +50,7 @@ class AssistantGrannyReply extends StatelessWidget {
     super.key,
     required this.text,
     this.doctors = const [],
+    this.clinicIds,
     this.isStreaming = false,
     this.location,
     this.locationTextOffset = 0,
@@ -60,6 +61,10 @@ class AssistantGrannyReply extends StatelessWidget {
 
   final String text;
   final List<Doctor> doctors;
+
+  /// Local ids of [doctors] once the reply is saved; their cards open the
+  /// clinic details page. Null until then.
+  final List<String>? clinicIds;
   final bool isStreaming;
 
   /// The assistant's location question (`LocationRequestGrannyCard`).
@@ -95,7 +100,8 @@ class AssistantGrannyReply extends StatelessWidget {
           if (isStreaming && !awaitingLocation && parts.after.isEmpty) const _Writing(),
           ..._paragraphs(parts.after),
         ],
-        for (final doctor in doctors) DoctorGrannyCard(doctor: doctor),
+        for (final (i, doctor) in doctors.indexed)
+          DoctorGrannyCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
         if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
         if (!isStreaming && text.isNotEmpty && error == null)
           Text('Not medical advice. Consult a professional.', style: GrannyTextStyles.meta),

@@ -67,6 +67,9 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     // Settings → Privacy: the initial state of "Remember for this chat".
     chat.rememberByDefault = SettingsScope.of(context).chatLocationRemember;
     final repositories = RepositoriesScope.of(context);
+    // Saves the chat for offline reading and the clinic details page.
+    chat.cache =
+        repositories.currentUser.isSignedIn ? repositories.chatCache : null;
     if (_homeSub == null && repositories.currentUser.isSignedIn) {
       _homeSub = repositories.personalInfo.watch().listen(
             (info) => setState(() => home = info.fallbackLocation),

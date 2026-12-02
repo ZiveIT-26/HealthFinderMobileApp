@@ -1,40 +1,54 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/links/open_link.dart';
 import '../../../../core/network/chat_models.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/granny/granny_layout.dart';
-import '../../../../core/widgets/granny/granny_tappable.dart';
+import '../../../../core/widgets/granny/granny_link.dart';
+import '../../../clinics/data/clinic_info.dart';
+import '../../../clinics/data/clinic_links.dart';
 
 /// Doctor found by the assistant: the standard card at granny size. Same
-/// gradient (dark text is 7.5:1 or more on it), the phone and email are
-/// whole tappable rows, underlined, at least 48 high.
+/// gradient (dark text is 7:1 or more on it). The whole card and "View
+/// details" open the clinic page; the address, phones, emails and the source
+/// are links of their own, at least 48 high.
 class DoctorGrannyCard extends StatelessWidget {
-  const DoctorGrannyCard({super.key, required this.doctor});
+  const DoctorGrannyCard({super.key, required this.doctor, this.clinicId});
 
   final Doctor doctor;
 
+  /// Local id in the chat cache. Null while the reply is not saved yet: the
+  /// card does not open the details page then.
+  final String? clinicId;
+
+  static const _radius = BorderRadius.all(Radius.circular(AppRadius.card));
+
   @override
   Widget build(BuildContext context) {
-    final phone = doctor.phone;
-    final email = doctor.email;
-    final info = doctor.additionalInfo;
-    final website = websiteUri(doctor.url);
+    final phones = splitContacts(doctor.phone);
+    final emails = splitContacts(doctor.email);
+    // The full details are on the clinic page; the card shows today and
+    // the distance, as the standard card.
+    final info = parseClinicInfo(doctor.additionalInfo);
+    final today = openingToday(info, DateTime.now());
+    final distance = distanceOf(info);
+    final source = clinicSource(doctor.url);
+    final clinicId = this.clinicId;
+    final openDetails =
+        clinicId == null ? null : () => context.push(AppRoutes.clinicDetails(clinicId));
     final doctorName = doctor.doctorName;
     final hasDoctorName = doctorName != null && doctorName.isNotEmpty;
 
-    return Container(
+    final content = Padding(
       padding: const EdgeInsets.all(GrannySizes.gap),
-      decoration: BoxDecoration(
-        gradient: AppGradients.doctorCard,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: GrannySizes.gapSmall + 4,
+        spacing: GrannySizes.gapSmall,
         children: [
           MergeSemantics(
             child: Row(
@@ -76,97 +90,79 @@ class DoctorGrannyCard extends StatelessWidget {
             ),
           ),
           if (doctor.address.isNotEmpty)
-            _InfoLine(icon: const AppIcon(AppIcons.pin), text: doctor.address),
-          if (phone != null && phone.isNotEmpty)
-            _InfoLine(
-              icon: const AppIcon(AppIcons.phone),
-              text: phone,
-              semanticLabel: 'Call $phone',
-              onTap: () => openLink(context, phoneUri(phone)),
-            ),
-          if (email != null && email.isNotEmpty)
-            _InfoLine(
-              icon: const Icon(Icons.mail_outline),
-              text: email,
-              semanticLabel: 'Write an email to $email',
-              onTap: () => openLink(context, emailUri(email)),
-            ),
-          if (info != null && info.isNotEmpty)
-            Text(info, style: GrannyTextStyles.body.copyWith(color: GrannyColors.text)),
-          if (website != null) ...[
-            GrannyButton(
-              label: 'Visit website',
-              onTap: () => openLink(context, website),
-            ),
-            Row(
-              spacing: GrannySizes.gapSmall,
-              children: [
-                const AppIcon(AppIcons.shield, size: 20, color: GrannyColors.actionOnSoft),
-                Flexible(
-                  child: Text('Source: ${website.host}', style: GrannyTextStyles.meta),
+            GrannyLinkLine(
+              icon: const AppIcon(AppIcons.pin),
+              links: [
+                (
+                  text: doctor.address,
+                  semanticLabel: 'Directions to ${doctor.address}',
+                  onTap: () => openLink(context, directionsUri(doctor.url, doctor.address)),
                 ),
               ],
             ),
-          ],
+          if (phones.isNotEmpty)
+            GrannyLinkLine(
+              icon: const AppIcon(AppIcons.phone),
+              links: [
+                for (final phone in phones)
+                  (
+                    text: phone,
+                    semanticLabel: 'Call $phone',
+                    onTap: () => openLink(context, phoneUri(phone)),
+                  ),
+              ],
+            ),
+          if (emails.isNotEmpty)
+            GrannyLinkLine(
+              icon: const Icon(Icons.mail_outline),
+              links: [
+                for (final email in emails)
+                  (
+                    text: email,
+                    semanticLabel: 'Write an email to $email',
+                    onTap: () => openLink(context, emailUri(email)),
+                  ),
+              ],
+            ),
+          if (today != null)
+            GrannyInfoLine(icon: const AppIcon(AppIcons.clock), text: todayText(today)),
+          if (distance != null)
+            GrannyInfoLine(icon: const Icon(Icons.near_me_outlined), text: '$distance away'),
+          Padding(
+            padding: const EdgeInsets.only(top: GrannySizes.gapSmall),
+            child: GrannyButton(label: 'View details', onTap: openDetails),
+          ),
+          if (source != null)
+            GrannyLinkLine(
+              icon: const AppIcon(AppIcons.shield),
+              small: true,
+              links: [
+                (
+                  text: 'Source: ${source.label}',
+                  semanticLabel: 'Open the source: ${source.label}',
+                  onTap: () => openLink(context, source.uri),
+                ),
+              ],
+            ),
         ],
       ),
     );
-  }
-}
-
-/// Icon + text line: address, phone, email. A line with [onTap] is a link:
-/// underlined (not only colored) and tappable on its whole width.
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({
-    required this.icon,
-    required this.text,
-    this.onTap,
-    this.semanticLabel,
-  });
-
-  /// [Icon] or AppIcon, tinted by the line.
-  final Widget icon;
-  final String text;
-  final VoidCallback? onTap;
-  final String? semanticLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final isLink = onTap != null;
-    final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: GrannySizes.gapSmall,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: IconTheme(
-            data: const IconThemeData(size: GrannySizes.icon, color: GrannyColors.actionOnSoft),
-            child: icon,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            text,
-            style: isLink
-                ? GrannyTextStyles.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.underline,
-                  )
-                : GrannyTextStyles.body,
-          ),
-        ),
-      ],
-    );
-    if (!isLink) return row;
 
     return Semantics(
-      link: true,
-      label: semanticLabel,
-      excludeSemantics: semanticLabel != null,
-      child: GrannyTappable(
-        onTap: onTap,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: row,
+      // The whole card is a button too; its links keep their own actions.
+      button: openDetails != null,
+      hint: openDetails == null ? null : 'Opens the clinic details',
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: _radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: AppGradients.doctorCard,
+            borderRadius: _radius,
+          ),
+          child: InkWell(onTap: openDetails, child: content),
+        ),
       ),
     );
   }
