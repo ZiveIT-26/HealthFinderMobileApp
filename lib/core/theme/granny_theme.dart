@@ -69,6 +69,14 @@ abstract final class GrannyTextStyles {
         color: color,
       );
 
+  /// "HealthFinder" logo of the granny Home (Figma: 32 Bold, tracked).
+  static TextStyle get logo =>
+      _inter(32, 40, FontWeight.w700, GrannyColors.ink).copyWith(letterSpacing: -0.64);
+
+  /// Screen header title next to 48 px buttons: "HealthFinder AI" (28/34
+  /// SemiBold, as the granny Home widget titles).
+  static TextStyle get headerTitle => _inter(28, 34, FontWeight.w600, GrannyColors.ink);
+
   /// Page title: "AI Health Assistant", "Clinic details" (26/36 Bold).
   static TextStyle get title => _inter(26, 36, FontWeight.w700, GrannyColors.ink);
 

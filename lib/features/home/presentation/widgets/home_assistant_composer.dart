@@ -5,6 +5,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/form_fields.dart';
+import '../../../../core/widgets/granny/granny_question_composer.dart';
 import 'voice_input_button.dart';
 
 /// Shared question input for the standard and granny home assistant cards.
@@ -90,64 +91,12 @@ class _HomeAssistantComposerState extends State<HomeAssistantComposer> {
     );
   }
 
+  /// The granny input is shared with the granny chat.
   Widget _buildGrannyComposer() {
-    final textStyle = FieldStyle.value.copyWith(fontSize: 22);
-
-    OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(
-          borderRadius: FieldStyle.radius,
-          borderSide: BorderSide(color: color, width: width),
-        );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.m,
-      children: [
-        TextField(
-          controller: _controller,
-          style: textStyle,
-          cursorColor: AppColors.actionPurple,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => _submit(),
-          minLines: 1,
-          maxLines: 3,
-          decoration: InputDecoration(
-            hintText: 'Type a question...',
-            hintStyle: textStyle.copyWith(color: AppColors.secondaryText),
-            filled: true,
-            fillColor: AppColors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.l,
-              vertical: AppSpacing.m,
-            ),
-            border: outline(Colors.transparent, 0),
-            enabledBorder: outline(Colors.transparent, 0),
-            focusedBorder: outline(AppColors.actionPurple, 2),
-          ),
-        ),
-        Row(
-          spacing: AppSpacing.m,
-          children: [
-            AppButton.icon(
-              const AppIcon(AppIcons.mic),
-              tooltip: 'Ask by voice',
-              variant: AppButtonVariant.soft,
-              size: AppButtonSize.xlarge,
-              onTap: widget.onVoiceTap,
-            ),
-            Expanded(
-              child: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _controller,
-                builder: (context, value, _) => AppButton.text(
-                  'Send question',
-                  size: AppButtonSize.xlarge,
-                  expanded: true,
-                  onTap: value.text.trim().isEmpty ? null : _submit,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+    return GrannyQuestionComposer(
+      controller: _controller,
+      onSend: widget.onSend,
+      onVoiceTap: widget.onVoiceTap,
     );
   }
 }

@@ -9,7 +9,7 @@ import '../../widgets/granny/chat_granny_composer.dart';
 import '../../widgets/granny/chat_granny_header.dart';
 import '../../widgets/granny/chat_granny_messages.dart';
 import '../../widgets/granny/chat_granny_welcome.dart';
-import '../../widgets/granny/chat_history_granny_drawer.dart';
+import '../../widgets/chat_history_drawer.dart';
 import '../../widgets/granny/location_request_granny_card.dart';
 
 /// AI chat, granny variant ("Easy view"): the standard layout with larger
@@ -30,7 +30,7 @@ class _AiChatGrannyScreenState extends State<AiChatGrannyScreen> with AiChatScre
   ChatPromptRequest? get initialPrompt => widget.initialPrompt;
 
   void _openHistory() {
-    showChatHistoryGrannyDrawer(
+    showChatHistoryDrawer(
       context,
       chats: savedChats,
       onNewChat: newChat,

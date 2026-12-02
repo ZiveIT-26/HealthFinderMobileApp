@@ -7,11 +7,11 @@ import '../../../../../core/widgets/app_icon.dart';
 import '../../../../../core/widgets/gradient_surface.dart';
 import '../../../../../core/widgets/granny/granny_button.dart';
 import '../../../../../core/widgets/granny/granny_layout.dart';
-import '../../../../../core/widgets/granny/granny_link.dart';
 import '../../../../../core/widgets/granny/granny_tappable.dart';
 import '../../../../ai_chat/data/models/chat_cache.dart';
 import '../../../data/clinic_info.dart';
 import '../../../data/clinic_links.dart';
+import '../contact_links.dart';
 
 /// Top card: the standard hero at granny size, with today's hours (open or
 /// closed in words) right under the name.
@@ -90,8 +90,8 @@ class ClinicGrannyActions extends StatelessWidget {
   }
 }
 
-/// Address, phones and emails: each one opens the map, the dialer or the
-/// mail app; underlined, at least 48 high.
+/// Address, phones and emails as links (map, dialer, mail), in an outlined
+/// card: the same [ContactLinks] as the doctor card, at granny size.
 class ClinicGrannyContacts extends StatelessWidget {
   const ClinicGrannyContacts({super.key, required this.clinic});
 
@@ -99,49 +99,14 @@ class ClinicGrannyContacts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phones = splitContacts(clinic.phone);
-    final emails = splitContacts(clinic.email);
     return GrannyCard(
       outlined: true,
       padding: const EdgeInsets.symmetric(horizontal: GrannySizes.gap, vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          GrannyLinkLine(
-            icon: const Icon(Icons.location_on_outlined),
-            links: [
-              (
-                text: clinic.address,
-                semanticLabel: 'Directions to ${clinic.address}',
-                onTap: () => openLink(context, directionsUri(clinic.url, clinic.address)),
-              ),
-            ],
-          ),
-          if (phones.isNotEmpty)
-            GrannyLinkLine(
-              icon: const Icon(Icons.phone_outlined),
-              links: [
-                for (final phone in phones)
-                  (
-                    text: phone,
-                    semanticLabel: 'Call $phone',
-                    onTap: () => openLink(context, phoneUri(phone)),
-                  ),
-              ],
-            ),
-          if (emails.isNotEmpty)
-            GrannyLinkLine(
-              icon: const Icon(Icons.mail_outline),
-              links: [
-                for (final email in emails)
-                  (
-                    text: email,
-                    semanticLabel: 'Write an email to $email',
-                    onTap: () => openLink(context, emailUri(email)),
-                  ),
-              ],
-            ),
-        ],
+      child: ContactLinks(
+        address: clinic.address,
+        url: clinic.url,
+        phone: clinic.phone,
+        email: clinic.email,
       ),
     );
   }
@@ -188,9 +153,8 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final space = row.indexOf(' ');
-    final looksLikeHours = space > 0 && RegExp(r'\d').hasMatch(row.substring(space));
-    if (!looksLikeHours) return Text(row, style: GrannyTextStyles.body);
+    final hours = splitHoursRow(row);
+    if (hours == null) return Text(row, style: GrannyTextStyles.body);
 
     final weight = isToday ? FontWeight.w700 : FontWeight.w400;
     return MergeSemantics(
@@ -200,11 +164,11 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(
             // "Today" in words: the bold alone would not say it.
-            isToday ? '${row.substring(0, space)} (today)' : row.substring(0, space),
+            isToday ? '${hours.day} (today)' : hours.day,
             style: GrannyTextStyles.body.copyWith(fontWeight: weight),
           ),
           Text(
-            row.substring(space + 1),
+            hours.hours,
             style: GrannyTextStyles.body.copyWith(fontWeight: isToday ? FontWeight.w700 : FontWeight.w600),
           ),
         ],

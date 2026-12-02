@@ -15,6 +15,8 @@ class SurfaceCard extends StatelessWidget {
     this.color = AppColors.white,
     this.gradient,
     this.onTap,
+    this.shadow = true,
+    this.tapHint,
   });
 
   final Widget child;
@@ -22,6 +24,13 @@ class SurfaceCard extends StatelessWidget {
   final Color color;
   final Gradient? gradient;
   final VoidCallback? onTap;
+
+  /// The soft shadow of the profile pages; off for cards inside the chat.
+  final bool shadow;
+
+  /// What a tap on the card does, read by screen readers
+  /// ("Opens the clinic details").
+  final String? tapHint;
 
   static const _radius = BorderRadius.all(Radius.circular(AppRadius.card));
   static const _shadow = [
@@ -32,8 +41,8 @@ class SurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Padding(padding: padding, child: child);
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(borderRadius: _radius, boxShadow: _shadow),
+    final card = DecoratedBox(
+      decoration: BoxDecoration(borderRadius: _radius, boxShadow: shadow ? _shadow : null),
       child: Material(
         type: MaterialType.transparency,
         borderRadius: _radius,
@@ -49,5 +58,9 @@ class SurfaceCard extends StatelessWidget {
         ),
       ),
     );
+    final hint = tapHint;
+    if (onTap == null || hint == null) return card;
+    // The card is a button; links inside keep their own actions.
+    return Semantics(button: true, hint: hint, child: card);
   }
 }
