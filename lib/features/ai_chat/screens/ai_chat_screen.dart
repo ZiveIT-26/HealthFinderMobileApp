@@ -36,9 +36,6 @@ class AiChatScreen extends StatefulWidget {
 }
 
 class _AiChatScreenState extends State<AiChatScreen> {
-  static const _moveDuration = Duration(milliseconds: 700);
-  static const _moveCurve = Curves.easeInOutCubic;
-
   late final ChatController _chat;
   final _scroll = ScrollController();
 
@@ -56,9 +53,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
     // localeId: 'en_US', // set it if the app isn't English-only
     // onDeviceOnly: true, // keep audio on the phone (see notes in chat)
   ); // new
-
-  /// Height of the bottom block, so the message list can end above it.
-  double _bottomBlockHeight = 0;
 
   /// Answers the assistant's "where should I search?" (see [LocationRequestCard]).
   final _location = const LocationService();

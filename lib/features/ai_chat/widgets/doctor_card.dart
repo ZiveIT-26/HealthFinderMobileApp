@@ -18,6 +18,9 @@ class DoctorCard extends StatelessWidget {
     final email = doctor.email;
     final info = doctor.additionalInfo;
     final website = _websiteUri(doctor.url);
+    // The backend sends the facility on Google Maps when it has its
+    // coordinates, otherwise a register page.
+    final isMap = website != null && _isMapLink(website);
     final hasDoctorName = doctor.doctorName?.isNotEmpty ?? false;
 
     return Container(
@@ -83,12 +86,14 @@ class DoctorCard extends StatelessWidget {
             Text(info, style: AppTextStyles.chatInfo.copyWith(color: AppColors.secondaryText)),
           if (website != null) ...[
             AppButton.text(
-              'Visit website',
+              isMap ? 'Show on map' : 'Visit website',
+              leading: isMap ? const AppIcon(AppIcons.pin) : null,
               size: AppButtonSize.compact,
               expanded: true,
               onTap: () => _launch(context, website),
             ),
-            Row(
+            // A map is not a source of the data; a register page is.
+            if (!isMap) Row(
               spacing: AppSpacing.xs,
               children: [
                 const AppIcon(AppIcons.shield, size: 20, color: AppColors.actionPurplePressed),
@@ -132,6 +137,11 @@ class _InfoLine extends StatelessWidget {
     return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }
+
+/// A Google Maps link ("https://www.google.com/maps/search/...").
+bool _isMapLink(Uri uri) =>
+    (uri.host.startsWith('google.') || uri.host.contains('.google.')) &&
+    uri.path.startsWith('/maps');
 
 /// The backend may send "example.com" without a scheme, which can't be launched.
 Uri? _websiteUri(String raw) {
