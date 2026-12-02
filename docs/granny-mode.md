@@ -123,7 +123,7 @@ does (`UnscaledText`, `DetailPage(realTextSize: true)`), see
 
 | Screen | Standard | Granny variant |
 |---|---|---|
-| Home | `HomeScreen` | — |
+| Home | `HomeScreen` | `HomeGrannyScreen` |
 | AI chat | `AiChatScreen` | — |
 | Clinic details | `ClinicDetailsScreen` | — |
 | Profile | `ProfileScreen` | — |

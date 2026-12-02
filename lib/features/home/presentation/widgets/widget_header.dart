@@ -5,18 +5,31 @@ import '../../../../core/widgets/app_icon.dart';
 
 /// Home widget header: title on the left, white button on the right.
 class WidgetHeader extends StatelessWidget {
-  const WidgetHeader({super.key, required this.title, required this.action});
+  const WidgetHeader({
+    super.key,
+    required this.title,
+    required this.action,
+    this.large = false,
+  });
 
   final String title;
   final Widget action;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 32,
+      height: large ? 60 : 32,
       child: Row(
         children: [
-          Expanded(child: Text(title, style: AppTextStyles.title)),
+          Expanded(
+            child: Text(
+              title,
+              style: large
+                  ? AppTextStyles.title.copyWith(fontSize: 28, height: 1.2)
+                  : AppTextStyles.title,
+            ),
+          ),
           action,
         ],
       ),
@@ -26,7 +39,14 @@ class WidgetHeader extends StatelessWidget {
 
 /// White arrow button. Inactive when [onTap] is null.
 class WidgetArrowButton extends StatelessWidget {
-  const WidgetArrowButton({super.key, required this.color, this.label, this.onTap});
+  const WidgetArrowButton({
+    super.key,
+    required this.color,
+    this.label,
+    this.onTap,
+    this.tooltip,
+    this.large = false,
+  });
 
   final Color color;
 
@@ -34,35 +54,66 @@ class WidgetArrowButton extends StatelessWidget {
   final String? label;
 
   final VoidCallback? onTap;
+  final String? tooltip;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppRadius.control);
-    return Material(
-      color: AppColors.white,
-      borderRadius: radius,
-      child: InkWell(
-        borderRadius: radius,
-        onTap: onTap,
-        child: Container(
-          height: 32,
+    final size = large ? 60.0 : 32.0;
+    final radius = BorderRadius.circular(large ? 12 : AppRadius.control);
+    final icon = SizedBox.square(
+      dimension: large ? 44 : 24,
+      child: Center(
+        child: AppIcon(
+          AppIcons.chevronRight,
+          size: large ? 30 : 20,
+          color: color,
+        ),
+      ),
+    );
+    final Widget content;
+    if (label == null) {
+      content = SizedBox.square(
+        dimension: size,
+        child: Center(child: icon),
+      );
+    } else {
+      content = SizedBox(
+        height: size,
+        child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: label == null ? AppSpacing.xxs : AppSpacing.s,
+            horizontal: large ? AppSpacing.m : AppSpacing.s,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: AppSpacing.xxs,
             children: [
-              if (label != null)
-                Text(label!, style: AppTextStyles.label.copyWith(color: color)),
-              SizedBox.square(
-                dimension: 24,
-                child: AppIcon(AppIcons.chevronRight, size: 20, color: color),
+              Text(
+                label!,
+                style: AppTextStyles.label.copyWith(
+                  color: color,
+                  fontSize: large ? 22 : 14,
+                ),
               ),
+              icon,
             ],
           ),
         ),
+      );
+    }
+
+    final button = Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: tooltip,
+      child: Material(
+        color: AppColors.white,
+        borderRadius: radius,
+        child: InkWell(borderRadius: radius, onTap: onTap, child: content),
       ),
     );
+    if (tooltip == null) return button;
+
+    return Tooltip(message: tooltip, excludeFromSemantics: true, child: button);
   }
 }
