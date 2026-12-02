@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widget_header.dart';
 
-/// "Weather in <city>" for the granny interface: big title, one summary
+/// "Weather in `city`" for the granny interface: big title, one summary
 /// line and large two-column metric tiles.
 class WeatherGrannyWidget extends StatelessWidget {
   const WeatherGrannyWidget({super.key, required this.data, this.onOpen});

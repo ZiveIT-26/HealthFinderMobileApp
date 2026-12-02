@@ -121,7 +121,7 @@ class _Heading extends StatelessWidget {
                   ),
                 Semantics(
                   header: true,
-                  child: Text(hasDoctorName ? doctorName! : doctor.name, style: title),
+                  child: Text(hasDoctorName ? doctorName : doctor.name, style: title),
                 ),
                 // The place, under the doctor's name.
                 if (hasDoctorName) Text(doctor.name, style: place),

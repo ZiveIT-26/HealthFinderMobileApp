@@ -153,9 +153,8 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final space = row.indexOf(' ');
-    final looksLikeHours = space > 0 && RegExp(r'\d').hasMatch(row.substring(space));
-    if (!looksLikeHours) return Text(row, style: GrannyTextStyles.body);
+    final hours = splitHoursRow(row);
+    if (hours == null) return Text(row, style: GrannyTextStyles.body);
 
     final weight = isToday ? FontWeight.w700 : FontWeight.w400;
     return MergeSemantics(
@@ -165,11 +164,11 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(
             // "Today" in words: the bold alone would not say it.
-            isToday ? '${row.substring(0, space)} (today)' : row.substring(0, space),
+            isToday ? '${hours.day} (today)' : hours.day,
             style: GrannyTextStyles.body.copyWith(fontWeight: weight),
           ),
           Text(
-            row.substring(space + 1),
+            hours.hours,
             style: GrannyTextStyles.body.copyWith(fontWeight: isToday ? FontWeight.w700 : FontWeight.w600),
           ),
         ],

@@ -69,7 +69,7 @@ class GrannyButton extends StatelessWidget {
         mainAxisAlignment: alignStart ? MainAxisAlignment.start : MainAxisAlignment.center,
         spacing: GrannySizes.gapSmall + 4,
         children: [
-          if (icon case final icon?) icon,
+          ?icon,
           Flexible(
             child: Text(
               label,
