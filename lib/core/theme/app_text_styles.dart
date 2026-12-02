@@ -136,6 +136,14 @@ abstract final class AppTextStyles {
   /// Form field label: "Name", "Date of birth" (16/22 SemiBold).
   static TextStyle get fieldLabel => _inter(16, 22, FontWeight.w600, AppColors.ink);
 
+  /// Tappable text: a phone, an email, an address (14/20 SemiBold, underlined,
+  /// dark brand: 7:1 on white and on the card gradients). The underline says
+  /// it is a link, not only the color.
+  static TextStyle get link => _inter(14, 20, FontWeight.w600, AppColors.colorPressed).copyWith(
+        decoration: TextDecoration.underline,
+        decorationColor: AppColors.colorPressed,
+      );
+
   /// Small helper text (11/18 Regular).
   static TextStyle get caption => _inter(11, 18, FontWeight.w400, AppColors.secondaryText);
 }

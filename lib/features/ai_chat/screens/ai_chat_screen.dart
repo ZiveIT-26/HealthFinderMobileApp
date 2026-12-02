@@ -78,6 +78,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     // Settings → Privacy: the initial state of "Remember for this chat".
     _chat.rememberByDefault = SettingsScope.of(context).chatLocationRemember;
     final repositories = RepositoriesScope.of(context);
+    // Saves the chat for offline reading and the clinic details page.
+    _chat.cache =
+        repositories.currentUser.isSignedIn ? repositories.chatCache : null;
     if (_homeSub == null && repositories.currentUser.isSignedIn) {
       _homeSub = repositories.personalInfo.watch().listen(
             (info) => setState(() => _home = info.fallbackLocation),
@@ -427,6 +430,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             : AssistantReply(
                 text: m.text,
                 doctors: m.doctors,
+                clinicIds: m.clinicIds,
                 isStreaming: _chat.loading && isLast,
                 locationTextOffset: request?.textOffset ?? 0,
                 awaitingLocation: request?.isOpen ?? false,

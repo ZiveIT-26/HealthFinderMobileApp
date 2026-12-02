@@ -1,65 +1,88 @@
-import 'package:health_finder/core/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/links/open_link.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/content_card.dart';
-import '../../data/clinic_mock_data.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/card_tile.dart';
+import '../../../../core/widgets/gradient_surface.dart';
+import '../../../../core/widgets/grouped_card.dart';
+import '../../../../core/widgets/icon_tile.dart';
+import '../../../ai_chat/data/models/chat_cache.dart';
+import '../../data/clinic_info.dart';
+import '../../data/clinic_links.dart';
 
-/// Top card with category, clinic name and doctor.
+/// Top card: speciality and clinic name, on the gradient of the chat's
+/// doctor card, laid out as the medical card hero.
 class ClinicHero extends StatelessWidget {
   const ClinicHero({super.key, required this.clinic});
 
-  final ClinicDetails clinic;
+  final CachedClinic clinic;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        gradient: AppGradients.detailHero,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(color: Color(0x0F6D5085), offset: Offset(0, 7), blurRadius: 10),
-        ],
-      ),
-      child: Column(
+    return GradientSurface(
+      background: const CardBackground(base: AppGradients.doctorCard),
+      padding: const EdgeInsets.all(AppSpacing.l),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 3,
+        spacing: AppSpacing.m,
         children: [
-          Text(clinic.kicker.toUpperCase(), style: AppTextStyles.detailKicker),
-          Text(clinic.name, style: AppTextStyles.detailStrong),
-          Text(clinic.doctor, style: AppTextStyles.detailBody),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xs,
+              children: [
+                if (clinic.speciality.isNotEmpty)
+                  Text(
+                    clinic.speciality.toUpperCase(),
+                    // Dark brand: 7:1 on the gradient.
+                    style: AppTextStyles.cardKicker.copyWith(color: AppColors.colorPressed),
+                  ),
+                Semantics(
+                  header: true,
+                  child: Text(clinic.name, style: AppTextStyles.heroTitle),
+                ),
+              ],
+            ),
+          ),
+          const ExcludeSemantics(child: IconTile(Icons.medical_services_outlined)),
         ],
       ),
     );
   }
 }
 
-/// "Call Clinic" and "Directions" buttons (not interactive yet).
+/// "Call Clinic" (when there is a phone) and "Directions".
 class ClinicActions extends StatelessWidget {
-  const ClinicActions({super.key});
+  const ClinicActions({super.key, required this.clinic});
+
+  final CachedClinic clinic;
 
   @override
   Widget build(BuildContext context) {
+    // The first number, when there are several; all are under Contacts.
+    final phone = splitContacts(clinic.phone).firstOrNull;
     return Row(
-      spacing: 10,
+      spacing: AppSpacing.s,
       children: [
-        Expanded(
-          child: AppButton.text(
-            'Call Clinic',
-            leading: Icon(Icons.phone_outlined),
-            expanded: true,
-            onTap: () {},
+        if (phone != null)
+          Expanded(
+            child: AppButton.text(
+              'Call Clinic',
+              leading: const Icon(Icons.phone_outlined),
+              size: AppButtonSize.large,
+              expanded: true,
+              onTap: () => openLink(context, phoneUri(phone)),
+            ),
           ),
-        ),
         Expanded(
           child: AppButton.text(
             'Directions',
-            leading: Icon(Icons.location_on_outlined),
+            leading: const Icon(Icons.directions_outlined),
             variant: AppButtonVariant.soft,
+            size: AppButtonSize.large,
             expanded: true,
-            onTap: () {},
+            onTap: () => openLink(context, directionsUri(clinic.url, clinic.address)),
           ),
         ),
       ],
@@ -67,106 +90,158 @@ class ClinicActions extends StatelessWidget {
   }
 }
 
-/// Address, phone and email with icons.
+/// Address, phone and email: each row opens the map, the dialer or the mail
+/// app, and its value is underlined as a link.
 class ClinicContacts extends StatelessWidget {
   const ClinicContacts({super.key, required this.clinic});
 
-  final ClinicDetails clinic;
+  final CachedClinic clinic;
 
   @override
   Widget build(BuildContext context) {
-    return ContentCard(
-      child: Column(
-        children: [
-          _ContactRow(icon: Icons.location_on_outlined, label: 'Address', value: clinic.address),
-          _ContactRow(icon: Icons.phone_outlined, label: 'Phone', value: clinic.phone),
-          _ContactRow(icon: Icons.info_outline, label: 'Email', value: clinic.email),
-        ],
+    return GroupedCard(children: [
+      _LinkTile(
+        icon: Icons.location_on_outlined,
+        label: 'Address',
+        value: clinic.address,
+        semanticLabel: 'Directions to ${clinic.address}',
+        onTap: () => openLink(context, directionsUri(clinic.url, clinic.address)),
       ),
-    );
+      for (final phone in splitContacts(clinic.phone))
+        _LinkTile(
+          icon: Icons.phone_outlined,
+          label: 'Phone',
+          value: phone,
+          semanticLabel: 'Call $phone',
+          onTap: () => openLink(context, phoneUri(phone)),
+        ),
+      for (final email in splitContacts(clinic.email))
+        _LinkTile(
+          icon: Icons.mail_outline,
+          label: 'Email',
+          value: email,
+          semanticLabel: 'Write an email to $email',
+          onTap: () => openLink(context, emailUri(email)),
+        ),
+    ]);
   }
 }
 
-class _ContactRow extends StatelessWidget {
-  const _ContactRow({required this.icon, required this.label, required this.value});
+/// A [GroupedCard] row with an icon, a label and a tappable value.
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.semanticLabel,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
   final String value;
+  final String semanticLabel;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.m,
-        children: [
-          Icon(icon, size: 20, color: AppColors.colorBrand),
-          Expanded(
+    return Semantics(
+      link: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: GroupedCard.tileMinHeight),
+          padding: GroupedCard.tilePadding,
+          child: Row(
+            spacing: AppSpacing.m,
+            children: [
+              Icon(icon, size: 20, color: AppColors.colorBrand),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.xxs,
+                  children: [
+                    Text(label, style: AppTextStyles.body),
+                    Text(value, style: AppTextStyles.link),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The details the backend sends with the clinic (opening hours, insurers,
+/// distance): one row per part, hour rows in two columns.
+class ClinicInfo extends StatelessWidget {
+  const ClinicInfo({super.key, required this.parts});
+
+  final List<ClinicInfoPart> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    return GroupedCard(children: [
+      for (final part in parts)
+        MergeSemantics(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: GroupedCard.tileMinHeight),
+            padding: GroupedCard.tilePadding,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 3,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.xs,
               children: [
-                Text(label, style: AppTextStyles.detailLabel),
-                Text(value, style: AppTextStyles.detailValue),
+                if (part.label case final label?) Text(label, style: AppTextStyles.label),
+                for (final row in part.rows) _InfoRow(row),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+    ]);
+  }
+}
+
+/// "Po 07:00-15:00" as day and time; other rows as one value.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow(this.row);
+
+  final String row;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = row.indexOf(' ');
+    final looksLikeHours = space > 0 && RegExp(r'\d').hasMatch(row.substring(space));
+    if (!looksLikeHours) return Text(row, style: AppTextStyles.body);
+    return Row(
+      spacing: AppSpacing.m,
+      children: [
+        Expanded(child: Text(row.substring(0, space), style: AppTextStyles.body)),
+        Text(row.substring(space + 1), style: AppTextStyles.label),
+      ],
     );
   }
 }
 
-/// Opening hours as a two-column list.
-class ClinicOpeningHours extends StatelessWidget {
-  const ClinicOpeningHours({super.key, required this.hours});
+/// Where the data comes from: opens the source page.
+class ClinicSourceCard extends StatelessWidget {
+  const ClinicSourceCard({super.key, required this.source});
 
-  final List<OpeningHours> hours;
-
-  @override
-  Widget build(BuildContext context) {
-    return ContentCard(
-      child: Column(
-        spacing: 9,
-        children: [
-          for (final row in hours)
-            Row(
-              children: [
-                Expanded(child: Text(row.days, style: AppTextStyles.detailRow)),
-                Text(row.time, style: AppTextStyles.detailRowValue),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Link to the official listing plus a hint (link not interactive yet).
-class ClinicSource extends StatelessWidget {
-  const ClinicSource({super.key, required this.clinic});
-
-  final ClinicDetails clinic;
+  final ClinicSource source;
 
   @override
   Widget build(BuildContext context) {
-    return ContentCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
-        children: [
-          Text(
-            clinic.sourceLabel,
-            style: AppTextStyles.detailValue.copyWith(
-              color: AppColors.colorBrand,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Text(clinic.sourceHint, style: AppTextStyles.detailBody),
-        ],
+    return GroupedCard(children: [
+      CardTile(
+        title: source.label,
+        subtitle: 'Opening hours and contacts can change. '
+            'Confirm directly with the clinic.',
+        trailing: const Icon(Icons.open_in_new, size: 20, color: AppColors.colorBrand),
+        onTap: () => openLink(context, source.uri),
       ),
-    );
+    ]);
   }
 }
