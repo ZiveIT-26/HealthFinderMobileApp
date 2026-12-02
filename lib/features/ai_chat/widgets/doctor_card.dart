@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/links/open_link.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
@@ -17,7 +17,7 @@ class DoctorCard extends StatelessWidget {
     final phone = doctor.phone;
     final email = doctor.email;
     final info = doctor.additionalInfo;
-    final website = _websiteUri(doctor.url);
+    final website = websiteUri(doctor.url);
     final hasDoctorName = doctor.doctorName?.isNotEmpty ?? false;
 
     return Container(
@@ -70,14 +70,14 @@ class DoctorCard extends StatelessWidget {
             _InfoLine(
               icon: const AppIcon(AppIcons.phone),
               text: phone,
-              onTap: () => _launch(context, Uri(scheme: 'tel', path: phone)),
+              onTap: () => openLink(context, phoneUri(phone)),
             ),
           if (email != null && email.isNotEmpty)
             _InfoLine(
               // No mail icon in the Figma set yet.
               icon: const Icon(Icons.mail_outline),
               text: email,
-              onTap: () => _launch(context, Uri(scheme: 'mailto', path: email)),
+              onTap: () => openLink(context, emailUri(email)),
             ),
           if (info != null && info.isNotEmpty)
             Text(info, style: AppTextStyles.chatInfo.copyWith(color: AppColors.secondaryText)),
@@ -86,7 +86,7 @@ class DoctorCard extends StatelessWidget {
               'Visit website',
               size: AppButtonSize.compact,
               expanded: true,
-              onTap: () => _launch(context, website),
+              onTap: () => openLink(context, website),
             ),
             Row(
               spacing: AppSpacing.xs,
@@ -130,27 +130,5 @@ class _InfoLine extends StatelessWidget {
       ],
     );
     return onTap == null ? row : InkWell(onTap: onTap, child: row);
-  }
-}
-
-/// The backend may send "example.com" without a scheme, which can't be launched.
-Uri? _websiteUri(String raw) {
-  final value = raw.trim();
-  if (value.isEmpty) return null;
-  final withScheme = value.startsWith('http') ? value : 'https://$value';
-  final uri = Uri.tryParse(withScheme);
-  return (uri == null || uri.host.isEmpty) ? null : uri;
-}
-
-Future<void> _launch(BuildContext context, Uri uri) async {
-  var ok = false;
-  try {
-    ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {}
-
-  if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open this link')),
-    );
   }
 }

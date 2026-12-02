@@ -14,6 +14,8 @@ device setting (`AppPreferences.grannyMode`, see
 sign-in and shared by every account on the phone.
 
 - [How it works](#how-it-works)
+- [Accessibility rules](#accessibility-rules)
+- [Shared granny tokens and widgets](#shared-granny-tokens-and-widgets)
 - [Adding a granny variant of a screen](#adding-a-granny-variant-of-a-screen)
 - [What to reuse, what not to copy](#what-to-reuse-what-not-to-copy)
 - [Branches](#branches)
@@ -35,6 +37,36 @@ looks the same in both modes, so variants can be added one by one.
 Switching the mode rebuilds the open screens at once (`SettingsScope`
 notifies them). The state of a screen that changes variant is lost (for
 example, an unsaved form), the data in the database is not.
+
+## Accessibility rules
+
+Granny screens follow WCAG 2.2 AAA for mobile apps:
+
+| Rule | How |
+|---|---|
+| Text contrast at least 7:1, large text 4.5:1 | Only `GrannyColors.ink` / `text` for text; brand text on `GrannyColors.soft` uses `actionOnSoft` (`actionPurple` is only 6.8:1 there) |
+| UI parts at least 3:1 | Fields and tappable white rows have the `GrannyColors.outline` border (4.7:1) |
+| Targets at least 44 × 44 | `GrannyIconButton` 48, `GrannyButton` and fields 55 high |
+| Text up to 200% | Real text size (`UnscaledText`) + system font size; no fixed heights, labels wrap instead of being cut |
+| Line height 1.5 | `GrannyTextStyles.body` 18/27, the smallest text 16/24 |
+| VoiceOver / TalkBack | Headings marked (`GrannyHeading`), icon buttons need a tooltip, rows read as one item (`MergeSemantics`), progress and errors in a live region |
+| Visible focus | `GrannyTappable` draws a 3 px ring on keyboard / switch focus |
+| Not by color only | State in words: "You" / "Assistant", "On" / "Off", "Listening…", "Writing an answer…" |
+| Animations can be off | `context.motion(...)` gives zero when the system turns animations off; spinners are hidden then |
+| Close to the standard design | Same layout, gradients and components as the standard screen, larger. Removed only what breaks the rules: the mascot, irregular shapes (one radius on every corner), small text on gradients too dark for 7:1 (moved to a white panel), small inline links (whole rows or buttons) |
+
+## Shared granny tokens and widgets
+
+| File | What |
+|---|---|
+| `lib/core/theme/granny_theme.dart` | `GrannyColors`, `GrannySizes`, `GrannyTextStyles` |
+| `lib/core/mode/reduced_motion.dart` | `context.reduceMotion`, `context.motion(duration)` |
+| `lib/core/widgets/granny/granny_tappable.dart` | Tappable surface with the focus ring |
+| `lib/core/widgets/granny/granny_button.dart` | `GrannyButton` (filled / soft / outlined), `GrannyIconButton` |
+| `lib/core/widgets/granny/granny_text_field.dart` | `GrannyTextField` with a visible label |
+| `lib/core/widgets/granny/granny_layout.dart` | `GrannyCard`, `GrannyHeading`, `GrannyPageHeader`, `GrannyLabeledValue` |
+| `lib/core/widgets/app_bottom_nav.dart` | The bottom navigation switches to the granny tab bar itself (`context.isGrannyMode`) |
+| `lib/core/links/open_link.dart` | `openLink`, `phoneUri`, `mapsUri`, ... (both variants) |
 
 ## Adding a granny variant of a screen
 
@@ -124,8 +156,8 @@ does (`UnscaledText`, `DetailPage(realTextSize: true)`), see
 | Screen | Standard | Granny variant |
 |---|---|---|
 | Home | `HomeScreen` | — |
-| AI chat | `AiChatScreen` | — |
-| Clinic details | `ClinicDetailsScreen` | — |
+| AI chat (+ history) | `AiChatScreen` | `AiChatGrannyScreen` (history: `ChatHistoryGrannyDrawer`) |
+| Clinic details | `ClinicDetailsScreen` | `ClinicDetailsGrannyScreen` |
 | Profile | `ProfileScreen` | — |
 | Medical card | `MedicalCardScreen` | — |
 | Personal information | `PersonalInfoScreen` | — |
