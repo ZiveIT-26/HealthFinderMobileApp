@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/mode/reduced_motion.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_icon.dart';
@@ -12,45 +11,9 @@ import '../../../../core/widgets/granny/granny_text_field.dart';
 import '../../data/models/chat_cache.dart';
 import '../../logic/chat_history_dates.dart';
 
-/// Slides the chats history in from the left, as the standard drawer. The
-/// slide is off when the system turns animations off.
-Future<void> showChatHistoryGrannyDrawer(
-  BuildContext context, {
-  required Stream<List<Chat>> chats,
-  required VoidCallback onNewChat,
-  required ValueChanged<Chat> onOpenChat,
-}) {
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Close chats',
-    barrierColor: const Color(0x5923262D),
-    transitionDuration: context.motion(const Duration(milliseconds: 250)),
-    pageBuilder: (context, _, _) => Align(
-      alignment: Alignment.centerLeft,
-      child: ChatHistoryGrannyDrawer(
-        chats: chats,
-        onNewChat: () {
-          Navigator.of(context).pop();
-          onNewChat();
-        },
-        onOpenChat: (chat) {
-          Navigator.of(context).pop();
-          onOpenChat(chat);
-        },
-      ),
-    ),
-    transitionBuilder: (context, animation, _, child) => SlideTransition(
-      position: Tween(begin: const Offset(-1, 0), end: Offset.zero)
-          .chain(CurveTween(curve: Curves.easeOutCubic))
-          .animate(animation),
-      child: child,
-    ),
-  );
-}
-
 /// Chats history, granny variant of the drawer: same parts (title, close,
-/// new chat, search, chats by date) at granny size.
+/// new chat, search, chats by date) at granny size. Opened by
+/// `showChatHistoryDrawer` in granny mode.
 class ChatHistoryGrannyDrawer extends StatefulWidget {
   const ChatHistoryGrannyDrawer({
     super.key,

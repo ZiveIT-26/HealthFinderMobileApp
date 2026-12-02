@@ -65,8 +65,15 @@ Granny screens follow WCAG 2.2 AAA for mobile apps:
 | `lib/core/widgets/granny/granny_button.dart` | `GrannyButton` (filled / soft / outlined), `GrannyIconButton` |
 | `lib/core/widgets/granny/granny_text_field.dart` | `GrannyTextField` with a visible label |
 | `lib/core/widgets/granny/granny_layout.dart` | `GrannyCard`, `GrannyHeading`, `GrannyPageHeader`, `GrannyLabeledValue` |
+| `lib/core/widgets/granny/granny_question_composer.dart` | Question field + voice + "Send question", granny Home and granny chat |
+| `lib/core/widgets/link_line.dart` | `LinkLine` / `InfoLine`: underlined links and info rows, sized by the mode |
 | `lib/core/widgets/app_bottom_nav.dart` | The bottom navigation switches to the granny tab bar itself (`context.isGrannyMode`) |
 | `lib/core/links/open_link.dart` | `openLink`, `phoneUri`, `mapsUri`, ... (both variants) |
+
+Shared by both modes (sized by `context.isGrannyMode`, no granny copy):
+`DoctorCard`, `ContactLinks` / `ClinicSummaryLines` / `SourceLink`
+(`features/clinics/presentation/widgets/contact_links.dart`), `ClinicLoader`,
+`showChatHistoryDrawer` (opens the granny drawer in granny mode).
 
 ## Adding a granny variant of a screen
 

@@ -1,6 +1,6 @@
 import 'package:health_finder/core/theme/app_colors.dart';
 import 'package:health_finder/core/theme/app_spacing.dart';
-import 'package:health_finder/core/theme/app_text_styles.dart';
+import 'package:health_finder/core/theme/granny_theme.dart';
 import 'package:health_finder/features/home/data/home_mock_data.dart';
 import 'package:health_finder/features/home/presentation/widgets/granny/ai_assistant_granny_widget.dart';
 import 'package:health_finder/features/home/presentation/widgets/granny/medications_granny_widget.dart';
@@ -26,13 +26,15 @@ class HomeGrannyScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 51,
+            // Figma "App header" of the granny Home: 32 px logo, 12 px
+            // above and below; grows with the system text size.
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text.rich(
                   TextSpan(
-                    style: AppTextStyles.logo,
+                    style: GrannyTextStyles.logo,
                     children: const [
                       TextSpan(text: 'Health'),
                       TextSpan(

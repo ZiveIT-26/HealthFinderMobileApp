@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_finder/core/widgets/app_button.dart';
+import 'package:health_finder/core/widgets/granny/granny_button.dart';
 import 'package:health_finder/features/home/presentation/widgets/home_assistant_composer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +49,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'What is a headache?');
     await tester.pump();
     expect(
-      tester.widgetList<AppButton>(find.byType(AppButton)).last.onTap,
+      tester.widget<GrannyButton>(find.byType(GrannyButton)).onTap,
       isNotNull,
     );
     await tester.tap(find.text('Send question'));

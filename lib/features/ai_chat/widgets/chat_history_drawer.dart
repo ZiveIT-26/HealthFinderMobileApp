@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/mode/mode_variant.dart';
+import '../../../core/mode/reduced_motion.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
@@ -7,8 +9,11 @@ import '../../../core/widgets/design_scale.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../data/models/chat_cache.dart';
 import '../logic/chat_history_dates.dart';
+import 'granny/chat_history_granny_drawer.dart';
 
-/// Slides the chats history in from the left (Figma "Chat · History drawer").
+/// Slides the chats history in from the left (Figma "Chat · History drawer"),
+/// in granny mode its granny variant. The slide is off when the system turns
+/// animations off.
 Future<void> showChatHistoryDrawer(
   BuildContext context, {
   required Stream<List<Chat>> chats,
@@ -20,21 +25,25 @@ Future<void> showChatHistoryDrawer(
     barrierDismissible: true,
     barrierLabel: 'Close chats',
     barrierColor: const Color(0x5923262D),
-    transitionDuration: const Duration(milliseconds: 250),
-    pageBuilder: (context, _, _) => Align(
-      alignment: Alignment.centerLeft,
-      child: ChatHistoryDrawer(
-        chats: chats,
-        onNewChat: () {
-          Navigator.of(context).pop();
-          onNewChat();
-        },
-        onOpenChat: (chat) {
-          Navigator.of(context).pop();
-          onOpenChat(chat);
-        },
-      ),
-    ),
+    transitionDuration: context.motion(const Duration(milliseconds: 250)),
+    pageBuilder: (context, _, _) {
+      void newChat() {
+        Navigator.of(context).pop();
+        onNewChat();
+      }
+
+      void openChat(Chat chat) {
+        Navigator.of(context).pop();
+        onOpenChat(chat);
+      }
+
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: context.isGrannyMode
+            ? ChatHistoryGrannyDrawer(chats: chats, onNewChat: newChat, onOpenChat: openChat)
+            : ChatHistoryDrawer(chats: chats, onNewChat: newChat, onOpenChat: openChat),
+      );
+    },
     transitionBuilder: (context, animation, _, child) => SlideTransition(
       position: Tween(begin: const Offset(-1, 0), end: Offset.zero)
           .chain(CurveTween(curve: Curves.easeOutCubic))

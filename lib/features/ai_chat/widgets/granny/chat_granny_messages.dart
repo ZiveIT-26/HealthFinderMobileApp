@@ -6,7 +6,7 @@ import '../../../../core/network/chat_models.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
 import '../../logic/reply_text.dart';
-import 'doctor_granny_card.dart';
+import '../doctor_card.dart';
 
 /// The user's message: the standard soft purple bubble on the right, with
 /// the same radius on every corner and larger text.
@@ -101,7 +101,7 @@ class AssistantGrannyReply extends StatelessWidget {
           ..._paragraphs(parts.after),
         ],
         for (final (i, doctor) in doctors.indexed)
-          DoctorGrannyCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
+          DoctorCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
         if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
         if (!isStreaming && text.isNotEmpty && error == null)
           Text('Not medical advice. Consult a professional.', style: GrannyTextStyles.meta),

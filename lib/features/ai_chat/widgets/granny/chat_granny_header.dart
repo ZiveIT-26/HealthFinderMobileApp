@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
-import '../../../../core/widgets/granny/granny_layout.dart';
 import '../../../../core/widgets/granny/granny_tappable.dart';
 
 /// Granny chat header, the standard layout at a larger size: history
-/// button, title with the location line under it, "new chat" button.
+/// button, title and "new chat" button in one row, centered on each other;
+/// where the assistant searches on a line below, under the title.
 class ChatGrannyHeader extends StatelessWidget {
   const ChatGrannyHeader({
     super.key,
@@ -22,77 +22,97 @@ class ChatGrannyHeader extends StatelessWidget {
   /// Null disables the button (empty chat, or a reply is streaming).
   final VoidCallback? onNewChat;
 
-  /// Where to search, e.g. "Near home"; null shows the title only.
+  /// Where to search, e.g. "Near home"; null hides the line.
   final String? location;
   final VoidCallback? onLocationTap;
 
   @override
   Widget build(BuildContext context) {
+    final location = this.location;
+
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: GrannySizes.screen,
         vertical: GrannySizes.gapSmall,
       ),
-      child: Row(
-        spacing: GrannySizes.gapSmall + 4,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GrannyIconButton(
-            icon: const AppIcon(AppIcons.history),
-            tooltip: 'Chats history',
-            variant: GrannyButtonVariant.filled,
-            onTap: onHistory,
+          Row(
+            spacing: GrannySizes.gapSmall + 4,
+            children: [
+              GrannyIconButton(
+                icon: const AppIcon(AppIcons.history),
+                tooltip: 'Chats history',
+                variant: GrannyButtonVariant.filled,
+                onTap: onHistory,
+              ),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text('HealthFinder AI', style: GrannyTextStyles.headerTitle),
+                ),
+              ),
+              GrannyIconButton(
+                icon: const AppIcon(AppIcons.plus),
+                tooltip: 'New chat',
+                variant: GrannyButtonVariant.filled,
+                onTap: onNewChat,
+              ),
+            ],
           ),
-          Expanded(child: _titleAndLocation()),
-          GrannyIconButton(
-            icon: const AppIcon(AppIcons.plus),
-            tooltip: 'New chat',
-            variant: GrannyButtonVariant.filled,
-            onTap: onNewChat,
-          ),
+          if (location != null)
+            Padding(
+              // Under the title, past the history button.
+              padding: const EdgeInsets.only(left: GrannySizes.target + GrannySizes.gapSmall),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _LocationLine(location: location, onTap: onLocationTap),
+              ),
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _titleAndLocation() {
-    const title = GrannyHeading('HealthFinder AI');
-    final location = this.location;
-    if (location == null) return title;
+/// "Near home ▾": where the assistant searches, a control to change it.
+class _LocationLine extends StatelessWidget {
+  const _LocationLine({required this.location, this.onTap});
 
-    final line = Row(
-      spacing: 4,
-      children: [
-        const Icon(Icons.location_on_outlined, size: 20, color: GrannyColors.action),
-        Flexible(
-          child: Text(
-            location,
-            style: GrannyTextStyles.meta.copyWith(
-              fontWeight: FontWeight.w600,
-              color: GrannyColors.action,
+  final String location;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Where to search: $location. Change',
+      excludeSemantics: true,
+      child: GrannyTappable(
+        onTap: onTap,
+        minWidth: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            const Icon(Icons.location_on_outlined, size: 20, color: GrannyColors.action),
+            Flexible(
+              child: Text(
+                location,
+                style: GrannyTextStyles.meta.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: GrannyColors.action,
+                ),
+              ),
             ),
-          ),
+            // The arrow says it is a control, not only the color.
+            if (onTap != null)
+              const Icon(Icons.keyboard_arrow_down, size: 24, color: GrannyColors.action),
+          ],
         ),
-        // The arrow says it is a control, not only the color.
-        if (onLocationTap != null)
-          const Icon(Icons.keyboard_arrow_down, size: 24, color: GrannyColors.action),
-      ],
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        title,
-        Semantics(
-          button: true,
-          label: 'Where to search: $location. Change',
-          excludeSemantics: true,
-          child: GrannyTappable(
-            onTap: onLocationTap,
-            minWidth: 0,
-            child: Align(alignment: Alignment.centerLeft, widthFactor: 1, child: line),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
