@@ -149,16 +149,27 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
 
   Future<void> _useCurrentPosition() async {
     setState(() => _locating = true);
-    final result = await _location.currentPosition();
+    // A street address needs the GPS position, not the network one.
+    final result = await _location.currentPosition(precise: true);
     if (!mounted) return;
     setState(() => _locating = false);
     _refreshAccess();
 
     switch (result) {
-      case PositionFound(:final latitude, :final longitude):
+      case PositionFound(:final latitude, :final longitude, :final approximate):
         await _map?.animateCamera(
           CameraUpdate.newLatLngZoom(LatLng(latitude, longitude), _zoom),
         );
+        if (approximate && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Your phone shares only an approximate location. '
+                'Move the map so the pin is on your home.',
+              ),
+            ),
+          );
+        }
       case PositionFailed(:final problem):
         showLocationProblem(context, problem, _location);
     }

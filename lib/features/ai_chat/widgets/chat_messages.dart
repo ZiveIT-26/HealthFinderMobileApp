@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../logic/reply_text.dart';
 import 'doctor_card.dart';
 
 /// User message: soft purple bubble aligned to the right.
@@ -44,6 +45,7 @@ class AssistantReply extends StatelessWidget {
     super.key,
     required this.text,
     this.doctors = const [],
+    this.clinicIds,
     this.isStreaming = false,
     this.location,
     this.locationTextOffset = 0,
@@ -54,6 +56,10 @@ class AssistantReply extends StatelessWidget {
 
   final String text;
   final List<Doctor> doctors;
+
+  /// Local ids of [doctors] once the reply is saved; their cards open the
+  /// clinic details page. Null until then.
+  final List<String>? clinicIds;
   final bool isStreaming;
 
   /// The assistant's location question (`LocationRequestCard`), if it asked.
@@ -72,19 +78,17 @@ class AssistantReply extends StatelessWidget {
   /// Sends the question again; null hides the button (older replies).
   final VoidCallback? onRetry;
 
-  /// The backend streams plain text, so split on blank lines into paragraphs.
-  static Iterable<Widget> _paragraphs(String text) => text
-      .split(RegExp(r'\n\s*\n'))
-      .map((p) => p.trim())
-      .where((p) => p.isNotEmpty)
-      .map((p) => Text(p, style: AppTextStyles.chatBody));
+  static Iterable<Widget> _paragraphs(String text) =>
+      replyParagraphs(text).map((p) => Text(p, style: AppTextStyles.chatBody));
 
   @override
   Widget build(BuildContext context) {
     final location = this.location;
-    final split = location == null
-        ? text.length
-        : locationTextOffset.clamp(0, text.length);
+    final parts = splitAtLocation(
+      text,
+      hasLocation: location != null,
+      locationTextOffset: locationTextOffset,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,15 +97,16 @@ class AssistantReply extends StatelessWidget {
         // Before the first token arrives
         if (text.isEmpty && isStreaming && location == null && error == null)
           const _TypingIndicator(),
-        ..._paragraphs(text.substring(0, split)),
+        ..._paragraphs(parts.before),
         if (location != null) ...[
           location,
           // The search continues after the answer.
-          if (isStreaming && !awaitingLocation && split == text.length)
+          if (isStreaming && !awaitingLocation && parts.after.isEmpty)
             const _TypingIndicator(),
-          ..._paragraphs(text.substring(split)),
+          ..._paragraphs(parts.after),
         ],
-        for (final doctor in doctors) DoctorCard(doctor: doctor),
+        for (final (i, doctor) in doctors.indexed)
+          DoctorCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
         if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
         if (!isStreaming && text.isNotEmpty && error == null)
           Text(

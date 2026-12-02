@@ -181,9 +181,9 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: AppSpacing.s,
             children: [
-              if (leading != null) leading!,
+              ?leading,
               if (child != null) Flexible(child: child!),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
         ),

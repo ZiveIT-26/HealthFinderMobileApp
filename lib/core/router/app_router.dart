@@ -6,8 +6,10 @@ import '../auth/auth_controller.dart';
 import '../mode/mode_variant.dart';
 import '../../features/ai_chat/screens/ai_chat_screen.dart';
 import '../../features/ai_chat/models/chat_prompt_request.dart';
+import '../../features/ai_chat/screens/granny/ai_chat_granny_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/clinics/presentation/screens/clinic_details_screen.dart';
+import '../../features/clinics/presentation/screens/granny/clinic_details_granny_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/medical_card/presentation/screens/medical_card_screen.dart';
 import '../../features/profile/presentation/screens/home_location_screen.dart';
@@ -68,12 +70,12 @@ final appRouter = GoRouter(
             GoRoute(
               path: AppRoutes.chat,
               builder: (context, state) {
+                // A question sent from Home, in both modes.
                 final extra = state.extra;
+                final prompt = extra is ChatPromptRequest ? extra : null;
                 return ModeVariant(
-                  standard: (_) => AiChatScreen(
-                    initialPrompt:
-                        extra is ChatPromptRequest ? extra : null,
-                  ),
+                  standard: (_) => AiChatScreen(initialPrompt: prompt),
+                  granny: (_) => AiChatGrannyScreen(initialPrompt: prompt),
                 );
               },
               routes: [
@@ -82,6 +84,9 @@ final appRouter = GoRouter(
                   parentNavigatorKey: _rootKey,
                   builder: (context, state) => ModeVariant(
                     standard: (_) => ClinicDetailsScreen(
+                      clinicId: state.pathParameters['clinicId']!,
+                    ),
+                    granny: (_) => ClinicDetailsGrannyScreen(
                       clinicId: state.pathParameters['clinicId']!,
                     ),
                   ),

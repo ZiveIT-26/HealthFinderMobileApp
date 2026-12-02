@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import '../../features/ai_chat/data/chat_cache_repository.dart';
+import '../../features/ai_chat/data/models/chat_cache.dart';
 import 'chat_api.dart';
 import 'chat_errors.dart';
 import 'chat_models.dart';
@@ -14,6 +16,11 @@ class Message {
 
   /// Set when the assistant asked where to search during this reply.
   LocationRequest? locationRequest;
+
+  /// Local ids of [doctors] in the chat cache, in the same order, once the
+  /// reply is saved; the clinic details page opens by them. Null until then
+  /// (the reply is still streaming, or nothing is saved when signed out).
+  List<String>? clinicIds;
   Message({required this.isUser, this.text = '', this.doctors = const []});
 }
 
@@ -86,6 +93,15 @@ class ChatController extends ChangeNotifier {
   /// Initial state of "Remember for this chat" on a new card (a setting).
   bool rememberByDefault = true;
 
+  /// Local copy of the chat, for offline reading and the clinic details
+  /// page. Set by the chat screen when signed in; null saves nothing.
+  ChatCacheRepository? cache;
+
+  /// The last cache write; the next one waits for it, so the messages are
+  /// stored in their order.
+  Future<void> _saving = Future.value();
+  bool _disposed = false;
+
   /// Answers [request] with the remembered [choice] (reads the position,
   /// the home address). Set by the chat screen; without it the card is shown.
   Future<void> Function(LocationRequest request, LocationChoice choice)?
@@ -107,7 +123,15 @@ class ChatController extends ChangeNotifier {
         lat: lat,
         lon: lon,
       );
-      _sessionId = start.sessionId;
+      final sessionId = start.sessionId;
+      if (_sessionId != sessionId) _save((cache) => cache.startChat(sessionId));
+      _sessionId = sessionId;
+      _save(
+        (cache) => cache.appendMessage(
+          sessionId,
+          ChatMessage(role: MessageRole.user, text: prompt),
+        ),
+      );
 
       _sub = _api.stream(start.streamId).listen(
         (event) {
@@ -151,6 +175,8 @@ class ChatController extends ChangeNotifier {
           _expireLocationRequest(reply);
           loading = false;
           notifyListeners();
+          // A failed reply is not stored; the next history load fixes it.
+          if (reply.error == null) _saveReply(sessionId, reply);
         },
       );
     } catch (e) {
@@ -158,6 +184,42 @@ class ChatController extends ChangeNotifier {
       loading = false;
       notifyListeners();
     }
+  }
+
+  /// Runs [write] on the cache after the previous write. A failed write is
+  /// logged and does not affect the chat. Null when nothing was written.
+  Future<T?> _save<T>(Future<T> Function(ChatCacheRepository cache) write) {
+    final cache = this.cache;
+    if (cache == null) return Future.value();
+    final result = _saving.then((_) => write(cache)).then<T?>(
+      (value) => value,
+      onError: (Object error) {
+        debugPrint('Could not save the chat: $error');
+        return null;
+      },
+    );
+    _saving = result;
+    return result;
+  }
+
+  /// Stores the finished [reply] with its doctors, then gives the doctor
+  /// cards their clinic ids.
+  Future<void> _saveReply(String sessionId, Message reply) async {
+    if (reply.text.isEmpty && reply.doctors.isEmpty) return;
+    final doctors = reply.doctors;
+    final ids = await _save(
+      (cache) => cache.appendMessage(
+        sessionId,
+        ChatMessage(
+          role: MessageRole.assistant,
+          text: reply.text,
+          clinics: [for (final doctor in doctors) cachedClinicOf(doctor)],
+        ),
+      ),
+    );
+    if (ids == null || ids.length != doctors.length || _disposed) return;
+    reply.clinicIds = ids;
+    notifyListeners();
   }
 
   /// Shows a readable error under [reply]; the details go to the debug log.
@@ -275,7 +337,19 @@ class ChatController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _sub?.cancel();
     super.dispose();
   }
 }
+
+/// What the cache keeps of a doctor from the chat stream.
+CachedClinic cachedClinicOf(Doctor doctor) => CachedClinic(
+      name: doctor.name,
+      speciality: doctor.speciality,
+      address: doctor.address,
+      url: doctor.url,
+      phone: doctor.phone,
+      email: doctor.email,
+      additionalInfo: doctor.additionalInfo,
+    );

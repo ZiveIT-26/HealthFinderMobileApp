@@ -1,156 +1,272 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/links/open_link.dart';
 import '../../../core/network/chat_models.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
+import '../../clinics/data/clinic_info.dart';
+import '../../clinics/data/clinic_links.dart';
 
 /// Doctor-first result card inside the AI chat (Figma "Chat / Doctor card").
+///
+/// The whole card opens the clinic details page, as "View details" does.
+/// The address, phone, email and source lines are links of their own (map,
+/// dialer, mail, source page): underlined and at least 44 high.
 class DoctorCard extends StatelessWidget {
-  const DoctorCard({super.key, required this.doctor});
+  const DoctorCard({super.key, required this.doctor, this.clinicId});
 
   final Doctor doctor;
 
+  /// Local id in the chat cache. Null while the reply is not saved yet:
+  /// the card does not open the details page then.
+  final String? clinicId;
+
+  static const _radius = BorderRadius.all(Radius.circular(AppRadius.card));
+
   @override
   Widget build(BuildContext context) {
-    final phone = doctor.phone;
-    final email = doctor.email;
-    final info = doctor.additionalInfo;
-    final website = _websiteUri(doctor.url);
+    final phones = splitContacts(doctor.phone);
+    final emails = splitContacts(doctor.email);
+    // The full details (all hours, insurers) are on the clinic page; the
+    // card shows only today and the distance, as in Figma.
+    final info = parseClinicInfo(doctor.additionalInfo);
+    final today = openingToday(info, DateTime.now());
+    final distance = distanceOf(info);
+    final source = clinicSource(doctor.url);
+    final clinicId = this.clinicId;
+    final openDetails =
+        clinicId == null ? null : () => context.push(AppRoutes.clinicDetails(clinicId));
     final hasDoctorName = doctor.doctorName?.isNotEmpty ?? false;
+    final title = hasDoctorName ? doctor.doctorName! : doctor.name;
 
-    return Container(
+    final content = Padding(
       padding: const EdgeInsets.all(AppSpacing.l),
-      decoration: BoxDecoration(
-        gradient: AppGradients.doctorCard,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.m,
         children: [
-          Row(
-            spacing: AppSpacing.m,
-            children: [
-              Container(
-                // Figma: 20 px glyph in a 24 px icon box.
-                padding: const EdgeInsets.all(AppSpacing.m),
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const AppIcon(
-                  AppIcons.doctor,
-                  size: 20,
-                  color: AppColors.actionPurplePressed,
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    if (doctor.speciality.isNotEmpty)
-                      Text(doctor.speciality.toUpperCase(), style: AppTextStyles.chatEyebrow),
-                    Text(
-                      hasDoctorName ? doctor.doctorName! : doctor.name,
-                      style: AppTextStyles.chatCardTitle,
-                    ),
-                    // The place, smaller, under the doctor's name.
-                    if (hasDoctorName) Text(doctor.name, style: AppTextStyles.chatMeta),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (doctor.address.isNotEmpty)
-            _InfoLine(icon: const AppIcon(AppIcons.pin), text: doctor.address),
-          if (phone != null && phone.isNotEmpty)
-            _InfoLine(
-              icon: const AppIcon(AppIcons.phone),
-              text: phone,
-              onTap: () => _launch(context, Uri(scheme: 'tel', path: phone)),
-            ),
-          if (email != null && email.isNotEmpty)
-            _InfoLine(
-              // No mail icon in the Figma set yet.
-              icon: const Icon(Icons.mail_outline),
-              text: email,
-              onTap: () => _launch(context, Uri(scheme: 'mailto', path: email)),
-            ),
-          if (info != null && info.isNotEmpty)
-            Text(info, style: AppTextStyles.chatInfo.copyWith(color: AppColors.secondaryText)),
-          if (website != null) ...[
-            AppButton.text(
-              'Visit website',
-              size: AppButtonSize.compact,
-              expanded: true,
-              onTap: () => _launch(context, website),
-            ),
-            Row(
-              spacing: AppSpacing.xs,
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s),
+            child: Row(
+              spacing: AppSpacing.m,
               children: [
-                const AppIcon(AppIcons.shield, size: 20, color: AppColors.actionPurplePressed),
-                Flexible(
-                  child: Text(
-                    'Source: ${website.host} ↗',
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.chatMeta.copyWith(color: AppColors.actionBlue),
+                Container(
+                  // Figma: 20 px glyph in a 24 px icon box.
+                  padding: const EdgeInsets.all(AppSpacing.m),
+                  decoration: const BoxDecoration(
+                    color: AppColors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const AppIcon(
+                    AppIcons.doctor,
+                    size: 20,
+                    color: AppColors.actionPurplePressed,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      if (doctor.speciality.isNotEmpty)
+                        Text(
+                          doctor.speciality.toUpperCase(),
+                          // Dark brand: 7:1 on the gradient (brand is 5.5:1).
+                          style: AppTextStyles.chatEyebrow.copyWith(
+                            color: AppColors.actionPurplePressed,
+                          ),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: AppTextStyles.chatCardTitle),
+                      ),
+                      // The place, smaller, under the doctor's name.
+                      if (hasDoctorName) Text(doctor.name, style: AppTextStyles.chatMeta),
+                    ],
                   ),
                 ),
               ],
             ),
-          ],
+          ),
+          if (doctor.address.isNotEmpty)
+            _LinkLine(
+              icon: const AppIcon(AppIcons.pin),
+              links: [
+                (
+                  text: doctor.address,
+                  semanticLabel: 'Directions to ${doctor.address}',
+                  onTap: () => openLink(context, directionsUri(doctor.url, doctor.address)),
+                ),
+              ],
+            ),
+          if (phones.isNotEmpty)
+            _LinkLine(
+              icon: const AppIcon(AppIcons.phone),
+              links: [
+                for (final phone in phones)
+                  (
+                    text: phone,
+                    semanticLabel: 'Call $phone',
+                    onTap: () => openLink(context, phoneUri(phone)),
+                  ),
+              ],
+            ),
+          if (emails.isNotEmpty)
+            _LinkLine(
+              // No mail icon in the Figma set yet.
+              icon: const Icon(Icons.mail_outline),
+              links: [
+                for (final email in emails)
+                  (
+                    text: email,
+                    semanticLabel: 'Write an email to $email',
+                    onTap: () => openLink(context, emailUri(email)),
+                  ),
+              ],
+            ),
+          if (today != null)
+            _InfoLine(icon: const AppIcon(AppIcons.clock), text: todayText(today)),
+          if (distance != null)
+            _InfoLine(icon: const Icon(Icons.near_me_outlined), text: '$distance away'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
+            child: AppButton.text(
+              'View details',
+              size: AppButtonSize.compact,
+              expanded: true,
+              onTap: openDetails,
+            ),
+          ),
+          if (source != null)
+            _LinkLine(
+              icon: const AppIcon(AppIcons.shield),
+              small: true,
+              links: [
+                (
+                  text: 'Source: ${source.label} ↗',
+                  semanticLabel: 'Open the source: ${source.label}',
+                  onTap: () => openLink(context, source.uri),
+                ),
+              ],
+            ),
         ],
+      ),
+    );
+
+    return Semantics(
+      // The whole card is a button too; its links keep their own actions.
+      button: openDetails != null,
+      hint: openDetails == null ? null : 'Opens the clinic details',
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: _radius,
+        clipBehavior: Clip.antiAlias,
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: AppGradients.doctorCard,
+            borderRadius: _radius,
+          ),
+          child: InkWell(onTap: openDetails, child: content),
+        ),
       ),
     );
   }
 }
 
-/// Icon + text line: address, phone, email.
+/// Icon + plain text (opening hours, distance), as high as a [_LinkLine].
 class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.icon, required this.text, this.onTap});
+  const _InfoLine({required this.icon, required this.text});
 
   /// [Icon] or AppIcon, tinted by the line.
   final Widget icon;
   final String text;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final row = Row(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.s,
       children: [
-        IconTheme(
-          data: const IconThemeData(size: 20, color: AppColors.actionPurplePressed),
-          child: icon,
+        SizedBox(
+          height: _LinkLine._minHeight,
+          child: IconTheme(
+            data: const IconThemeData(size: 20, color: AppColors.actionPurplePressed),
+            child: Center(child: icon),
+          ),
         ),
-        Expanded(child: Text(text, style: AppTextStyles.chatInfo)),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+            child: Text(text, style: AppTextStyles.chatInfo),
+          ),
+        ),
       ],
     );
-    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }
 
-/// The backend may send "example.com" without a scheme, which can't be launched.
-Uri? _websiteUri(String raw) {
-  final value = raw.trim();
-  if (value.isEmpty) return null;
-  final withScheme = value.startsWith('http') ? value : 'https://$value';
-  final uri = Uri.tryParse(withScheme);
-  return (uri == null || uri.host.isEmpty) ? null : uri;
-}
+/// One clickable value of a [_LinkLine].
+typedef _Link = ({String text, String semanticLabel, VoidCallback onTap});
 
-Future<void> _launch(BuildContext context, Uri uri) async {
-  var ok = false;
-  try {
-    ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {}
+/// Icon + underlined values (map, dialer, mail, source); several phones or
+/// emails are separate links, one under the other. Each link is at least 36 high
+/// (WCAG 2.5.8 asks 24), so it is easy to hit and does not open the card;
+/// the lines sit close, as the 20 px lines with 12 px gaps of Figma.
+class _LinkLine extends StatelessWidget {
+  const _LinkLine({required this.icon, required this.links, this.small = false});
 
-  if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open this link')),
+  /// [Icon] or AppIcon, tinted by the line.
+  final Widget icon;
+  final List<_Link> links;
+
+  /// Meta size, for the source line.
+  final bool small;
+
+  static const _minHeight = 36.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = small
+        ? AppTextStyles.link.copyWith(fontSize: 12, height: 16 / 12)
+        : AppTextStyles.link;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.s,
+      children: [
+        SizedBox(
+          height: _minHeight,
+          child: IconTheme(
+            data: const IconThemeData(size: 20, color: AppColors.actionPurplePressed),
+            child: Center(child: icon),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final link in links)
+                Semantics(
+                  link: true,
+                  label: link.semanticLabel,
+                  excludeSemantics: true,
+                  child: InkWell(
+                    onTap: link.onTap,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: _minHeight),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+                        child: Text(link.text, style: style),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

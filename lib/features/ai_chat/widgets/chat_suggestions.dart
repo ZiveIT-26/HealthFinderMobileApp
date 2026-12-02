@@ -9,7 +9,8 @@ class ChatSuggestions extends StatelessWidget {
 
   final ValueChanged<String> onSelected;
 
-  static const _suggestions = [
+  /// Also used by the granny welcome.
+  static const suggestions = [
     'Who treats frequent headaches?',
     'Neurologist in Košice',
     'Dentist open today',
@@ -33,7 +34,7 @@ class ChatSuggestions extends StatelessWidget {
             spacing: AppSpacing.s,
             runSpacing: AppSpacing.s,
             children: [
-              for (final s in _suggestions)
+              for (final s in suggestions)
                 SuggestionChip(label: s, onTap: () => onSelected(s)),
             ],
           ),

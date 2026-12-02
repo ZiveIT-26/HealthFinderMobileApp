@@ -1,56 +1,83 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/data/repositories.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/detail_heading.dart';
-import '../../../../core/widgets/page_header.dart';
-import '../../data/clinic_mock_data.dart';
+import '../../../../core/widgets/detail_page.dart';
+import '../../../../core/widgets/section_list.dart';
+import '../../../../core/widgets/section_title.dart';
+import '../../../ai_chat/data/models/chat_cache.dart';
+import '../../data/clinic_info.dart';
+import '../../data/clinic_links.dart';
 import '../widgets/clinic_sections.dart';
 
-class ClinicDetailsScreen extends StatelessWidget {
+/// A clinic the assistant found, read from the chat cache on this phone, so
+/// it opens without a connection too. Built like the profile pages
+/// (`DetailPage`, `SectionList`, `GroupedCard`).
+class ClinicDetailsScreen extends StatefulWidget {
   const ClinicDetailsScreen({super.key, required this.clinicId});
 
-  /// Clinic id from the route: /chat/clinic/:clinicId
+  /// Local clinic id from the route: /chat/clinic/:clinicId
   final String clinicId;
 
   @override
-  Widget build(BuildContext context) {
-    final clinic = ClinicMockData.byId(clinicId);
+  State<ClinicDetailsScreen> createState() => _ClinicDetailsScreenState();
+}
 
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const PageHeader(title: 'Clinic Details'),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.l, AppSpacing.s, AppSpacing.l, 40),
-                children: [
-                  for (final section in [
-                    ClinicHero(clinic: clinic),
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: ClinicActions(),
+class _ClinicDetailsScreenState extends State<ClinicDetailsScreen> {
+  Future<CachedClinic?>? _clinic;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _clinic ??= RepositoriesScope.of(context).chatCache.clinic(widget.clinicId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DetailPage(
+      title: 'Clinic Details',
+      realTextSize: true,
+      body: FutureBuilder<CachedClinic?>(
+        future: _clinic,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.colorBrand),
+            );
+          }
+          final clinic = snapshot.data;
+          return SectionList(
+            children: clinic == null
+                ? [
+                    Text(
+                      'This clinic is not saved on this phone. '
+                      'Ask the assistant again to find it.',
+                      style: AppTextStyles.body,
                     ),
-                    const DetailHeading('About the clinic'),
-                    Text(clinic.about, style: AppTextStyles.detailBody),
-                    const DetailHeading('Contact information'),
-                    ClinicContacts(clinic: clinic),
-                    const DetailHeading('Opening hours'),
-                    ClinicOpeningHours(hours: clinic.openingHours),
-                    const DetailHeading('Information source'),
-                    ClinicSource(clinic: clinic),
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: section,
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+                  ]
+                : _sections(clinic),
+          );
+        },
       ),
     );
+  }
+
+  List<Widget> _sections(CachedClinic clinic) {
+    final info = parseClinicInfo(clinic.additionalInfo);
+    final source = clinicSource(clinic.url);
+    return [
+      ClinicHero(clinic: clinic),
+      ClinicActions(clinic: clinic),
+      const SectionTitle('Contact information'),
+      ClinicContacts(clinic: clinic),
+      if (info.isNotEmpty) ...[
+        const SectionTitle('Details'),
+        ClinicInfo(parts: info),
+      ],
+      if (source != null) ...[
+        const SectionTitle('Information source'),
+        ClinicSourceCard(source: source),
+      ],
+    ];
   }
 }

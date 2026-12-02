@@ -6,6 +6,7 @@ import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../data/models/chat_cache.dart';
+import '../logic/chat_history_dates.dart';
 
 /// Slides the chats history in from the left (Figma "Chat · History drawer").
 Future<void> showChatHistoryDrawer(
@@ -134,13 +135,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     );
   }
 
-  List<Chat> _filter(List<Chat> chats) {
-    final query = _search.text.trim().toLowerCase();
-    if (query.isEmpty) return chats;
-    return chats
-        .where((c) => (c.title ?? '').toLowerCase().contains(query))
-        .toList();
-  }
+  List<Chat> _filter(List<Chat> chats) => filterChats(chats, _search.text);
 }
 
 class _SearchField extends StatelessWidget {
@@ -212,15 +207,7 @@ class _ChatList extends StatelessWidget {
 
     // Chats come newest first, so equal labels are next to each other.
     final now = DateTime.now();
-    final groups = <({String label, List<Chat> chats})>[];
-    for (final chat in chats) {
-      final label = _groupLabel(chat.createdAt, now);
-      if (groups.isEmpty || groups.last.label != label) {
-        groups.add((label: label, chats: [chat]));
-      } else {
-        groups.last.chats.add(chat);
-      }
-    }
+    final groups = groupChatsByDate(chats, now);
 
     return ListView.separated(
       padding: EdgeInsets.zero,
@@ -277,37 +264,11 @@ class _ChatRow extends StatelessWidget {
                   style: AppTextStyles.chatRowTitle,
                 ),
               ),
-              Text(_time(chat.createdAt, now), style: AppTextStyles.meta),
+              Text(chatShortTime(chat.createdAt, now), style: AppTextStyles.meta),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December',
-];
-
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
-/// Today · Yesterday · month (this year) · month + year (older).
-String _groupLabel(DateTime date, DateTime now) {
-  final days = _day(now).difference(_day(date)).inDays;
-  if (days == 0) return 'Today';
-  if (days == 1) return 'Yesterday';
-  final month = _months[date.month - 1];
-  return date.year == now.year ? month : '$month ${date.year}';
-}
-
-/// Today / yesterday: "12:40"; this year: "16 Nov"; older: "12 Dec 2025".
-String _time(DateTime date, DateTime now) {
-  final days = _day(now).difference(_day(date)).inDays;
-  if (days <= 1) {
-    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
-  final short = '${date.day} ${_months[date.month - 1].substring(0, 3)}';
-  return date.year == now.year ? short : '$short ${date.year}';
 }
