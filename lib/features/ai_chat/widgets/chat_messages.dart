@@ -44,6 +44,7 @@ class AssistantReply extends StatelessWidget {
     super.key,
     required this.text,
     this.doctors = const [],
+    this.clinicIds,
     this.isStreaming = false,
     this.location,
     this.locationTextOffset = 0,
@@ -54,6 +55,10 @@ class AssistantReply extends StatelessWidget {
 
   final String text;
   final List<Doctor> doctors;
+
+  /// Local ids of [doctors] once the reply is saved; their cards open the
+  /// clinic details page. Null until then.
+  final List<String>? clinicIds;
   final bool isStreaming;
 
   /// The assistant's location question (`LocationRequestCard`), if it asked.
@@ -101,7 +106,8 @@ class AssistantReply extends StatelessWidget {
             const _TypingIndicator(),
           ..._paragraphs(text.substring(split)),
         ],
-        for (final doctor in doctors) DoctorCard(doctor: doctor),
+        for (final (i, doctor) in doctors.indexed)
+          DoctorCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
         if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
         if (!isStreaming && text.isNotEmpty && error == null)
           Text(

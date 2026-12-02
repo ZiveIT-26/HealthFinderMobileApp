@@ -127,7 +127,10 @@ class ChatCacheRepository {
   /// Adds the user's prompt, or the assistant's reply once its stream has
   /// ended, at the end of the chat. A broken stream is fixed by the next
   /// [replaceHistory].
-  Future<void> appendMessage(String sessionId, ChatMessage message) {
+  ///
+  /// Returns the local ids of the message's clinics, in their order: the
+  /// chat opens the clinic details page with them.
+  Future<List<String>> appendMessage(String sessionId, ChatMessage message) {
     return _db.transaction(() async {
       final chatId = await _requireChatId(sessionId);
       final maxPosition = _db.messages.position.max();
@@ -136,7 +139,7 @@ class ChatCacheRepository {
             ..where(_db.messages.chatId.equals(chatId)))
           .map((row) => row.read(maxPosition))
           .getSingle();
-      await _insertMessage(chatId, (last ?? -1) + 1, message);
+      return _insertMessage(chatId, (last ?? -1) + 1, message);
     });
   }
 
@@ -164,7 +167,8 @@ class ChatCacheRepository {
     return row.id;
   }
 
-  Future<void> _insertMessage(
+  /// Returns the ids of the inserted clinics, in their order.
+  Future<List<String>> _insertMessage(
     String chatId,
     int position,
     ChatMessage message,
@@ -177,9 +181,10 @@ class ChatCacheRepository {
             body: message.text,
           ),
         );
+    final ids = <String>[];
     for (var i = 0; i < message.clinics.length; i++) {
       final clinic = message.clinics[i];
-      await _db.into(_db.clinics).insert(
+      final saved = await _db.into(_db.clinics).insertReturning(
             ClinicsCompanion.insert(
               messageId: row.id,
               position: i,
@@ -192,7 +197,9 @@ class ChatCacheRepository {
               additionalInfo: Value(clinic.additionalInfo),
             ),
           );
+      ids.add(saved.id);
     }
+    return ids;
   }
 
   Future<List<ChatMessage>> _loadMessages(String chatId) async {
