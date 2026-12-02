@@ -30,10 +30,14 @@ sealed class PositionResult {
 }
 
 final class PositionFound extends PositionResult {
-  const PositionFound(this.latitude, this.longitude);
+  const PositionFound(this.latitude, this.longitude, {this.approximate = false});
 
   final double latitude;
   final double longitude;
+
+  /// The user allowed only the approximate location (Android 12+ / iOS
+  /// "Precise: Off"): the point can be a kilometre or more away.
+  final bool approximate;
 }
 
 final class PositionFailed extends PositionResult {
@@ -69,6 +73,12 @@ class LocationService {
 
   static const _positionTimeout = Duration(seconds: 15);
 
+  /// A precise fix (GPS) can take longer, especially indoors.
+  static const _precisePositionTimeout = Duration(seconds: 25);
+
+  /// How old the last known position may be in place of a precise fix.
+  static const _preciseMaxAge = Duration(minutes: 1);
+
   /// Current permission state, without showing a dialog.
   Future<LocationAccess> access() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
@@ -88,7 +98,12 @@ class LocationService {
   }
 
   /// Asks for permission if needed, then reads the position once.
-  Future<PositionResult> currentPosition() async {
+  ///
+  /// By default the position is about 100 m to a few hundred metres off
+  /// (Wi-Fi and cell towers): enough to sort doctors by distance, and fast.
+  /// [precise] reads it from GPS, for a street address such as the home
+  /// address; it takes longer and never falls back to an old position.
+  Future<PositionResult> currentPosition({bool precise = false}) async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
         return const PositionFailed(LocationProblem.serviceDisabled);
@@ -110,23 +125,32 @@ class LocationService {
       }
 
       try {
+        final approximate =
+            await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced;
         final position = await Geolocator.getCurrentPosition(
-          // About 100 m is enough to sort doctors by distance, and it is
-          // faster indoors than a GPS fix. On Android with Google's
-          // "Location Accuracy" off, Play Services shows its own dialog about
-          // it (with any accuracy); it does not block this call.
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.medium,
-            timeLimit: _positionTimeout,
+          // Medium: about 100 m, enough to sort doctors by distance and
+          // faster indoors than a GPS fix. High: GPS, for a street address.
+          // On Android with Google's "Location Accuracy" off, Play Services
+          // shows its own dialog about it; it does not block this call.
+          locationSettings: LocationSettings(
+            accuracy: precise ? LocationAccuracy.high : LocationAccuracy.medium,
+            timeLimit: precise ? _precisePositionTimeout : _positionTimeout,
           ),
         );
-        return PositionFound(position.latitude, position.longitude);
+        return PositionFound(
+          position.latitude,
+          position.longitude,
+          approximate: approximate,
+        );
       } on TimeoutException {
-        // Indoors a new fix can take long; a recent one is good enough.
+        // Indoors a new fix can take long; a recent one is good enough for
+        // sorting, and for a precise point only when it is fresh.
         final last = await Geolocator.getLastKnownPosition();
-        return last == null
-            ? const PositionFailed(LocationProblem.unavailable)
-            : PositionFound(last.latitude, last.longitude);
+        if (last == null) return const PositionFailed(LocationProblem.unavailable);
+        if (precise && DateTime.now().difference(last.timestamp) > _preciseMaxAge) {
+          return const PositionFailed(LocationProblem.unavailable);
+        }
+        return PositionFound(last.latitude, last.longitude);
       }
     } catch (error) {
       debugPrint('Could not read the position: $error');
