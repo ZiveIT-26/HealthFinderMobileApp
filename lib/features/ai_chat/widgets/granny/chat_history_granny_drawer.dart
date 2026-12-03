@@ -64,7 +64,8 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
                   action: GrannyIconButton(
                     icon: const AppIcon(AppIcons.close),
                     tooltip: 'Close',
-                    variant: GrannyButtonVariant.outlined,
+                    // As in Figma: white cross on the brand button.
+                    variant: GrannyButtonVariant.filled,
                     onTap: () => Navigator.of(context).pop(),
                   ),
                 ),

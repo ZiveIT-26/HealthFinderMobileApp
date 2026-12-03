@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../mode/mode_variant.dart';
+import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
 import 'grouped_card.dart';
 
@@ -21,7 +23,13 @@ class SectionTitle extends StatelessWidget {
         spacing: AppSpacing.m,
         children: [
           Expanded(
-            child: Text(title, style: AppTextStyles.title),
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: context.isGrannyMode ? GrannyTextStyles.heading : AppTextStyles.title,
+              ),
+            ),
           ),
           // Lined up with the controls inside the cards below (switches).
           if (trailing case final trailing?)

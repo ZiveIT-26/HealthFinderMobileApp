@@ -71,6 +71,12 @@ Granny screens follow WCAG 2.2 AAA for mobile apps:
 | `lib/core/links/open_link.dart` | `openLink`, `phoneUri`, `mapsUri`, ... (both variants) |
 
 Shared by both modes (sized by `context.isGrannyMode`, no granny copy):
+`PageHeader` (shows `GrannyPageHeader`), `SectionTitle`, `CardTile` and the
+settings tiles, `LabeledField`, `ChoiceGroup` (outline and a check mark on
+the selected choice), `IconTile`, `ProfileHero`, `SettingsRow`,
+`MedicalCardHero`, the options sheet and the delete dialogs. Screens built
+from them (Profile, Settings) need no granny copy; Personal information and
+the medical card get the larger headers, titles and tiles too.
 `DoctorCard`, `ContactLinks` / `ClinicSummaryLines` / `SourceLink`
 (`features/clinics/presentation/widgets/contact_links.dart`), `ClinicLoader`,
 `showChatHistoryDrawer` (opens the granny drawer in granny mode).
@@ -165,8 +171,8 @@ does (`UnscaledText`, `DetailPage(realTextSize: true)`), see
 | Home | `HomeScreen` | `HomeGrannyScreen` |
 | AI chat (+ history) | `AiChatScreen` | `AiChatGrannyScreen` (history: `ChatHistoryGrannyDrawer`) |
 | Clinic details | `ClinicDetailsScreen` | `ClinicDetailsGrannyScreen` |
-| Profile | `ProfileScreen` | — |
+| Profile | `ProfileScreen` | same screen, mode-aware widgets |
 | Medical card | `MedicalCardScreen` | — |
 | Personal information | `PersonalInfoScreen` | — |
-| Settings | `SettingsScreen` | — |
+| Settings | `SettingsScreen` | same screen, mode-aware widgets |
 | Home location | `HomeLocationScreen` | — |

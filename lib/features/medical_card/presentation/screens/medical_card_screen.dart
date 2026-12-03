@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/dates.dart';
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/detail_page.dart';
 import '../../../../core/widgets/card_tile.dart';
@@ -104,7 +106,10 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
             ..._sections(data, draft!)
           else if (_cardSubscription == null)
             Text('Sign in to see your medical card.', style: AppTextStyles.body),
-          Text(_storageNote, style: AppTextStyles.caption),
+          Text(
+            _storageNote,
+            style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.caption,
+          ),
         ],
       ),
     );

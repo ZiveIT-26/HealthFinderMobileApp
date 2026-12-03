@@ -5,6 +5,7 @@ import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/auth/auth_user.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 
 /// Shown when there is no saved session. The router leaves this screen
 /// by itself once [authController] reports a signed-in user.
@@ -37,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    showAppSnackBar(context, message);
   }
 
   @override

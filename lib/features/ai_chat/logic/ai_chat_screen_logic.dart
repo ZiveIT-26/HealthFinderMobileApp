@@ -14,6 +14,7 @@ import '../../../core/network/chat_errors.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/settings_scope.dart';
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../data/models/chat_cache.dart';
@@ -152,13 +153,10 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     final ok = await voice.toggle(input);
     if (ok || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Voice input is not available. '
-          'Check microphone and speech recognition permissions in Settings.',
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      'Voice input is not available. '
+      'Check microphone and speech recognition permissions in Settings.',
     );
   }
 
@@ -330,9 +328,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     } catch (error) {
       debugPrint('Could not send the location answer: $error');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(chatErrorText)),
-      );
+      showAppSnackBar(context, chatErrorText);
     }
   }
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/card_tile.dart';
@@ -53,6 +55,7 @@ class SettingsValueTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final granny = context.isGrannyMode;
     return CardTile(
       title: title,
       subtitle: subtitle,
@@ -62,8 +65,8 @@ class SettingsValueTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xxs,
         children: [
-          Text(value, style: AppTextStyles.detailRowValue),
-          const Icon(Icons.chevron_right, size: 20, color: AppColors.ink),
+          Text(value, style: granny ? GrannyTextStyles.label : AppTextStyles.detailRowValue),
+          Icon(Icons.chevron_right, size: granny ? 28 : 20, color: AppColors.ink),
         ],
       ),
     );
@@ -96,7 +99,7 @@ class SettingsLinkTile extends StatelessWidget {
       onTap: onTap,
       trailing: Icon(
         external ? Icons.open_in_new : Icons.chevron_right,
-        size: external ? 18 : 20,
+        size: context.isGrannyMode ? 28 : (external ? 18 : 20),
         color: AppColors.ink,
       ),
     );
@@ -144,7 +147,10 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: AppTextStyles.detailHeading),
+            Text(
+              title,
+              style: context.isGrannyMode ? GrannyTextStyles.heading : AppTextStyles.detailHeading,
+            ),
             const SizedBox(height: AppSpacing.s),
             Flexible(
               child: SingleChildScrollView(
@@ -163,7 +169,7 @@ Future<SheetOption<T>?> showOptionsSheet<T>({
             ),
             if (note != null) ...[
               const SizedBox(height: AppSpacing.s),
-              Text(note, style: AppTextStyles.body),
+              Text(note, style: context.isGrannyMode ? GrannyTextStyles.body : AppTextStyles.body),
             ],
           ],
         ),
@@ -186,29 +192,34 @@ class _OptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final granny = context.isGrannyMode;
+    final TextStyle style;
+    if (granny) {
+      style = selected ? GrannyTextStyles.label : GrannyTextStyles.body;
+    } else {
+      style = selected ? AppTextStyles.label : AppTextStyles.body;
+    }
     return Semantics(
       selected: selected,
       button: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.field),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.m),
-          child: Row(
-            spacing: AppSpacing.m,
-            children: [
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                size: 22,
-                color: AppColors.colorBrand,
-              ),
-              Expanded(
-                child: Text(
-                  label,
-                  style: selected ? AppTextStyles.label : AppTextStyles.body,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: granny ? GrannySizes.target : 0),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: AppSpacing.m),
+            child: Row(
+              spacing: AppSpacing.m,
+              children: [
+                Icon(
+                  selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  size: granny ? 28 : 22,
+                  color: granny ? AppColors.colorPressed : AppColors.colorBrand,
                 ),
-              ),
-            ],
+                Expanded(child: Text(label, style: style)),
+              ],
+            ),
           ),
         ),
       ),

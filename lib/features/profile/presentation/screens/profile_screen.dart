@@ -5,6 +5,8 @@ import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/masking.dart';
 import '../../../../core/router/app_routes.dart';
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/icon_tile.dart';
 import '../../../../core/widgets/design_scale.dart';
@@ -49,17 +51,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Tab title, same size and padding as the chat header.
+            // Tab title, same size and padding as the chat header (in
+            // granny mode the granny chat header's 28 px, at real size).
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.screen,
                 vertical: AppSpacing.s,
               ),
-              child: SizedBox(
-                height: 36,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: context.isGrannyMode ? 48 : 36),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Profile', style: AppTextStyles.pageTitle),
+                  child: Semantics(
+                    header: true,
+                    child: context.isGrannyMode
+                        ? UnscaledText(
+                            child: Text('Profile', style: GrannyTextStyles.headerTitle),
+                          )
+                        : Text('Profile', style: AppTextStyles.pageTitle),
+                  ),
                 ),
               ),
             ),

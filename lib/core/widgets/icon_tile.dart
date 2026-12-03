@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../mode/mode_variant.dart';
 import '../theme/theme.dart';
 
 /// 44 x 44 rounded square with a 20 px icon: the profile menu icons, the
@@ -16,6 +17,9 @@ class IconTile extends StatelessWidget {
 
   static const size = 44.0;
 
+  /// In granny mode: the 48 px target of the granny screens.
+  static const grannySize = 48.0;
+
   final IconData icon;
   final Color color;
   final VoidCallback? onTap;
@@ -24,6 +28,7 @@ class IconTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = BorderRadius.all(Radius.circular(AppRadius.field));
+    final granny = context.isGrannyMode;
     Widget tile = Material(
       color: color,
       borderRadius: radius,
@@ -31,8 +36,13 @@ class IconTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: radius,
         child: SizedBox.square(
-          dimension: size,
-          child: Icon(icon, size: 20, color: AppColors.colorBrand),
+          dimension: granny ? grannySize : size,
+          // Dark brand in granny mode: 7:1 on the soft tiles.
+          child: Icon(
+            icon,
+            size: granny ? 24 : 20,
+            color: granny ? AppColors.colorPressed : AppColors.colorBrand,
+          ),
         ),
       ),
     );

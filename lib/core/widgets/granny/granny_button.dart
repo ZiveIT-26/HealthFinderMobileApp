@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_colors.dart';
 import '../../theme/granny_theme.dart';
 import 'granny_tappable.dart';
 
@@ -16,6 +17,10 @@ enum GrannyButtonVariant {
 
   /// No background, dark text: a quiet action ("Not now").
   text,
+
+  /// Soft pink with dark pink text (7:1): a destructive action
+  /// ("Delete account").
+  danger,
 }
 
 /// Button of the granny screens (Figma "Send question"): 55 high, 20 px
@@ -59,6 +64,7 @@ class GrannyButton extends StatelessWidget {
       GrannyButtonVariant.soft => (GrannyColors.soft, GrannyColors.actionOnSoft, null),
       GrannyButtonVariant.outlined => (GrannyColors.surface, GrannyColors.ink, GrannyColors.outline),
       GrannyButtonVariant.text => (Colors.transparent, GrannyColors.text, null),
+      GrannyButtonVariant.danger => (AppColors.pinkSoft, AppColors.actionPinkPressed, null),
     };
     final enabled = onTap != null;
 
@@ -127,6 +133,7 @@ class GrannyIconButton extends StatelessWidget {
       GrannyButtonVariant.soft => (GrannyColors.soft, GrannyColors.actionOnSoft, null),
       GrannyButtonVariant.outlined => (GrannyColors.surface, GrannyColors.ink, GrannyColors.outline),
       GrannyButtonVariant.text => (Colors.transparent, GrannyColors.text, null),
+      GrannyButtonVariant.danger => (AppColors.pinkSoft, AppColors.actionPinkPressed, null),
     };
 
     return Tooltip(
