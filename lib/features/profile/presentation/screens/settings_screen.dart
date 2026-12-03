@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/config/app_links.dart';
 import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/dates.dart';
+import '../../../../core/links/open_link.dart';
 import '../../../../core/mode/mode_variant.dart';
 import '../../../../core/storage/app_preferences.dart';
 import '../../../../core/storage/consent.dart';
@@ -362,17 +362,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   VoidCallback? _linkAction(String? url) =>
-      url == null ? null : () => _open(url);
-
-  Future<void> _open(String url) async {
-    final opened = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the link.')),
-      );
-    }
-  }
+      url == null ? null : () => openLink(context, Uri.parse(url));
 }

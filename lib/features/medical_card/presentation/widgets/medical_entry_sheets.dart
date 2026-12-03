@@ -1,7 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/confirm_delete.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/form_fields.dart';
@@ -324,34 +328,18 @@ class _EntrySheetState extends State<_EntrySheet> {
       debugPrint('Could not save the entry: $error');
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Oops, something went wrong. Please try again.')),
-      );
+      showAppSnackBar(context, 'Oops, something went wrong. Please try again.');
     }
   }
 
   /// A medical record is deleted only after a second, explicit tap.
   Future<void> _confirmDelete(Future<void> Function() delete) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.white,
-        title: Text('Delete this entry?', style: AppTextStyles.title),
-        content: Text("It can't be restored.", style: AppTextStyles.body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.actionPink),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: 'Delete this entry?',
+      message: "It can't be restored.",
     );
-    if (confirmed == true) await _run(delete);
+    if (confirmed) await _run(delete);
   }
 
   @override
@@ -372,7 +360,10 @@ class _EntrySheetState extends State<_EntrySheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.l,
           children: [
-            Text(widget.title, style: AppTextStyles.pageTitle),
+            Text(
+              widget.title,
+              style: context.isGrannyMode ? GrannyTextStyles.title : AppTextStyles.pageTitle,
+            ),
             ...widget.fields(setState),
             AppButton.text(
               'Save',

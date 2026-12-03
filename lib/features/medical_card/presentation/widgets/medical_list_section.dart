@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/form_fields.dart';
@@ -56,20 +58,29 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final granny = context.isGrannyMode;
+    // Dark brand in granny mode: 7:1.
+    final color = granny ? AppColors.colorPressed : AppColors.colorBrand;
     return Material(
       color: AppColors.white,
-      shape: FieldStyle.shape(),
+      shape: FieldStyle.shapeOf(context),
       child: InkWell(
         onTap: onTap,
         borderRadius: FieldStyle.radius,
-        child: SizedBox(
-          height: FieldStyle.height,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: FieldStyle.heightOf(context)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: AppSpacing.s,
             children: [
-              const AppIcon(AppIcons.plus, size: 20, color: AppColors.colorBrand),
-              Text(label, style: AppTextStyles.label.copyWith(color: AppColors.colorBrand)),
+              AppIcon(AppIcons.plus, size: granny ? 24 : 20, color: color),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: (granny ? GrannyTextStyles.label : AppTextStyles.label).copyWith(color: color),
+                ),
+              ),
             ],
           ),
         ),

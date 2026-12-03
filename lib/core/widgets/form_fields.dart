@@ -31,6 +31,26 @@ abstract final class FieldStyle {
 
   /// Typed or picked value.
   static TextStyle get value => AppTextStyles.body.copyWith(color: AppColors.ink);
+
+  // In granny mode fields are 55 high, with 18 px text and an outline that
+  // is visible at rest (3:1).
+
+  static double heightOf(BuildContext context) =>
+      context.isGrannyMode ? GrannySizes.control : height;
+
+  static TextStyle valueOf(BuildContext context) =>
+      context.isGrannyMode ? GrannyTextStyles.body : value;
+
+  static ShapeBorder shapeOf(BuildContext context, {bool active = false}) {
+    if (!context.isGrannyMode) return shape(active: active);
+    return RoundedRectangleBorder(
+      borderRadius: radius,
+      side: BorderSide(
+        color: active ? AppColors.actionPurple : GrannyColors.outline,
+        width: active ? GrannySizes.focusWidth : 2,
+      ),
+    );
+  }
 }
 
 /// Form field with a label above and an optional [helper] note below:
@@ -96,12 +116,12 @@ class PickerField extends StatelessWidget {
       color: readOnly ? AppColors.colorSoft : AppColors.white,
       shape: readOnly
           ? const RoundedRectangleBorder(borderRadius: FieldStyle.radius)
-          : FieldStyle.shape(),
+          : FieldStyle.shapeOf(context),
       child: InkWell(
         onTap: onTap,
         borderRadius: FieldStyle.radius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: FieldStyle.height),
+          constraints: BoxConstraints(minHeight: FieldStyle.heightOf(context)),
           child: Padding(
             padding: FieldStyle.padding.copyWith(right: AppSpacing.xxs),
             child: Row(
@@ -111,7 +131,7 @@ class PickerField extends StatelessWidget {
                   child: UnscaledText(
                     child: value == null
                         ? PlaceholderText(placeholder)
-                        : Text(value, style: FieldStyle.value),
+                        : Text(value, style: FieldStyle.valueOf(context)),
                   ),
                 ),
                 if (value != null && onClear != null)
@@ -124,7 +144,11 @@ class PickerField extends StatelessWidget {
                 else if (icon case final icon?)
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.s),
-                    child: Icon(icon, size: 20, color: AppColors.secondaryText),
+                    child: Icon(
+                      icon,
+                      size: context.isGrannyMode ? 24 : 20,
+                      color: AppColors.secondaryText,
+                    ),
                   ),
               ],
             ),

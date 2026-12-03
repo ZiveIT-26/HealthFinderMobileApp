@@ -8,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/data/repositories.dart';
 import '../../../../core/location/location_service.dart';
 import '../../../../core/location/show_location_problem.dart';
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/page_header.dart';
@@ -161,13 +164,10 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
           CameraUpdate.newLatLngZoom(LatLng(latitude, longitude), _zoom),
         );
         if (approximate && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Your phone shares only an approximate location. '
-                'Move the map so the pin is on your home.',
-              ),
-            ),
+          showAppSnackBar(
+            context,
+            'Your phone shares only an approximate location. '
+            'Move the map so the pin is on your home.',
           );
         }
       case PositionFailed(:final problem):
@@ -306,7 +306,7 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
         children: [
           Text(
             'Move the map so the pin is on your home, or use your current location.',
-            style: AppTextStyles.meta,
+            style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.meta,
           ),
           Row(
             spacing: AppSpacing.s,
@@ -315,7 +315,7 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
               Expanded(
                 child: Text(
                   address,
-                  style: AppTextStyles.detailStrong,
+                  style: context.isGrannyMode ? GrannyTextStyles.strong : AppTextStyles.detailStrong,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -389,7 +389,12 @@ class _AccessRow extends StatelessWidget {
     return Row(
       spacing: AppSpacing.s,
       children: [
-        Expanded(child: Text(text, style: AppTextStyles.caption)),
+        Expanded(
+          child: Text(
+            text,
+            style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.caption,
+          ),
+        ),
         if (action != null)
           AppButton.text(
             'Settings',

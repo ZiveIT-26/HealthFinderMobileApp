@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/app_snack_bar.dart';
 import 'location_service.dart';
 
 /// Explains why the position could not be read, with a way to fix it.
@@ -33,14 +34,10 @@ void showLocationProblem(
       ),
   };
 
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(extra == null ? message : '$message $extra'),
-        action: actionLabel == null
-            ? null
-            : SnackBarAction(label: actionLabel, onPressed: action!),
-      ),
-    );
+  showAppSnackBar(
+    context,
+    extra == null ? message : '$message $extra',
+    actionLabel: actionLabel,
+    onAction: action,
+  );
 }
