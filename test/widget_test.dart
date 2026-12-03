@@ -26,19 +26,21 @@ void main() {
   });
 
   testWidgets('DesignScale scales down a narrow screen only', (tester) async {
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    // MediaQuery takes its size from the view, not from setSurfaceSize.
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     Finder fitted() => find.descendant(
           of: find.byType(DesignScale),
           matching: find.byType(FittedBox),
         );
 
-    await tester.binding.setSurfaceSize(const Size(360, 800));
+    tester.view.physicalSize = const Size(360, 800);
     await tester.pumpWidget(
       const MaterialApp(home: DesignScale(child: SizedBox.expand())),
     );
     expect(fitted(), findsOneWidget);
 
-    await tester.binding.setSurfaceSize(const Size(430, 900));
+    tester.view.physicalSize = const Size(430, 900);
     await tester.pumpWidget(
       const MaterialApp(home: DesignScale(child: SizedBox.expand())),
     );

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../widgets/app_snack_bar.dart';
+
 /// Opens [uri] in the app that handles it (dialer, mail, browser, maps).
 /// Shows a snack bar when nothing could open it.
 Future<void> openLink(BuildContext context, Uri uri) async {
@@ -10,9 +12,7 @@ Future<void> openLink(BuildContext context, Uri uri) async {
   } catch (_) {}
 
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open this link')),
-    );
+    showAppSnackBar(context, 'Could not open this link');
   }
 }
 

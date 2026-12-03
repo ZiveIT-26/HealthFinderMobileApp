@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../mode/mode_variant.dart';
+import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
 import 'design_scale.dart';
+import 'granny/granny_button.dart';
 import 'placeholder_text.dart';
 
 /// Look of an outlined form field (the onboarding "Input / Base"): white,
@@ -29,6 +32,26 @@ abstract final class FieldStyle {
 
   /// Typed or picked value.
   static TextStyle get value => AppTextStyles.body.copyWith(color: AppColors.ink);
+
+  // In granny mode fields are 55 high, with 18 px text and an outline that
+  // is visible at rest (3:1).
+
+  static double heightOf(BuildContext context) =>
+      context.isGrannyMode ? GrannySizes.control : height;
+
+  static TextStyle valueOf(BuildContext context) =>
+      context.isGrannyMode ? GrannyTextStyles.body : value;
+
+  static ShapeBorder shapeOf(BuildContext context, {bool active = false}) {
+    if (!context.isGrannyMode) return shape(active: active);
+    return RoundedRectangleBorder(
+      borderRadius: radius,
+      side: BorderSide(
+        color: active ? AppColors.actionPurple : GrannyColors.outline,
+        width: active ? GrannySizes.focusWidth : 2,
+      ),
+    );
+  }
 }
 
 /// Form field with a label above and an optional [helper] note below:
@@ -47,13 +70,20 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final granny = context.isGrannyMode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s,
       children: [
-        Text(label, style: AppTextStyles.fieldLabel),
+        Text(label, style: granny ? GrannyTextStyles.label : AppTextStyles.fieldLabel),
         child,
-        if (helper case final helper?) Text(helper, style: AppTextStyles.body),
+        if (helper case final helper?)
+          Text(
+            helper,
+            style: granny
+                ? GrannyTextStyles.body.copyWith(color: GrannyColors.text)
+                : AppTextStyles.body,
+          ),
       ],
     );
   }
@@ -87,12 +117,12 @@ class PickerField extends StatelessWidget {
       color: readOnly ? AppColors.colorSoft : AppColors.white,
       shape: readOnly
           ? const RoundedRectangleBorder(borderRadius: FieldStyle.radius)
-          : FieldStyle.shape(),
+          : FieldStyle.shapeOf(context),
       child: InkWell(
         onTap: onTap,
         borderRadius: FieldStyle.radius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: FieldStyle.height),
+          constraints: BoxConstraints(minHeight: FieldStyle.heightOf(context)),
           child: Padding(
             padding: FieldStyle.padding.copyWith(right: AppSpacing.xxs),
             child: Row(
@@ -102,10 +132,17 @@ class PickerField extends StatelessWidget {
                   child: UnscaledText(
                     child: value == null
                         ? PlaceholderText(placeholder)
-                        : Text(value, style: FieldStyle.value),
+                        : Text(value, style: FieldStyle.valueOf(context)),
                   ),
                 ),
-                if (value != null && onClear != null)
+                if (value != null && onClear != null && context.isGrannyMode)
+                  GrannyIconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Clear',
+                    variant: GrannyButtonVariant.text,
+                    onTap: onClear,
+                  )
+                else if (value != null && onClear != null)
                   IconButton(
                     onPressed: onClear,
                     tooltip: 'Clear',
@@ -115,7 +152,11 @@ class PickerField extends StatelessWidget {
                 else if (icon case final icon?)
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.s),
-                    child: Icon(icon, size: 20, color: AppColors.secondaryText),
+                    child: Icon(
+                      icon,
+                      size: context.isGrannyMode ? 24 : 20,
+                      color: AppColors.secondaryText,
+                    ),
                   ),
               ],
             ),
@@ -145,23 +186,31 @@ class ChoiceGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget choice(T option, String text) => _Choice(
+          text,
+          selected: option == value,
+          onTap: () {
+            if (option != value) {
+              onChanged(option);
+            } else if (allowNone) {
+              onChanged(null);
+            }
+          },
+        );
+
+    // Granny mode: each choice as wide as its label, moving to the next line
+    // when they don't fit, so a word is never split.
+    if (context.isGrannyMode) {
+      return Wrap(
+        spacing: GrannySizes.gapSmall,
+        runSpacing: GrannySizes.gapSmall,
+        children: [for (final (option, text) in options) choice(option, text)],
+      );
+    }
     return Row(
       spacing: AppSpacing.m,
       children: [
-        for (final (option, text) in options)
-          Expanded(
-            child: _Choice(
-              text,
-              selected: option == value,
-              onTap: () {
-                if (option != value) {
-                  onChanged(option);
-                } else if (allowNone) {
-                  onChanged(null);
-                }
-              },
-            ),
-          ),
+        for (final (option, text) in options) Expanded(child: choice(option, text)),
       ],
     );
   }
@@ -176,6 +225,7 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.isGrannyMode) return _grannyChoice();
     return Semantics(
       selected: selected,
       button: true,
@@ -198,6 +248,53 @@ class _Choice extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.label,
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Granny mode: 55 high, an outline at rest (3:1), and a check mark on
+  /// the selected one, so it is not shown by the fill color alone. The
+  /// label wraps instead of being cut at large text sizes.
+  Widget _grannyChoice() {
+    final radius = BorderRadius.circular(GrannySizes.fieldRadius);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? GrannyColors.soft : GrannyColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? GrannyColors.actionOnSoft : GrannyColors.outline,
+            width: 2,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: GrannySizes.control),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: GrannySizes.gap, vertical: AppSpacing.s),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: AppSpacing.xxs,
+                children: [
+                  if (selected)
+                    const Icon(Icons.check, size: 20, color: GrannyColors.actionOnSoft),
+                  Flexible(
+                    child: Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: GrannyTextStyles.label,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

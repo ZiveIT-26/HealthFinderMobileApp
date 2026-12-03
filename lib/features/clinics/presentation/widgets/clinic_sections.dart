@@ -205,7 +205,8 @@ class ClinicInfo extends StatelessWidget {
   }
 }
 
-/// "Po 07:00-15:00" as day and time; other rows as one value.
+/// "Po 8:00–14:00" as day and hours: the day keeps its width, the hours
+/// take the rest and wrap. Other rows as one value.
 class _InfoRow extends StatelessWidget {
   const _InfoRow(this.row);
 
@@ -213,14 +214,16 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final space = row.indexOf(' ');
-    final looksLikeHours = space > 0 && RegExp(r'\d').hasMatch(row.substring(space));
-    if (!looksLikeHours) return Text(row, style: AppTextStyles.body);
+    final hours = splitHoursRow(row);
+    if (hours == null) return Text(row, style: AppTextStyles.body);
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.m,
       children: [
-        Expanded(child: Text(row.substring(0, space), style: AppTextStyles.body)),
-        Text(row.substring(space + 1), style: AppTextStyles.label),
+        Text(hours.day, style: AppTextStyles.body),
+        Expanded(
+          child: Text(hours.hours, textAlign: TextAlign.end, style: AppTextStyles.label),
+        ),
       ],
     );
   }

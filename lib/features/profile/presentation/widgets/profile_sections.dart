@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/mode/mode_variant.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/icon_tile.dart';
 import '../../../../core/widgets/surface_card.dart';
@@ -26,6 +28,8 @@ class ProfileHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final granny = context.isGrannyMode;
+    final avatar = granny ? 64.0 : 56.0;
     return SurfaceCard(
       color: AppColors.colorSoft,
       padding: const EdgeInsets.all(AppSpacing.l),
@@ -33,8 +37,8 @@ class ProfileHero extends StatelessWidget {
         spacing: AppSpacing.m,
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: avatar,
+            height: avatar,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: AppColors.white,
@@ -53,8 +57,8 @@ class ProfileHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.xxs,
               children: [
-                Text(name, style: AppTextStyles.heroName),
-                Text(subtitle, style: AppTextStyles.body),
+                Text(name, style: granny ? GrannyTextStyles.title : AppTextStyles.heroName),
+                Text(subtitle, style: granny ? GrannyTextStyles.body : AppTextStyles.body),
               ],
             ),
           ),
@@ -82,6 +86,7 @@ class SettingsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final route = item.route;
+    final granny = context.isGrannyMode;
 
     return SurfaceCard(
       onTap: route == null ? null : () => context.push(route),
@@ -90,7 +95,7 @@ class SettingsRow extends StatelessWidget {
         vertical: AppSpacing.l,
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: IconTile.size),
+        constraints: BoxConstraints(minHeight: granny ? IconTile.grannySize : IconTile.size),
         child: Row(
           spacing: AppSpacing.m,
           children: [
@@ -100,12 +105,17 @@ class SettingsRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.xxs,
                 children: [
-                  Text(item.title, style: AppTextStyles.label),
-                  Text(item.subtitle, style: AppTextStyles.body),
+                  Text(item.title, style: granny ? GrannyTextStyles.strong : AppTextStyles.label),
+                  Text(
+                    item.subtitle,
+                    style: granny
+                        ? GrannyTextStyles.body.copyWith(color: GrannyColors.text)
+                        : AppTextStyles.body,
+                  ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, size: 20, color: AppColors.ink),
+            Icon(Icons.chevron_right, size: granny ? 28 : 20, color: AppColors.ink),
           ],
         ),
       ),

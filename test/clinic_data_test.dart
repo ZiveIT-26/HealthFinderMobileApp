@@ -58,6 +58,13 @@ void main() {
       expect(openingToday(parseClinicInfo('Poisťovne: VšZP'), DateTime(2026, 11, 30)), isNull);
     });
 
+    test('joins overlapping and touching hours', () {
+      final row = splitHoursRow('Po 8:00 - 12:30, 12:30 - 14:00, 8:00 - 12:00, 15:00 - 17:00');
+      expect(row?.day, 'Po');
+      expect(row?.hours, '8:00–14:00, 15:00–17:00');
+      expect(splitHoursRow('VšZP, Dôvera'), isNull);
+    });
+
     test('distance', () {
       expect(distanceOf(parts), '0.9 km');
     });

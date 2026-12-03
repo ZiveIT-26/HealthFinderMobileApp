@@ -167,24 +167,7 @@ class LocationRequestCard extends StatelessWidget {
   }
 
   Widget _summary() {
-    final (icon, text) = switch (request.status) {
-      LocationRequestStatus.shared => (
-          request.sharedSource == SharedLocationSource.home
-              ? Icons.home_outlined
-              : Icons.my_location,
-          [
-            request.sharedSource == SharedLocationSource.home
-                ? 'Searching near your home'
-                : 'Searching near your current location',
-            ?request.sharedLabel,
-          ].join(' · '),
-        ),
-      LocationRequestStatus.declined => (
-          Icons.location_off_outlined,
-          'Location not shared',
-        ),
-      _ => (Icons.location_off_outlined, 'No location was shared'),
-    };
+    final (icon, text) = locationRequestSummary(request);
 
     return Row(
       spacing: AppSpacing.xs,
@@ -213,4 +196,27 @@ class _IconTile extends StatelessWidget {
       child: Icon(icon, size: 20, color: AppColors.colorBrand),
     );
   }
+}
+
+/// The one line an answered location question shrinks to: icon and text.
+/// Also used by the granny card.
+(IconData, String) locationRequestSummary(LocationRequest request) {
+  return switch (request.status) {
+    LocationRequestStatus.shared => (
+        request.sharedSource == SharedLocationSource.home
+            ? Icons.home_outlined
+            : Icons.my_location,
+        [
+          request.sharedSource == SharedLocationSource.home
+              ? 'Searching near your home'
+              : 'Searching near your current location',
+          ?request.sharedLabel,
+        ].join(' · '),
+      ),
+    LocationRequestStatus.declined => (
+        Icons.location_off_outlined,
+        'Location not shared',
+      ),
+    _ => (Icons.location_off_outlined, 'No location was shared'),
+  };
 }

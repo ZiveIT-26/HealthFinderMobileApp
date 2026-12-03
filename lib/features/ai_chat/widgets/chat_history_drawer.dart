@@ -1,13 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/mode/mode_variant.dart';
+import '../../../core/mode/reduced_motion.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../data/models/chat_cache.dart';
+import '../logic/chat_history_dates.dart';
+import 'granny/chat_history_granny_drawer.dart';
 
-/// Slides the chats history in from the left (Figma "Chat · History drawer").
+/// Slides the chats history in from the left (Figma "Chat · History drawer"),
+/// in granny mode its granny variant. The slide is off when the system turns
+/// animations off.
 Future<void> showChatHistoryDrawer(
   BuildContext context, {
   required Stream<List<Chat>> chats,
@@ -19,21 +25,25 @@ Future<void> showChatHistoryDrawer(
     barrierDismissible: true,
     barrierLabel: 'Close chats',
     barrierColor: const Color(0x5923262D),
-    transitionDuration: const Duration(milliseconds: 250),
-    pageBuilder: (context, _, _) => Align(
-      alignment: Alignment.centerLeft,
-      child: ChatHistoryDrawer(
-        chats: chats,
-        onNewChat: () {
-          Navigator.of(context).pop();
-          onNewChat();
-        },
-        onOpenChat: (chat) {
-          Navigator.of(context).pop();
-          onOpenChat(chat);
-        },
-      ),
-    ),
+    transitionDuration: context.motion(const Duration(milliseconds: 250)),
+    pageBuilder: (context, _, _) {
+      void newChat() {
+        Navigator.of(context).pop();
+        onNewChat();
+      }
+
+      void openChat(Chat chat) {
+        Navigator.of(context).pop();
+        onOpenChat(chat);
+      }
+
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: context.isGrannyMode
+            ? ChatHistoryGrannyDrawer(chats: chats, onNewChat: newChat, onOpenChat: openChat)
+            : ChatHistoryDrawer(chats: chats, onNewChat: newChat, onOpenChat: openChat),
+      );
+    },
     transitionBuilder: (context, animation, _, child) => SlideTransition(
       position: Tween(begin: const Offset(-1, 0), end: Offset.zero)
           .chain(CurveTween(curve: Curves.easeOutCubic))
@@ -134,13 +144,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
     );
   }
 
-  List<Chat> _filter(List<Chat> chats) {
-    final query = _search.text.trim().toLowerCase();
-    if (query.isEmpty) return chats;
-    return chats
-        .where((c) => (c.title ?? '').toLowerCase().contains(query))
-        .toList();
-  }
+  List<Chat> _filter(List<Chat> chats) => filterChats(chats, _search.text);
 }
 
 class _SearchField extends StatelessWidget {
@@ -212,15 +216,7 @@ class _ChatList extends StatelessWidget {
 
     // Chats come newest first, so equal labels are next to each other.
     final now = DateTime.now();
-    final groups = <({String label, List<Chat> chats})>[];
-    for (final chat in chats) {
-      final label = _groupLabel(chat.createdAt, now);
-      if (groups.isEmpty || groups.last.label != label) {
-        groups.add((label: label, chats: [chat]));
-      } else {
-        groups.last.chats.add(chat);
-      }
-    }
+    final groups = groupChatsByDate(chats, now);
 
     return ListView.separated(
       padding: EdgeInsets.zero,
@@ -277,37 +273,11 @@ class _ChatRow extends StatelessWidget {
                   style: AppTextStyles.chatRowTitle,
                 ),
               ),
-              Text(_time(chat.createdAt, now), style: AppTextStyles.meta),
+              Text(chatShortTime(chat.createdAt, now), style: AppTextStyles.meta),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-const _months = [
-  'January', 'February', 'March', 'April', 'May', 'June', 'July',
-  'August', 'September', 'October', 'November', 'December',
-];
-
-DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
-
-/// Today · Yesterday · month (this year) · month + year (older).
-String _groupLabel(DateTime date, DateTime now) {
-  final days = _day(now).difference(_day(date)).inDays;
-  if (days == 0) return 'Today';
-  if (days == 1) return 'Yesterday';
-  final month = _months[date.month - 1];
-  return date.year == now.year ? month : '$month ${date.year}';
-}
-
-/// Today / yesterday: "12:40"; this year: "16 Nov"; older: "12 Dec 2025".
-String _time(DateTime date, DateTime now) {
-  final days = _day(now).difference(_day(date)).inDays;
-  if (days <= 1) {
-    return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-  }
-  final short = '${date.day} ${_months[date.month - 1].substring(0, 3)}';
-  return date.year == now.year ? short : '$short ${date.year}';
 }

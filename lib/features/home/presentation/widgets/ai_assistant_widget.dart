@@ -5,10 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_icon.dart';
-import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/gradient_surface.dart';
-import 'voice_input_button.dart';
+import '../../../ai_chat/models/chat_prompt_request.dart';
+import 'home_assistant_composer.dart';
 import 'widget_header.dart';
 
 /// "AI Health Assistant": intro text, illustration and a question field.
@@ -91,44 +90,14 @@ class AiAssistantWidget extends StatelessWidget {
               );
             },
           ),
-          const _QuestionField(),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuestionField extends StatelessWidget {
-  const _QuestionField();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: FieldStyle.actionPadding,
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppRadius.field),
-      ),
-      child: Row(
-        spacing: AppSpacing.xxs,
-        children: [
-          Expanded(
-            child: Text('Type your health question...', style: AppTextStyles.body),
-          ),
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: AppColors.actionPurple,
-              borderRadius: BorderRadius.circular(AppRadius.control),
+          HomeAssistantComposer(
+            isGrannyMode: false,
+            onSend: (question) => context.go(
+              AppRoutes.chat,
+              extra: ChatPromptRequest(question),
             ),
-            child: const AppIcon(
-              AppIcons.send,
-              size: 20,
-              color: AppColors.textOnAction,
-            ),
+            onVoiceTap: () => context.go(AppRoutes.chat),
           ),
-          VoiceInputButton(onTap: () => context.go(AppRoutes.chat)),
         ],
       ),
     );

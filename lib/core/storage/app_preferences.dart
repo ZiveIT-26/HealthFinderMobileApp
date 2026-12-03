@@ -64,6 +64,11 @@ class AppPreferences extends ChangeNotifier {
         value == ThemeMode.system ? null : value.name,
       );
 
+  /// Granny mode: the simpler, larger variant of the screens
+  /// (see `ModeVariant` and docs/granny-mode.md).
+  bool get grannyMode => _prefs.getBool(_Keys.grannyMode) ?? false;
+  Future<void> setGrannyMode(bool value) => _setBool(_Keys.grannyMode, value);
+
   // ---------------------------------------------------------------------------
   // Notifications
   // ---------------------------------------------------------------------------
@@ -134,6 +139,7 @@ abstract final class _Keys {
   static const lastSeenAppVersion = 'lastSeenAppVersion';
   static const locale = 'locale';
   static const themeMode = 'themeMode';
+  static const grannyMode = 'grannyMode';
 
   // Notifications
   static const notificationPermissionAsked = 'notificationPermissionAsked';
@@ -149,6 +155,7 @@ abstract final class _Keys {
     lastSeenAppVersion,
     locale,
     themeMode,
+    grannyMode,
     notificationPermissionAsked,
     termsAcceptedVersion,
     appLockEnabled,
