@@ -15,7 +15,8 @@ enum GrannyButtonVariant {
   /// White with an outline: choices in a list (suggestions, options).
   outlined,
 
-  /// No background, dark text: a quiet action ("Not now").
+  /// No background, dark text: a quiet action on a white page. On a colored
+  /// card use [outlined], so it still looks like a button.
   text,
 
   /// Soft pink with dark pink text (7:1): a destructive action

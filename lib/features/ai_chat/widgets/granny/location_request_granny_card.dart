@@ -108,7 +108,9 @@ class LocationRequestGrannyCard extends StatelessWidget {
           else
             GrannyButton(
               label: 'Not now',
-              variant: GrannyButtonVariant.text,
+              // Outlined: a text-only button on the soft card does not look
+              // tappable.
+              variant: GrannyButtonVariant.outlined,
               onTap: onDecline,
             ),
           Text(
