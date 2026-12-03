@@ -1,19 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/auth/auth_controller.dart';
 import '../../../../core/config/app_links.dart';
 import '../../../../core/data/repositories.dart';
 import '../../../../core/formatting/dates.dart';
+import '../../../../core/links/open_link.dart';
+import '../../../../core/mode/mode_variant.dart';
 import '../../../../core/storage/app_preferences.dart';
 import '../../../../core/storage/consent.dart';
 import '../../../../core/storage/settings_scope.dart';
+import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/card_tile.dart';
 import '../../../../core/widgets/detail_page.dart';
 import '../../../../core/widgets/form_fields.dart';
+import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
@@ -246,9 +249,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             titleColor: AppColors.actionPink,
             enabled: hasAccount,
             onTap: () => confirmDeleteLocalData(context),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.delete_outline,
-              size: 20,
+              size: context.isGrannyMode ? 28 : 20,
               color: AppColors.actionPink,
             ),
           ),
@@ -275,30 +278,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: 'App version',
               trailing: Text(
                 info.data == null ? '—' : info.data!.version,
-                style: AppTextStyles.detailRowValue,
+                style: context.isGrannyMode ? GrannyTextStyles.label : AppTextStyles.detailRowValue,
               ),
             ),
           ),
         ]),
         const SectionTitle('Account'),
-        AppButton.text(
-          'Sign out',
-          variant: AppButtonVariant.soft,
-          size: AppButtonSize.large,
-          expanded: true,
-          onTap: hasAccount ? authController.signOut : null,
-        ),
-        AppButton.text(
-          'Delete account',
-          variant: AppButtonVariant.soft,
-          size: AppButtonSize.large,
-          expanded: true,
-          // Destructive: soft pink fill with pink text, like the mood
-          // card's voice button.
-          backgroundColor: AppColors.pinkSoft,
-          foregroundColor: AppColors.actionPink,
-          onTap: hasAccount ? () => confirmDeleteAccount(context) : null,
-        ),
+        if (context.isGrannyMode) ...[
+          GrannyButton(
+            label: 'Sign out',
+            icon: const Icon(Icons.logout),
+            variant: GrannyButtonVariant.soft,
+            onTap: hasAccount ? authController.signOut : null,
+          ),
+          GrannyButton(
+            label: 'Delete account',
+            icon: const Icon(Icons.delete_outline),
+            variant: GrannyButtonVariant.danger,
+            onTap: hasAccount ? () => confirmDeleteAccount(context) : null,
+          ),
+        ] else ...[
+          AppButton.text(
+            'Sign out',
+            variant: AppButtonVariant.soft,
+            size: AppButtonSize.large,
+            expanded: true,
+            onTap: hasAccount ? authController.signOut : null,
+          ),
+          AppButton.text(
+            'Delete account',
+            variant: AppButtonVariant.soft,
+            size: AppButtonSize.large,
+            expanded: true,
+            // Destructive: soft pink fill with pink text, like the mood
+            // card's voice button.
+            backgroundColor: AppColors.pinkSoft,
+            foregroundColor: AppColors.actionPink,
+            onTap: hasAccount ? () => confirmDeleteAccount(context) : null,
+          ),
+        ],
       ],
     );
   }
@@ -344,17 +362,5 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   VoidCallback? _linkAction(String? url) =>
-      url == null ? null : () => _open(url);
-
-  Future<void> _open(String url) async {
-    final opened = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the link.')),
-      );
-    }
-  }
+      url == null ? null : () => openLink(context, Uri.parse(url));
 }

@@ -64,7 +64,8 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
                   action: GrannyIconButton(
                     icon: const AppIcon(AppIcons.close),
                     tooltip: 'Close',
-                    variant: GrannyButtonVariant.outlined,
+                    // As in Figma: white cross on the brand button.
+                    variant: GrannyButtonVariant.filled,
                     onTap: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -165,7 +166,7 @@ class _ChatRow extends StatelessWidget {
         onTap: onTap,
         color: GrannyColors.surface,
         borderRadius: GrannySizes.fieldRadius,
-        minHeight: 56,
+        minHeight: GrannySizes.row,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

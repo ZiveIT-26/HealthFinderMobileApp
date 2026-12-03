@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../mode/mode_variant.dart';
+import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
 import 'design_scale.dart';
 import 'form_fields.dart';
@@ -101,6 +103,8 @@ class _InlineTextFieldState extends State<InlineTextField> {
   @override
   Widget build(BuildContext context) {
     final alignedRight = widget.textAlign == TextAlign.right;
+    final granny = context.isGrannyMode;
+    final hintStyle = PlaceholderText.styleOf(context);
     // Typed text keeps its real size; see [UnscaledText].
     final field = UnscaledText(
       child: TextField(
@@ -111,17 +115,20 @@ class _InlineTextFieldState extends State<InlineTextField> {
         keyboardType: widget.keyboardType,
         textCapitalization: widget.textCapitalization,
         inputFormatters: widget.inputFormatters,
-        style: alignedRight
-            ? AppTextStyles.detailRowValue
-            : AppTextStyles.body.copyWith(color: AppColors.ink),
+        style: switch ((granny, alignedRight)) {
+          (true, true) => GrannyTextStyles.label,
+          (true, false) => GrannyTextStyles.body,
+          (false, true) => AppTextStyles.detailRowValue,
+          (false, false) => AppTextStyles.body.copyWith(color: AppColors.ink),
+        },
         decoration: InputDecoration.collapsed(
           hintText: widget.hint,
-          hintStyle: PlaceholderText.style,
+          hintStyle: hintStyle,
         ).copyWith(
           filled: false,
           // In the field box the unit is shown always (see below).
           suffixText: alignedRight ? widget.suffix : null,
-          suffixStyle: PlaceholderText.style,
+          suffixStyle: hintStyle,
           // The app theme gives fields an outline on focus; here the box
           // around the field shows the focus instead.
           border: InputBorder.none,
@@ -134,13 +141,13 @@ class _InlineTextFieldState extends State<InlineTextField> {
     if (alignedRight) return field;
     final suffix = widget.suffix;
     return Container(
-      constraints: const BoxConstraints(minHeight: FieldStyle.height),
+      constraints: BoxConstraints(minHeight: FieldStyle.heightOf(context)),
       alignment: Alignment.centerLeft,
       // Vertical padding for multi-line notes; one line stays centered.
       padding: FieldStyle.padding.copyWith(top: AppSpacing.m, bottom: AppSpacing.m),
       decoration: ShapeDecoration(
         color: AppColors.white,
-        shape: FieldStyle.shape(active: _focus.hasFocus),
+        shape: FieldStyle.shapeOf(context, active: _focus.hasFocus),
       ),
       child: suffix == null
           ? field
@@ -148,7 +155,7 @@ class _InlineTextFieldState extends State<InlineTextField> {
               spacing: AppSpacing.s,
               children: [
                 Expanded(child: field),
-                UnscaledText(child: Text(suffix, style: PlaceholderText.style)),
+                UnscaledText(child: Text(suffix, style: hintStyle)),
               ],
             ),
     );

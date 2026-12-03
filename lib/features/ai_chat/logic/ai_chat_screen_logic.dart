@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/repositories.dart';
 import '../../../core/location/location_service.dart';
@@ -163,8 +164,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     } catch (error) {
       debugPrint('Could not open chat: $error');
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(chatErrorText)));
+        showAppSnackBar(context, chatErrorText);
     }
   }
 
@@ -172,13 +172,10 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     final ok = await voice.toggle(input);
     if (ok || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Voice input is not available. '
-          'Check microphone and speech recognition permissions in Settings.',
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      'Voice input is not available. '
+      'Check microphone and speech recognition permissions in Settings.',
     );
   }
 
@@ -355,8 +352,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     } catch (error) {
       debugPrint('Could not send the location answer: $error');
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text(chatErrorText)));
+        showAppSnackBar(context, chatErrorText);
     }
   }
 }

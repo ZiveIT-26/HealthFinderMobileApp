@@ -12,9 +12,6 @@ class ChatSuggestions extends StatelessWidget {
   /// Also used by the granny welcome.
   static const suggestions = [
     'Who treats frequent headaches?',
-    'Neurologist in Košice',
-    'Dentist open today',
-    'GP accepting new patients',
     'Pediatrician near me',
   ];
 

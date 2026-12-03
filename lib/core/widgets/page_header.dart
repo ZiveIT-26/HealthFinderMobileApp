@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../mode/mode_variant.dart';
 import '../theme/theme.dart';
 import 'app_button.dart';
+import 'design_scale.dart';
+import 'granny/granny_layout.dart';
 
-/// Inner page header: back button plus title.
+/// Inner page header: back button plus title. In granny mode the larger
+/// [GrannyPageHeader].
 class PageHeader extends StatelessWidget {
   const PageHeader({super.key, required this.title});
 
@@ -12,6 +16,8 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Real text size, as the granny screens.
+    if (context.isGrannyMode) return UnscaledText(child: GrannyPageHeader(title: title));
     return Padding(
       // Same size and padding as the chat header.
       padding: const EdgeInsets.symmetric(
