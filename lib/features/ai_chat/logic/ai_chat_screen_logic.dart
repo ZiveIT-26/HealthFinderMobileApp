@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/repositories.dart';
 import '../../../core/location/location_service.dart';
@@ -14,7 +15,6 @@ import '../../../core/network/chat_errors.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/settings_scope.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../data/models/chat_cache.dart';
@@ -62,7 +62,10 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
   void initState() {
     super.initState();
     chat = ChatController(
-      ChatApi(dotenv.get('BACKEND_URL'), clientFactory: authController.createClient),
+      ChatApi(
+        dotenv.get('BACKEND_URL'),
+        clientFactory: authController.createClient,
+      ),
     );
     chat.addListener(_scrollToBottom);
     chat.answerRemembered = _answerRemembered;
@@ -85,7 +88,9 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     final prompt = request.prompt.trim();
     if (prompt.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) send(prompt);
+      if (!mounted) return;
+      newChat();
+      send(prompt);
     });
   }
 
@@ -96,12 +101,13 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     chat.rememberByDefault = SettingsScope.of(context).chatLocationRemember;
     final repositories = RepositoriesScope.of(context);
     // Saves the chat for offline reading and the clinic details page.
-    chat.cache =
-        repositories.currentUser.isSignedIn ? repositories.chatCache : null;
+    chat.cache = repositories.currentUser.isSignedIn
+        ? repositories.chatCache
+        : null;
     if (_homeSub == null && repositories.currentUser.isSignedIn) {
       _homeSub = repositories.personalInfo.watch().listen(
-            (info) => setState(() => home = info.fallbackLocation),
-          );
+        (info) => setState(() => home = info.fallbackLocation),
+      );
     }
   }
 
@@ -144,9 +150,22 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
   Stream<List<Chat>> get savedChats =>
       RepositoriesScope.of(context).chatCache.watchChats();
 
+  void refreshChatHistory() {
+    unawaited(chat.refreshSessions());
+  }
+
   void openChat(Chat saved) {
-    // TODO: load the chosen chat into the screen (ChatController has no
-    // way to open a saved session yet).
+    unawaited(_openChat(saved));
+  }
+
+  Future<void> _openChat(Chat saved) async {
+    try {
+      await chat.openSession(saved);
+    } catch (error) {
+      debugPrint('Could not open chat: $error');
+      if (!mounted) return;
+        showAppSnackBar(context, chatErrorText);
+    }
   }
 
   Future<void> toggleVoice() async {
@@ -273,16 +292,20 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
         .whereType<LocationRequest>();
     switch (chat.rememberedLocation) {
       case null:
-        final answered = requests.any((r) =>
-            r.status == LocationRequestStatus.shared ||
-            r.status == LocationRequestStatus.declined);
+        final answered = requests.any(
+          (r) =>
+              r.status == LocationRequestStatus.shared ||
+              r.status == LocationRequestStatus.declined,
+        );
         return answered ? 'Location: ask each time' : null;
       case LocationChoice.current:
         // The town of the latest position, when one was read.
         final town = requests
-            .where((r) =>
-                r.status == LocationRequestStatus.shared &&
-                r.sharedSource == SharedLocationSource.current)
+            .where(
+              (r) =>
+                  r.status == LocationRequestStatus.shared &&
+                  r.sharedSource == SharedLocationSource.current,
+            )
             .map((r) => r.sharedLabel)
             .lastOrNull;
         return ['Current location', ?town].join(' · ');
@@ -302,7 +325,8 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
       title: 'Where to search in this chat',
       options: [
         const SheetOption(LocationChoice.current, 'My current location'),
-        if (home != null) SheetOption(LocationChoice.home, 'Home · ${home.label}'),
+        if (home != null)
+          SheetOption(LocationChoice.home, 'Home · ${home.label}'),
         const SheetOption(LocationChoice.none, 'Without a location'),
         const SheetOption(null, 'Ask me each time'),
       ],
@@ -328,7 +352,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     } catch (error) {
       debugPrint('Could not send the location answer: $error');
       if (!mounted) return;
-      showAppSnackBar(context, chatErrorText);
+        showAppSnackBar(context, chatErrorText);
     }
   }
 }

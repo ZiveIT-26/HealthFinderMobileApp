@@ -34,6 +34,7 @@ class _AiChatScreenState extends State<AiChatScreen> with AiChatScreenLogic {
   double _composerHeight = 66;
 
   void _openHistory() {
+    refreshChatHistory();
     showChatHistoryDrawer(
       context,
       chats: savedChats,
