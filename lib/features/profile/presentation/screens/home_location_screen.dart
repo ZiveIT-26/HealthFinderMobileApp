@@ -14,6 +14,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/design_scale.dart';
+import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/page_header.dart';
 import '../../data/models/personal_info.dart';
 
@@ -238,6 +239,8 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
   }
 
   Widget _buildMap() {
+    final granny = context.isGrannyMode;
+    final pinSize = granny ? 56.0 : 44.0;
     return Stack(
       children: [
         Positioned.fill(
@@ -259,15 +262,15 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
           ),
         ),
         // The pin stays in the middle; the map moves under it.
-        const IgnorePointer(
+        IgnorePointer(
           child: Center(
             child: Padding(
               // Lifts the icon so its tip, not its centre, marks the point.
-              padding: EdgeInsets.only(bottom: 40),
+              padding: EdgeInsets.only(bottom: pinSize - 4),
               child: Icon(
                 Icons.location_on,
-                size: 44,
-                color: AppColors.colorBrand,
+                size: pinSize,
+                color: granny ? GrannyColors.action : AppColors.colorBrand,
               ),
             ),
           ),
@@ -277,6 +280,7 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
   }
 
   Widget _buildPanel() {
+    final granny = context.isGrannyMode;
     final names = _names;
     final address = names?.address ??
         (_resolving
@@ -306,22 +310,27 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
         children: [
           Text(
             'Move the map so the pin is on your home, or use your current location.',
-            style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.meta,
+            style: granny ? GrannyTextStyles.meta : AppTextStyles.meta,
           ),
           Row(
             spacing: AppSpacing.s,
             children: [
-              const Icon(Icons.home_outlined, size: 20, color: AppColors.colorBrand),
+              Icon(
+                Icons.home_outlined,
+                size: granny ? GrannySizes.icon : 20,
+                color: granny ? GrannyColors.action : AppColors.colorBrand,
+              ),
               Expanded(
                 child: Text(
                   address,
-                  style: context.isGrannyMode ? GrannyTextStyles.strong : AppTextStyles.detailStrong,
+                  style: granny ? GrannyTextStyles.strong : AppTextStyles.detailStrong,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
+          if (granny) ..._grannyActions() else ...[
           AppButton(
             variant: AppButtonVariant.soft,
             leading: _locating
@@ -352,11 +361,42 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
               foregroundColor: AppColors.secondaryText,
               onTap: _saving ? null : _remove,
             ),
+          ],
           _AccessRow(access: _access, location: _location),
         ],
       ),
     );
   }
+}
+
+extension on _HomeLocationScreenState {
+  /// Easy view: plain full-width buttons, the main action filled.
+  List<Widget> _grannyActions() => [
+        GrannyButton(
+          label: 'Use my current location',
+          variant: GrannyButtonVariant.soft,
+          icon: _locating
+              ? const SizedBox.square(
+                  dimension: GrannySizes.icon,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: GrannyColors.actionOnSoft,
+                  ),
+                )
+              : const Icon(Icons.my_location),
+          onTap: _locating || _saving ? null : _useCurrentPosition,
+        ),
+        GrannyButton(
+          label: 'Save home address',
+          onTap: _saving || _resolving ? null : _save,
+        ),
+        if (_saved != null)
+          GrannyButton(
+            label: 'Remove home address',
+            variant: GrannyButtonVariant.danger,
+            onTap: _saving ? null : _remove,
+          ),
+      ];
 }
 
 /// "Location access: …" with a shortcut to the system settings, like the
@@ -386,13 +426,30 @@ class _AccessRow extends StatelessWidget {
         ),
     };
 
+    if (context.isGrannyMode) {
+      // Stacked: the long text and a full-size button don't fit in one row.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: GrannySizes.gapSmall,
+        children: [
+          Text(text, style: GrannyTextStyles.meta),
+          if (action != null)
+            GrannyButton(
+              label: 'Open settings',
+              variant: GrannyButtonVariant.soft,
+              onTap: action,
+            ),
+        ],
+      );
+    }
+
     return Row(
       spacing: AppSpacing.s,
       children: [
         Expanded(
           child: Text(
             text,
-            style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.caption,
+            style: AppTextStyles.caption,
           ),
         ),
         if (action != null)
