@@ -22,6 +22,36 @@ class Message {
   /// (the reply is still streaming, or nothing is saved when signed out).
   List<String>? clinicIds;
   Message({required this.isUser, this.text = '', this.doctors = const []});
+
+  factory Message.fromHistory(HistoryMessage history) => Message(
+        isUser: history.isUser,
+        text: history.content,
+        doctors: history.doctors,
+      );
+
+  factory Message.fromCached(ChatMessage cached) {
+    final doctors = cached.clinics
+        .map(
+          (clinic) => Doctor.fromJson({
+            'name': clinic.name,
+            'speciality': clinic.speciality,
+            'address': clinic.address,
+            'url': clinic.url,
+            'phone': clinic.phone,
+            'email': clinic.email,
+            'additionalInfo': clinic.additionalInfo,
+          }),
+        )
+        .toList();
+    return Message(
+      isUser: cached.role == MessageRole.user,
+      text: cached.text,
+      doctors: doctors,
+    )..clinicIds = [
+        for (final clinic in cached.clinics)
+          if (clinic.id != null) clinic.id!,
+      ];
+  }
 }
 
 enum LocationRequestStatus {
@@ -97,10 +127,105 @@ class ChatController extends ChangeNotifier {
   /// page. Set by the chat screen when signed in; null saves nothing.
   ChatCacheRepository? cache;
 
+  /// Refreshes the server list in the local cache. The history drawer keeps
+  /// showing cached chats if the network is unavailable.
+  Future<void> refreshSessions() async {
+    try {
+      final sessions = await _api.fetchSessions();
+      final cache = this.cache;
+      if (cache != null) {
+        await cache.saveChatList([
+          for (final session in sessions)
+            (
+              sessionId: session.id,
+              title: session.title,
+              createdAt: session.createdAt,
+            ),
+        ]);
+      }
+    } catch (error) {
+      debugPrint('Could not refresh chat history: $error');
+    }
+  }
+
+  /// Opens a saved chat, preferring the server history and falling back to
+  /// the local copy when offline.
+  Future<void> openSession(Chat saved) async {
+    final token = ++_operationToken;
+    await _sub?.cancel();
+    if (token != _operationToken) return;
+    _sub = null;
+    loading = true;
+    _sessionId = saved.sessionId;
+    rememberedLocation = null;
+    messages.clear();
+
+    final cache = this.cache;
+    var hasCachedHistory = false;
+    if (cache != null && saved.historyLoaded) {
+      try {
+        await _saving;
+        final cached = await cache.watchMessages(saved.id).first;
+        if (token != _operationToken) return;
+        messages.addAll(cached.map(Message.fromCached));
+        hasCachedHistory = true;
+      } catch (error) {
+        debugPrint('Could not read cached chat history: $error');
+      }
+    }
+    notifyListeners();
+
+    try {
+      final history = await _api.fetchHistory(saved.sessionId);
+      if (token != _operationToken) return;
+
+      messages
+        ..clear()
+        ..addAll(history.map(Message.fromHistory));
+
+      if (cache != null) {
+        try {
+          await cache.replaceHistory(
+            saved.sessionId,
+            history
+                .map(
+                  (message) => ChatMessage(
+                    role: message.isUser
+                        ? MessageRole.user
+                        : MessageRole.assistant,
+                    text: message.content,
+                    clinics: message.doctors.map(cachedClinicOf).toList(),
+                  ),
+                )
+                .toList(),
+          );
+          final cached = await cache.watchMessages(saved.id).first;
+          if (token != _operationToken) return;
+          messages
+            ..clear()
+            ..addAll(cached.map(Message.fromCached));
+        } catch (error) {
+          debugPrint('Could not cache chat history: $error');
+        }
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Could not load chat history: $error');
+      if (!hasCachedHistory) {
+        loading = false;
+        notifyListeners();
+        Error.throwWithStackTrace(error, stackTrace);
+      }
+    }
+
+    loading = false;
+    notifyListeners();
+  }
+
   /// The last cache write; the next one waits for it, so the messages are
   /// stored in their order.
   Future<void> _saving = Future.value();
   bool _disposed = false;
+  int _operationToken = 0;
 
   /// Answers [request] with the remembered [choice] (reads the position,
   /// the home address). Set by the chat screen; without it the card is shown.
@@ -108,7 +233,9 @@ class ChatController extends ChangeNotifier {
       answerRemembered;
 
   Future<void> send(String prompt, {double? lat, double? lon}) async {
+    final token = ++_operationToken;
     await _sub?.cancel();
+    if (token != _operationToken) return;
 
     messages.add(Message(isUser: true, text: prompt));
     final reply = Message(isUser: false); // filled in as tokens arrive
@@ -123,6 +250,7 @@ class ChatController extends ChangeNotifier {
         lat: lat,
         lon: lon,
       );
+      if (token != _operationToken) return;
       final sessionId = start.sessionId;
       if (_sessionId != sessionId) _save((cache) => cache.startChat(sessionId));
       _sessionId = sessionId;
@@ -135,6 +263,7 @@ class ChatController extends ChangeNotifier {
 
       _sub = _api.stream(start.streamId).listen(
         (event) {
+          if (token != _operationToken) return;
           switch (event) {
             case TokenEvent(:final text):
               reply.text += text;
@@ -166,12 +295,14 @@ class ChatController extends ChangeNotifier {
           notifyListeners();
         },
         onError: (Object e) {
+          if (token != _operationToken) return;
           _fail(reply, e);
           _expireLocationRequest(reply);
           loading = false;
           notifyListeners();
         },
         onDone: () {
+          if (token != _operationToken) return;
           _expireLocationRequest(reply);
           loading = false;
           notifyListeners();
@@ -180,6 +311,7 @@ class ChatController extends ChangeNotifier {
         },
       );
     } catch (e) {
+      if (token != _operationToken) return;
       _fail(reply, e);
       loading = false;
       notifyListeners();
@@ -328,10 +460,14 @@ class ChatController extends ChangeNotifier {
   }
 
   void clear() {
+    _operationToken++;
+    _sub?.cancel();
+    _sub = null;
     messages.clear();
     // A new chat is a new server session: its location is asked again.
     _sessionId = null;
     rememberedLocation = null;
+    loading = false;
     notifyListeners();
   }
 

@@ -128,4 +128,59 @@ class ChatApi {
       client.close(); // closes the connection when done or cancelled
     }
   }
+
+  /// GET /chat/sessions -> newest first.
+  Future<List<ChatSession>> fetchSessions() async {
+    final client = _newClient();
+    final http.Response response;
+    try {
+      response = await client.get(Uri.parse('$baseUrl/chat/sessions'));
+    } finally {
+      client.close();
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ChatApiException(
+        'Chat sessions',
+        response.statusCode,
+        response.body,
+      );
+    }
+
+    final json = jsonDecode(response.body) as List;
+    return json
+        .map((item) => ChatSession.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// GET /chat/history/:sessionId -> chronological messages.
+  Future<List<HistoryMessage>> fetchHistory(String sessionId) async {
+    final client = _newClient();
+    final http.Response response;
+    try {
+      response = await client.get(
+        Uri.parse('$baseUrl/chat/history/${Uri.encodeComponent(sessionId)}'),
+      );
+    } finally {
+      client.close();
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw ChatApiException(
+        'Chat history',
+        response.statusCode,
+        response.body,
+      );
+    }
+
+    final json = jsonDecode(response.body) as List;
+    return json
+        .where(
+          (item) =>
+              item is Map<String, dynamic> &&
+              (item['role'] == 'user' || item['role'] == 'assistant'),
+        )
+        .map((item) => HistoryMessage.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
 }
