@@ -9,6 +9,8 @@ import '../../../../core/widgets/confirm_delete.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/form_fields.dart';
+import '../../../../core/widgets/granny/granny_button.dart';
+import '../../../../core/widgets/granny/granny_layout.dart';
 import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/inline_text_field.dart';
 import '../../../profile/presentation/widgets/settings_controls.dart';
@@ -31,7 +33,7 @@ Future<void> showConditionSheet(
     context,
     title: item == null ? 'Add condition' : 'Edit condition',
     fields: (_) => [
-      _field('Name', name, hint: 'e.g. Asthma', capitalize: true),
+      _field('Name', name, required: true, hint: 'e.g. Asthma', capitalize: true),
       _field('Since (year)', since, hint: 'e.g. 2015', formatters: _year),
       _field('Note', note, capitalize: true),
     ],
@@ -60,7 +62,7 @@ Future<void> showAllergySheet(
     context,
     title: item == null ? 'Add allergy' : 'Edit allergy',
     fields: (setState) => [
-      _field('Name', name, hint: 'e.g. Penicillin', capitalize: true),
+      _field('Name', name, required: true, hint: 'e.g. Penicillin', capitalize: true),
       LabeledField(
         label: 'Type',
         helper: 'An allergy can cause a severe reaction, an intolerance cannot.',
@@ -113,7 +115,7 @@ Future<void> showImplantSheet(
     context,
     title: item == null ? 'Add implant or device' : 'Edit implant or device',
     fields: (_) => [
-      _field('Name', name, hint: 'e.g. Pacemaker', capitalize: true),
+      _field('Name', name, required: true, hint: 'e.g. Pacemaker', capitalize: true),
       _field('Note', note, capitalize: true),
     ],
     canSave: () => name.text.trim().isNotEmpty,
@@ -137,7 +139,7 @@ Future<void> showSurgerySheet(
     context,
     title: item == null ? 'Add surgery' : 'Edit surgery',
     fields: (_) => [
-      _field('Name', name, hint: 'e.g. Appendectomy', capitalize: true),
+      _field('Name', name, required: true, hint: 'e.g. Appendectomy', capitalize: true),
       _field('Year', year, hint: 'e.g. 2019', formatters: _year),
       _field('Note', note, capitalize: true),
     ],
@@ -166,10 +168,11 @@ Future<void> showContactSheet(
     context,
     title: item == null ? 'Add emergency contact' : 'Edit emergency contact',
     fields: (setState) => [
-      _field('Name', name, capitalize: true),
+      _field('Name', name, required: true, capitalize: true),
       _field('Relation', relation, hint: 'e.g. Mother', capitalize: true),
-      LabeledField(
-        label: 'Phone',
+      _Label(
+        'Phone',
+        required: true,
         child: InlineTextField.phone(
           controller: phone,
           textAlign: TextAlign.left,
@@ -199,16 +202,34 @@ Future<void> showContactSheet(
   );
 }
 
+/// [LabeledField] that marks a [required] field in granny mode, so it is
+/// clear why "Save" is not available yet.
+class _Label extends StatelessWidget {
+  const _Label(this.label, {required this.child, this.required = false});
+
+  final String label;
+  final Widget child;
+  final bool required;
+
+  @override
+  Widget build(BuildContext context) => LabeledField(
+        label: required && context.isGrannyMode ? '$label (required)' : label,
+        child: child,
+      );
+}
+
 /// Labeled text input of a sheet. Changes are read from [controller].
 Widget _field(
   String label,
   TextEditingController controller, {
   String hint = 'Not set',
   bool capitalize = false,
+  bool required = false,
   List<TextInputFormatter>? formatters,
 }) {
-  return LabeledField(
-    label: label,
+  return _Label(
+    label,
+    required: required,
     child: InlineTextField(
       controller: controller,
       textAlign: TextAlign.left,
@@ -345,6 +366,10 @@ class _EntrySheetState extends State<_EntrySheet> {
   @override
   Widget build(BuildContext context) {
     final delete = widget.delete;
+    final granny = context.isGrannyMode;
+    final onSave = _busy || !widget.canSave() ? null : () => _run(widget.save);
+    final onDelete =
+        delete == null || _busy ? null : () => _confirmDelete(delete);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -360,16 +385,36 @@ class _EntrySheetState extends State<_EntrySheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.l,
           children: [
-            Text(
-              widget.title,
-              style: context.isGrannyMode ? GrannyTextStyles.title : AppTextStyles.pageTitle,
-            ),
+            if (granny)
+              // A visible close button: the drag handle alone is a gesture.
+              Row(
+                spacing: GrannySizes.gapSmall,
+                children: [
+                  Expanded(child: GrannyHeading(widget.title, large: true)),
+                  GrannyIconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Close',
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              )
+            else
+              Text(widget.title, style: AppTextStyles.pageTitle),
             ...widget.fields(setState),
+            if (granny) ...[
+              GrannyButton(label: 'Save', onTap: onSave),
+              if (delete != null)
+                GrannyButton(
+                  label: 'Delete',
+                  variant: GrannyButtonVariant.danger,
+                  onTap: onDelete,
+                ),
+            ] else ...[
             AppButton.text(
               'Save',
               size: AppButtonSize.large,
               expanded: true,
-              onTap: _busy || !widget.canSave() ? null : () => _run(widget.save),
+              onTap: onSave,
             ),
             if (delete != null)
               AppButton.text(
@@ -380,8 +425,9 @@ class _EntrySheetState extends State<_EntrySheet> {
                 // Destructive: soft pink, as "Delete account".
                 backgroundColor: AppColors.pinkSoft,
                 foregroundColor: AppColors.actionPink,
-                onTap: _busy ? null : () => _confirmDelete(delete),
+                onTap: onDelete,
               ),
+            ],
           ],
         ),
       ),

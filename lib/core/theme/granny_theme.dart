@@ -39,11 +39,19 @@ abstract final class GrannyColors {
 
 /// Sizes of the granny screens.
 abstract final class GrannySizes {
-  /// Smallest tap target: icon buttons, rows.
+  // Tap sizes, three steps only:
+  //   target 48  - icon buttons, header buttons, links, chips, tabs;
+  //   control 55 - buttons, fields, choices, a button next to a field;
+  //   row 64     - list rows with a title and a subtitle.
+
+  /// Smallest tap target: icon buttons, header buttons, links, chips.
   static const double target = 48;
 
   /// Buttons and text fields (Figma: "Send question", "Base field").
   static const double control = 55;
+
+  /// A tappable list row (medical card entries, chat history).
+  static const double row = 64;
 
   static const double icon = 24;
   static const double screen = 16;

@@ -19,9 +19,22 @@ enum GrannyButtonVariant {
   text,
 
   /// Soft pink with dark pink text (7:1): a destructive action
-  /// ("Delete account").
+  /// ("Delete account"), or a second action of a pink block (mood).
   danger,
+
+  /// Pink with white text (7.6:1): the main action of a pink block (mood).
+  accent,
 }
+
+/// Background, foreground and outline of a [variant].
+(Color, Color, Color?) _colors(GrannyButtonVariant variant) => switch (variant) {
+      GrannyButtonVariant.filled => (GrannyColors.action, GrannyColors.surface, null),
+      GrannyButtonVariant.soft => (GrannyColors.soft, GrannyColors.actionOnSoft, null),
+      GrannyButtonVariant.outlined => (GrannyColors.surface, GrannyColors.ink, GrannyColors.outline),
+      GrannyButtonVariant.text => (Colors.transparent, GrannyColors.text, null),
+      GrannyButtonVariant.danger => (AppColors.pinkSoft, AppColors.actionPinkPressed, null),
+      GrannyButtonVariant.accent => (AppColors.actionPink, AppColors.textOnAction, null),
+    };
 
 /// Button of the granny screens (Figma "Send question"): 55 high, 20 px
 /// bold text that wraps instead of being cut off at large text sizes.
@@ -35,6 +48,7 @@ class GrannyButton extends StatelessWidget {
     this.expanded = true,
     this.alignStart = false,
     this.semanticLabel,
+    this.compact = false,
   });
 
   final String label;
@@ -57,15 +71,12 @@ class GrannyButton extends StatelessWidget {
   /// not enough ("Call 112" instead of "112").
   final String? semanticLabel;
 
+  /// 48 high instead of 55: next to the 48 icon buttons of a header.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
-    final (background, foreground, outline) = switch (variant) {
-      GrannyButtonVariant.filled => (GrannyColors.action, GrannyColors.surface, null),
-      GrannyButtonVariant.soft => (GrannyColors.soft, GrannyColors.actionOnSoft, null),
-      GrannyButtonVariant.outlined => (GrannyColors.surface, GrannyColors.ink, GrannyColors.outline),
-      GrannyButtonVariant.text => (Colors.transparent, GrannyColors.text, null),
-      GrannyButtonVariant.danger => (AppColors.pinkSoft, AppColors.actionPinkPressed, null),
-    };
+    final (background, foreground, outline) = _colors(variant);
     final enabled = onTap != null;
 
     final content = IconTheme(
@@ -99,8 +110,8 @@ class GrannyButton extends StatelessWidget {
           onTap: onTap,
           color: background,
           outline: outline,
-          minHeight: GrannySizes.control,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          minHeight: compact ? GrannySizes.target : GrannySizes.control,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: compact ? 10 : 14),
           child: content,
         ),
       ),
@@ -128,13 +139,7 @@ class GrannyIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (background, foreground, outline) = switch (variant) {
-      GrannyButtonVariant.filled => (GrannyColors.action, GrannyColors.surface, null),
-      GrannyButtonVariant.soft => (GrannyColors.soft, GrannyColors.actionOnSoft, null),
-      GrannyButtonVariant.outlined => (GrannyColors.surface, GrannyColors.ink, GrannyColors.outline),
-      GrannyButtonVariant.text => (Colors.transparent, GrannyColors.text, null),
-      GrannyButtonVariant.danger => (AppColors.pinkSoft, AppColors.actionPinkPressed, null),
-    };
+    final (background, foreground, outline) = _colors(variant);
 
     return Tooltip(
       message: tooltip,

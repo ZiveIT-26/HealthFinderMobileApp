@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../mode/mode_variant.dart';
 import 'app_button.dart';
+import 'granny/granny_button.dart';
 
 /// Edit-in-place form over one stored value [T] (a model with `==`).
 ///
@@ -40,9 +42,13 @@ mixin DraftForm<W extends StatefulWidget, T> on State<W> {
       setState(() => _draft = change(_draft as T));
 
   /// "Save" for the page header, or null without changes.
-  Widget? get saveButton => hasChanges
-      ? AppButton.text('Save', onTap: _saving ? null : _save)
-      : null;
+  Widget? get saveButton {
+    if (!hasChanges) return null;
+    final onTap = _saving ? null : _save;
+    return context.isGrannyMode
+        ? GrannyButton(label: 'Save', expanded: false, compact: true, onTap: onTap)
+        : AppButton.text('Save', onTap: onTap);
+  }
 
   Future<void> _save() async {
     final draft = _draft;

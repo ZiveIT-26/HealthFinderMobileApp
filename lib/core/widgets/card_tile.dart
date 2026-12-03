@@ -16,6 +16,7 @@ class CardTile extends StatelessWidget {
     this.onTap,
     this.enabled = true,
     this.titleColor,
+    this.opensDetails = false,
   });
 
   final String title;
@@ -29,6 +30,10 @@ class CardTile extends StatelessWidget {
   /// Overrides the title color, e.g. for a destructive action.
   final Color? titleColor;
 
+  /// The tap opens another screen or sheet: granny mode adds a chevron, so
+  /// the row is seen as tappable.
+  final bool opensDetails;
+
   @override
   Widget build(BuildContext context) {
     final granny = context.isGrannyMode;
@@ -38,7 +43,7 @@ class CardTile extends StatelessWidget {
         : AppTextStyles.body;
     final row = Container(
       constraints: BoxConstraints(
-        minHeight: granny ? GrannySizes.control + 8 : GroupedCard.tileMinHeight,
+        minHeight: granny ? GrannySizes.row : GroupedCard.tileMinHeight,
       ),
       padding: granny
           ? const EdgeInsets.symmetric(horizontal: GrannySizes.gap, vertical: 14)
@@ -64,6 +69,14 @@ class CardTile extends StatelessWidget {
             ),
           ),
           ?trailing,
+          if (granny && opensDetails && onTap != null)
+            const ExcludeSemantics(
+              child: Icon(
+                Icons.chevron_right,
+                size: GrannySizes.icon,
+                color: GrannyColors.actionOnSoft,
+              ),
+            ),
         ],
       ),
     );

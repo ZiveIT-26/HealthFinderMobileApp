@@ -4,6 +4,7 @@ import '../mode/mode_variant.dart';
 import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
 import 'design_scale.dart';
+import 'granny/granny_button.dart';
 import 'placeholder_text.dart';
 
 /// Look of an outlined form field (the onboarding "Input / Base"): white,
@@ -134,7 +135,14 @@ class PickerField extends StatelessWidget {
                         : Text(value, style: FieldStyle.valueOf(context)),
                   ),
                 ),
-                if (value != null && onClear != null)
+                if (value != null && onClear != null && context.isGrannyMode)
+                  GrannyIconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Clear',
+                    variant: GrannyButtonVariant.text,
+                    onTap: onClear,
+                  )
+                else if (value != null && onClear != null)
                   IconButton(
                     onPressed: onClear,
                     tooltip: 'Clear',
@@ -178,23 +186,31 @@ class ChoiceGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget choice(T option, String text) => _Choice(
+          text,
+          selected: option == value,
+          onTap: () {
+            if (option != value) {
+              onChanged(option);
+            } else if (allowNone) {
+              onChanged(null);
+            }
+          },
+        );
+
+    // Granny mode: each choice as wide as its label, moving to the next line
+    // when they don't fit, so a word is never split.
+    if (context.isGrannyMode) {
+      return Wrap(
+        spacing: GrannySizes.gapSmall,
+        runSpacing: GrannySizes.gapSmall,
+        children: [for (final (option, text) in options) choice(option, text)],
+      );
+    }
     return Row(
       spacing: AppSpacing.m,
       children: [
-        for (final (option, text) in options)
-          Expanded(
-            child: _Choice(
-              text,
-              selected: option == value,
-              onTap: () {
-                if (option != value) {
-                  onChanged(option);
-                } else if (allowNone) {
-                  onChanged(null);
-                }
-              },
-            ),
-          ),
+        for (final (option, text) in options) Expanded(child: choice(option, text)),
       ],
     );
   }
@@ -263,8 +279,9 @@ class _Choice extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: GrannySizes.control),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.s),
+              padding: const EdgeInsets.symmetric(horizontal: GrannySizes.gap, vertical: AppSpacing.s),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: AppSpacing.xxs,
                 children: [

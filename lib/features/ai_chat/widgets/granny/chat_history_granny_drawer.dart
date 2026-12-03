@@ -166,7 +166,7 @@ class _ChatRow extends StatelessWidget {
         onTap: onTap,
         color: GrannyColors.surface,
         borderRadius: GrannySizes.fieldRadius,
-        minHeight: 56,
+        minHeight: GrannySizes.row,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

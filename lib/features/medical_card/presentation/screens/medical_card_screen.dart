@@ -105,7 +105,10 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
           if (data != null)
             ..._sections(data, draft!)
           else if (_cardSubscription == null)
-            Text('Sign in to see your medical card.', style: AppTextStyles.body),
+            Text(
+              'Sign in to see your medical card.',
+              style: context.isGrannyMode ? GrannyTextStyles.body : AppTextStyles.body,
+            ),
           Text(
             _storageNote,
             style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.caption,
@@ -185,34 +188,36 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
                   edit((c) => c.copyWith(insuranceCompanyOther: value)),
             ),
           ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.l,
-          children: [
-            Expanded(
-              child: LabeledField(
-                label: 'Personal doctor',
-                child: InlineTextField(
-                  controller: _gpName,
-                  textAlign: TextAlign.left,
-                  onChanged: (value) => edit((c) => c.copyWith(gpName: value)),
-                ),
-              ),
-            ),
-            Expanded(
-              child: LabeledField(
-                label: "Doctor's phone",
-                child: InlineTextField.phone(
-                  controller: _gpPhone,
-                  textAlign: TextAlign.left,
-                  onChanged: (value) => edit((c) => c.copyWith(gpPhone: value)),
-                ),
-              ),
-            ),
-          ],
-        ),
+        _gpFields(),
       ]),
     ];
+  }
+
+  /// Doctor and phone side by side; one under the other in granny mode,
+  /// where two large fields don't fit in a row.
+  Widget _gpFields() {
+    final name = LabeledField(
+      label: 'Personal doctor',
+      child: InlineTextField(
+        controller: _gpName,
+        textAlign: TextAlign.left,
+        onChanged: (value) => edit((c) => c.copyWith(gpName: value)),
+      ),
+    );
+    final phone = LabeledField(
+      label: "Doctor's phone",
+      child: InlineTextField.phone(
+        controller: _gpPhone,
+        textAlign: TextAlign.left,
+        onChanged: (value) => edit((c) => c.copyWith(gpPhone: value)),
+      ),
+    );
+    if (context.isGrannyMode) return _fields([name, phone]);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.l,
+      children: [Expanded(child: name), Expanded(child: phone)],
+    );
   }
 
   /// Fields of one section, with the same gap as on Personal Information.
@@ -264,6 +269,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
               title: a.name,
               subtitle: _details([a.category.label, a.reaction]),
               trailing: Tag(a.kind.label),
+              opensDetails: true,
               onTap: () => showAllergySheet(context, repo, a),
             ),
         ],
@@ -277,6 +283,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
             CardTile(
               title: c.name,
               subtitle: _details([if (c.since != null) 'Since ${c.since}', c.note]),
+              opensDetails: true,
               onTap: () => showConditionSheet(context, repo, c),
             ),
         ],
@@ -290,6 +297,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
             CardTile(
               title: i.name,
               subtitle: i.note,
+              opensDetails: true,
               onTap: () => showImplantSheet(context, repo, i),
             ),
         ],
@@ -303,6 +311,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
             CardTile(
               title: s.name,
               subtitle: _details([s.year?.toString(), s.note]),
+              opensDetails: true,
               onTap: () => showSurgerySheet(context, repo, s),
             ),
         ],
@@ -317,6 +326,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
               title: c.name,
               subtitle: _details([c.relation, c.phone]),
               trailing: c.isPrimary ? const Tag('Primary') : null,
+              opensDetails: true,
               onTap: () => showContactSheet(context, repo, c),
             ),
         ],
