@@ -4,6 +4,7 @@ import 'package:health_finder/core/theme/app_spacing.dart';
 import 'package:health_finder/core/theme/app_text_styles.dart';
 import 'package:health_finder/core/widgets/gradient_surface.dart';
 import 'package:health_finder/features/home/data/home_mock_data.dart';
+import 'package:health_finder/core/theme/granny_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget_header.dart';
@@ -209,7 +210,7 @@ class _GrannyMedicationRow extends StatelessWidget {
                 customBorder: const CircleBorder(),
                 onTap: onMarkTaken,
                 child: SizedBox.square(
-                  dimension: 60,
+                  dimension: GrannySizes.control,
                   child: isTaken
                       ? const Icon(
                           Icons.check_rounded,

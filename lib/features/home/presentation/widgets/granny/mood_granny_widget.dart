@@ -2,10 +2,11 @@ import 'package:health_finder/core/theme/app_colors.dart';
 import 'package:health_finder/core/theme/app_gradients.dart';
 import 'package:health_finder/core/theme/app_spacing.dart';
 import 'package:health_finder/core/theme/app_text_styles.dart';
-import 'package:health_finder/core/widgets/app_button.dart';
 import 'package:health_finder/core/widgets/app_icon.dart';
 import 'package:health_finder/core/widgets/form_fields.dart';
 import 'package:health_finder/core/widgets/gradient_surface.dart';
+import 'package:health_finder/core/theme/granny_theme.dart';
+import 'package:health_finder/core/widgets/granny/granny_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:health_finder/features/home/data/home_mock_data.dart';
 import 'package:health_finder/features/home/data/mood_repository.dart';
@@ -238,24 +239,19 @@ class _SaveRow extends StatelessWidget {
       spacing: AppSpacing.m,
       children: [
         Expanded(
-          child: AppButton.text(
-            label,
-            size: AppButtonSize.xlarge,
-            expanded: true,
-            backgroundColor: status == MoodSaveStatus.saving
-                ? AppColors.actionPinkPressed
-                : AppColors.actionPink,
-            foregroundColor: AppColors.textOnAction,
+          child: GrannyButton(
+            label: label,
+            variant: GrannyButtonVariant.accent,
             // null = dimmed and disabled until a mood is picked.
             onTap: controller.canSave ? controller.save : null,
           ),
         ),
-        AppButton.icon(
-          const AppIcon(AppIcons.mic),
+        // Same height as the button beside it.
+        GrannyIconButton(
+          icon: const AppIcon(AppIcons.mic),
           tooltip: 'Add a note by voice',
-          size: AppButtonSize.xlarge,
-          backgroundColor: AppColors.pinkSoft,
-          foregroundColor: AppColors.actionPink,
+          variant: GrannyButtonVariant.danger,
+          size: GrannySizes.control,
           onTap: onVoiceTap,
         ),
       ],
