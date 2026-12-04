@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
@@ -115,40 +116,61 @@ class _ChatComposerState extends State<ChatComposer> {
                 constraints: const BoxConstraints(minHeight: _buttonSize),
                 // Typed text keeps its real size, like the messages.
                 child: UnscaledText(
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    enabled: widget.enabled,
-                    minLines: widget.minLines,
-                    maxLines: widget.maxLines,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    textAlignVertical: TextAlignVertical.center,
-                    cursorColor: AppColors.actionPurple,
-                    style: AppTextStyles.body.copyWith(color: AppColors.ink),
-                    decoration: InputDecoration(
-                      hintText: widget.isListening
-                          ? widget.listeningHintText
-                          : widget.hintText,
-                      hintStyle: AppTextStyles.body.copyWith(
-                        color: AppColors.secondaryText.withValues(alpha: 0.75),
+                  child: Focus(
+                    onKeyEvent: (_, event) {
+                      if (event is KeyDownEvent &&
+                          (event.logicalKey == LogicalKeyboardKey.enter ||
+                              event.logicalKey ==
+                                  LogicalKeyboardKey.numpadEnter)) {
+                        if (HardwareKeyboard.instance.isShiftPressed) {
+                          return KeyEventResult.ignored;
+                        }
+                        _submit();
+                        return KeyEventResult.handled;
+                      }
+                      return KeyEventResult.ignored;
+                    },
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      minLines: widget.minLines,
+                      maxLines: widget.maxLines,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _submit(),
+                      textCapitalization: TextCapitalization.sentences,
+                      textAlignVertical: TextAlignVertical.center,
+                      cursorColor: AppColors.actionPurple,
+                      style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                      decoration: InputDecoration(
+                        hintText: widget.isListening
+                            ? widget.listeningHintText
+                            : widget.hintText,
+                        hintStyle: AppTextStyles.body.copyWith(
+                          color: AppColors.secondaryText.withValues(
+                            alpha: 0.75,
+                          ),
+                        ),
+                        // The box around paints the field; the input itself stays
+                        // fully transparent in every state (the app theme fills
+                        // fields white).
+                        filled: false,
+                        fillColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        isDense: true,
+                        // One 20 px line + 8 + 8 = the 36 px button height.
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.s,
+                        ),
                       ),
-                      // The box around paints the field; the input itself stays
-                      // fully transparent in every state (the app theme fills
-                      // fields white).
-                      filled: false,
-                      fillColor: Colors.transparent,
-                      focusColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      isDense: true,
-                      // One 20 px line + 8 + 8 = the 36 px button height.
-                      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                     ),
                   ),
                 ),
@@ -209,9 +231,12 @@ class _ActionButton extends StatelessWidget {
     final isPrimary = style == _ActionStyle.primary;
     // Soft purple, not white: the field itself is white now (same as the
     // Home voice button).
-    final background = isPrimary ? AppColors.actionPurple : AppColors.purpleSoft;
-    final foreground =
-        isPrimary ? AppColors.textOnAction : AppColors.actionPurple;
+    final background = isPrimary
+        ? AppColors.actionPurple
+        : AppColors.purpleSoft;
+    final foreground = isPrimary
+        ? AppColors.textOnAction
+        : AppColors.actionPurple;
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 150),
