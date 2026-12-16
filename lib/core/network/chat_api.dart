@@ -13,11 +13,15 @@ class ChatApi {
   final http.Client Function() _newClient;
 
   /// POST /chat -> returns streamId + sessionId
+  ///
+  /// [userProfileCompact] is the user's short profile (see
+  /// `buildUserProfileCompact`); the backend keeps it only when it changed.
   Future<({String streamId, String sessionId})> startChat(
     String prompt, {
     String? sessionId,
     double? lat,
     double? lon,
+    String? userProfileCompact,
   }) async {
     final client = _newClient();
     final http.Response res;
@@ -28,6 +32,7 @@ class ChatApi {
         body: jsonEncode({
           'prompt': prompt,
           'sessionId': ?sessionId,
+          'userProfileCompact': ?userProfileCompact,
           if (lat != null && lon != null) 'location': {'lat': lat, 'lon': lon},
         }),
       );

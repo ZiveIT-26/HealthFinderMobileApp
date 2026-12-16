@@ -13,8 +13,10 @@ import '../../../core/network/chat_controller.dart';
 import '../../../core/network/chat_errors.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/storage/consent.dart';
 import '../../../core/storage/settings_scope.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../medical_card/data/user_profile_compact.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../data/models/chat_cache.dart';
@@ -53,6 +55,9 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
   FallbackLocation? home;
   StreamSubscription<PersonalInfo>? _homeSub;
 
+  /// Set in [didChangeDependencies]; read when a message is sent.
+  Repositories? _repositories;
+
   /// A question sent from Home with the route (`ChatPromptRequest`); the
   /// screen passes its widget's value. Sent once per request.
   ChatPromptRequest? get initialPrompt;
@@ -66,6 +71,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     );
     chat.addListener(_scrollToBottom);
     chat.answerRemembered = _answerRemembered;
+    chat.userProfile = _userProfile;
     _sendInitialPrompt();
   }
 
@@ -94,7 +100,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     super.didChangeDependencies();
     // Settings → Privacy: the initial state of "Remember for this chat".
     chat.rememberByDefault = SettingsScope.of(context).chatLocationRemember;
-    final repositories = RepositoriesScope.of(context);
+    final repositories = _repositories = RepositoriesScope.of(context);
     // Saves the chat for offline reading and the clinic details page.
     chat.cache =
         repositories.currentUser.isSignedIn ? repositories.chatCache : null;
@@ -122,6 +128,26 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
       if (!scroll.hasClients) return;
       scroll.jumpTo(scroll.position.maxScrollExtent);
     });
+  }
+
+  /// The compact profile from the personal info and the medical card, sent
+  /// with every message. Only when signed in and with the "Share medical
+  /// card with AI" consent (Settings → Privacy, needs the chat consent too).
+  Future<String?> _userProfile() async {
+    final repositories = _repositories;
+    if (repositories == null || !repositories.currentUser.isSignedIn) {
+      return null;
+    }
+    final consents = repositories.consents;
+    if (!await consents.isValid(ConsentType.aiChat) ||
+        !await consents.isValid(ConsentType.aiContext)) {
+      return null;
+    }
+    return buildUserProfileCompact(
+      info: await repositories.personalInfo.get(),
+      medical: await repositories.medicalCard.get(),
+      today: DateTime.now(),
+    );
   }
 
   void send(String text) {
