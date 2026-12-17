@@ -1,11 +1,21 @@
-import '../../../core/formatting/dates.dart';
+import 'dart:ui' show Locale;
+
+import '../../../l10n/app_localizations.dart';
 import '../../profile/data/models/personal_info.dart';
 import 'models/medical_card.dart';
 import 'models/medical_card_data.dart';
 import 'models/medical_records.dart';
 
+/// Most characters of the whole profile. The backend has no limit since
+/// `be97acb` (it documented 4000 before); this keeps the system message,
+/// sent with every chat message, small.
+const userProfileCompactMaxLength = 4000;
+
 /// Most characters of the free-text notes that are sent.
 const _notesMaxLength = 300;
+
+/// The profile is English for the assistant, whatever the app language.
+final _english = lookupAppLocalizations(const Locale('en'));
 
 /// Short plain-text profile of the user, sent with every chat message as
 /// `userProfileCompact` (backend docs/API.md). The backend puts it into the
@@ -36,19 +46,27 @@ String? buildUserProfileCompact({
   final lines = <String>[
     ?_basics(info, card, today),
     if (card.isPregnantOn(today))
-      'Pregnant, due ${formatDate(card.pregnancyDueDate!)}',
+      'Pregnant, due ${_isoDate(card.pregnancyDueDate!)}',
     ?_list('Chronic conditions', medical.conditions.map(_condition)),
     ?_list('Allergies', medical.allergies.map(_allergy)),
     ?_list('Implants', medical.implants.map(_implant)),
     ?_list('Past surgeries', medical.surgeries.map(_surgery)),
     if (card.needsStepFreeAccess) 'Needs step-free access',
-    if (_clean(card.insuranceName) case final insurer?) 'Insurer: $insurer',
+    if (_clean(card.insuranceName(_english)) case final insurer?)
+      'Insurer: $insurer',
     if (_clean(card.notes) case final notes?)
       'Notes: ${_truncate(notes, _notesMaxLength)}',
   ];
   if (lines.isEmpty) return null;
-  return lines.join('\n');
+  return _truncate(lines.join('\n'), userProfileCompactMaxLength);
 }
+
+/// "2027-03-10": unambiguous for the assistant, unlike the app's localized
+/// `formatDate`.
+String _isoDate(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
 
 /// "72 y, female, 165 cm, 70 kg, blood A+".
 String? _basics(PersonalInfo info, MedicalCard card, DateTime today) {

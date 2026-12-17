@@ -15,7 +15,6 @@ import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/consent.dart';
 import '../../../core/storage/settings_scope.dart';
-import '../../../core/widgets/app_snack_bar.dart';
 import '../../medical_card/data/user_profile_compact.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../profile/data/models/personal_info.dart';
