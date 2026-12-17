@@ -4,6 +4,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
 import 'widget_header.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// "Weather & Health": weather and six health metrics.
 class WeatherWidget extends StatelessWidget {
@@ -13,6 +14,7 @@ class WeatherWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final rows = [data.metrics.sublist(0, 3), data.metrics.sublist(3, 6)];
 
     return GradientSurface(
@@ -20,9 +22,9 @@ class WeatherWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const WidgetHeader(
-            title: 'Weather & Health',
-            action: WidgetArrowButton(color: AppColors.actionBlue),
+          WidgetHeader(
+            title: l10n.homeWeatherTitle,
+            action: const WidgetArrowButton(color: AppColors.actionBlue),
           ),
           const SizedBox(height: AppSpacing.s),
           Row(
@@ -75,6 +77,7 @@ class _MetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 50),
       padding: const EdgeInsets.all(AppSpacing.xs),
@@ -86,7 +89,7 @@ class _MetricTile extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            metric.label,
+            metric.kind.label(l10n),
             style: AppTextStyles.meta,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

@@ -3,6 +3,7 @@ import 'package:health_finder/features/registration/language_picker.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/storage/settings_scope.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, required this.onLanguageSelected});
@@ -70,7 +71,13 @@ class WelcomeScreen extends StatelessWidget {
                   style: AppTextStyles.title,
                 ),
                 const Spacer(),
-                LanguagePicker(onSelected: onLanguageSelected),
+                LanguagePicker(
+                  onSelected: onLanguageSelected,
+                  // The language chosen before, else the device's
+                  // (mentors: follow the device language by default).
+                  selected:
+                      SettingsScope.of(context).locale ?? systemLanguage(),
+                ),
               ],
             ),
           ),

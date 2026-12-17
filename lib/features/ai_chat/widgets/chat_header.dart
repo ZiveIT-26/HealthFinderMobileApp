@@ -3,6 +3,7 @@ import 'package:health_finder/core/widgets/app_button.dart';
 import 'package:health_finder/core/widgets/app_icon.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Chat header: history button, title and "new chat" button (Figma
 /// "Chat / Header").
@@ -33,6 +34,7 @@ class ChatHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screen,
@@ -45,21 +47,21 @@ class ChatHeader extends StatelessWidget {
             const AppIcon(AppIcons.history),
             onTap: onHistory,
             size: AppButtonSize.compact,
-            tooltip: 'Chats history',
+            tooltip: l10n.chatHeaderHistory,
           ),
-          Expanded(child: _titleAndLocation()),
+          Expanded(child: _titleAndLocation(l10n)),
           AppButton.icon(
             const AppIcon(AppIcons.plus),
             onTap: onNewChat,
             size: AppButtonSize.compact,
-            tooltip: 'New chat',
+            tooltip: l10n.chatNewChat,
           ),
         ],
       ),
     );
   }
 
-  Widget _titleAndLocation() {
+  Widget _titleAndLocation(AppLocalizations l10n) {
     final title = Text(
       'HealthFinder AI',
       maxLines: 1,
@@ -112,7 +114,7 @@ class ChatHeader extends StatelessWidget {
     if (onTap == null) return text;
     return Semantics(
       button: true,
-      label: 'Where to search: $location. Change',
+      label: l10n.chatHeaderLocationSemantics(location),
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,

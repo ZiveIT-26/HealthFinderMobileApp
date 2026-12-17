@@ -3,6 +3,7 @@ import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/data/user_settings_repository.dart';
 import '../database/app_database.dart';
 import '../storage/app_preferences.dart';
+import '../../features/onboarding/data/onboarding_progress.dart';
 import '../storage/consent.dart';
 import '../storage/consent_repository.dart';
 import '../storage/secure_store.dart';
@@ -82,6 +83,8 @@ class AccountService {
             ..where((t) => t.ownerUserId.equals(owner)))
           .go();
     });
+    // The setup starts again for this account.
+    await OnboardingStore(_preferences).forget(owner);
     await signOut();
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../widgets/app_snack_bar.dart';
 
 /// Opens [uri] in the app that handles it (dialer, mail, browser, maps).
@@ -12,7 +13,7 @@ Future<void> openLink(BuildContext context, Uri uri) async {
   } catch (_) {}
 
   if (!ok && context.mounted) {
-    showAppSnackBar(context, 'Could not open this link');
+    showAppSnackBar(context, AppLocalizations.of(context).coreLinkOpenFailed);
   }
 }
 

@@ -8,6 +8,7 @@ import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/granny/granny_layout.dart';
 import '../../../../core/widgets/granny/granny_tappable.dart';
 import '../../../../core/widgets/granny/granny_text_field.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/models/chat_cache.dart';
 import '../../logic/chat_history_dates.dart';
 
@@ -41,6 +42,7 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // As the standard drawer: 371 of 430, the chat stays visible behind.
     final width = MediaQuery.sizeOf(context).width * 371 / 430;
 
@@ -60,10 +62,10 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 GrannyPageHeader(
-                  title: 'Chats',
+                  title: l10n.chatHistoryTitle,
                   action: GrannyIconButton(
                     icon: const AppIcon(AppIcons.close),
-                    tooltip: 'Close',
+                    tooltip: l10n.commonClose,
                     // As in Figma: white cross on the brand button.
                     variant: GrannyButtonVariant.filled,
                     onTap: () => Navigator.of(context).pop(),
@@ -74,7 +76,7 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
                     listenable: _search,
                     builder: (context, _) => StreamBuilder<List<Chat>>(
                       stream: widget.chats,
-                      builder: (context, snapshot) => _list(snapshot),
+                      builder: (context, snapshot) => _list(l10n, snapshot),
                     ),
                   ),
                 ),
@@ -88,17 +90,17 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
 
   /// One scroll for the actions and the chats, so at large text sizes the
   /// list never gets squeezed under a fixed top part.
-  Widget _list(AsyncSnapshot<List<Chat>> snapshot) {
+  Widget _list(AppLocalizations l10n, AsyncSnapshot<List<Chat>> snapshot) {
     final now = DateTime.now();
     final query = _search.text.trim();
     final chats = filterChats(snapshot.data ?? const [], query);
-    final groups = groupChatsByDate(chats, now);
+    final groups = groupChatsByDate(chats, now, l10n);
 
     final note = !snapshot.hasData || chats.isNotEmpty
         ? null
         : query.isEmpty
-            ? 'No chats yet'
-            : 'No chats match “$query”';
+            ? l10n.chatHistoryEmpty
+            : l10n.chatHistoryNoMatch(query);
 
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -110,16 +112,16 @@ class _ChatHistoryGrannyDrawerState extends State<ChatHistoryGrannyDrawer> {
       ),
       children: [
         GrannyButton(
-          label: 'New chat',
+          label: l10n.chatNewChat,
           icon: const AppIcon(AppIcons.plus),
           onTap: widget.onNewChat,
         ),
         const SizedBox(height: GrannySizes.gap),
         GrannyTextField(
           controller: _search,
-          label: 'Search chats',
+          label: l10n.chatHistorySearchHint,
           showLabel: false,
-          hint: 'Search chats',
+          hint: l10n.chatHistorySearchHint,
           textInputAction: TextInputAction.search,
         ),
         const SizedBox(height: GrannySizes.gap),
@@ -154,13 +156,14 @@ class _ChatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = chat.title ?? 'New chat';
-    final time = chatShortTime(chat.createdAt, now);
+    final l10n = AppLocalizations.of(context);
+    final title = chat.title ?? l10n.chatNewChat;
+    final time = chatShortTime(chat.createdAt, now, l10n);
 
     return Semantics(
       button: true,
       // Full words for screen readers: "Today at 12:40", not "12:40".
-      label: '$title, ${chatLongTime(chat.createdAt, now)}',
+      label: '$title, ${chatLongTime(chat.createdAt, now, l10n)}',
       excludeSemantics: true,
       child: GrannyTappable(
         onTap: onTap,

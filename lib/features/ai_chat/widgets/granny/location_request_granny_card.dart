@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/granny/granny_layout.dart';
 import '../../../../core/widgets/granny/granny_tappable.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../location_request_card.dart';
 
 /// The assistant asks where to search, granny variant. Same states and
@@ -33,18 +34,19 @@ class LocationRequestGrannyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AnimatedSize(
       duration: context.motion(const Duration(milliseconds: 250)),
       alignment: Alignment.topCenter,
       child: !request.isOpen
-          ? _summary()
+          ? _summary(l10n)
           : request.automatic
-              ? _progress(context, 'Finding where to search…')
-              : _question(context),
+              ? _progress(context, l10n.chatLocationFinding)
+              : _question(context, l10n),
     );
   }
 
-  Widget _question(BuildContext context) {
+  Widget _question(BuildContext context, AppLocalizations l10n) {
     final busy = request.status == LocationRequestStatus.sending;
     final home = homeLabel;
 
@@ -77,10 +79,10 @@ class LocationRequestGrannyCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    const GrannyHeading('Where should I search?'),
+                    GrannyHeading(l10n.chatLocationCardTitle),
                     Text(
                       request.reason ??
-                          'Share a location so I can show the nearest doctors first.',
+                          l10n.chatLocationCardReason,
                       style: GrannyTextStyles.body,
                     ),
                   ],
@@ -89,12 +91,14 @@ class LocationRequestGrannyCard extends StatelessWidget {
             ],
           ),
           GrannyButton(
-            label: 'Use my current location',
+            label: l10n.chatLocationUseCurrent,
             icon: const Icon(Icons.my_location),
             onTap: busy ? null : onCurrent,
           ),
           GrannyButton(
-            label: home == null ? 'Set my home address' : 'Home · $home',
+            label: home == null
+                ? l10n.chatLocationSetHome
+                : l10n.chatLocationHomeOption(home),
             icon: const Icon(Icons.home_outlined),
             variant: GrannyButtonVariant.outlined,
             onTap: busy ? null : (home == null ? onSetHome : onHome),
@@ -104,18 +108,15 @@ class LocationRequestGrannyCard extends StatelessWidget {
             onChanged: busy ? null : onRememberChanged,
           ),
           if (busy)
-            _progress(context, 'Sending…')
+            _progress(context, l10n.chatLocationSending)
           else
             GrannyButton(
-              label: 'Not now',
-              // Outlined: a text-only button on the soft card does not look
-              // tappable.
-              variant: GrannyButtonVariant.outlined,
+              label: l10n.chatLocationNotNow,
+              variant: GrannyButtonVariant.text,
               onTap: onDecline,
             ),
           Text(
-            'Used only in this chat, to sort results by distance. '
-            'The assistant sees the town, not the exact point.',
+            l10n.chatLocationPrivacyNote,
             textAlign: TextAlign.center,
             style: GrannyTextStyles.meta,
           ),
@@ -141,8 +142,8 @@ class LocationRequestGrannyCard extends StatelessWidget {
     );
   }
 
-  Widget _summary() {
-    final (icon, text) = locationRequestSummary(request);
+  Widget _summary(AppLocalizations l10n) {
+    final (icon, text) = locationRequestSummary(request, l10n);
     return MergeSemantics(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +175,12 @@ class _RememberRow extends StatelessWidget {
         child: Row(
           spacing: GrannySizes.gapSmall,
           children: [
-            Expanded(child: Text('Remember for this chat', style: GrannyTextStyles.body)),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context).chatLocationRemember,
+                style: GrannyTextStyles.body,
+              ),
+            ),
             AppSwitch(value: value, onChanged: onChanged),
           ],
         ),

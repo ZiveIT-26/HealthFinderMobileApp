@@ -5,6 +5,7 @@ import '../../../core/network/chat_models.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_switch.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// The assistant asks where to search: the current position, the home
 /// address, or nothing. Once answered, it shrinks to one line.
@@ -42,19 +43,20 @@ class LocationRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AnimatedSize(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       alignment: Alignment.topCenter,
       child: !request.isOpen
-          ? _summary()
+          ? _summary(l10n)
           : request.automatic
-              ? _answering()
-              : _question(),
+              ? _answering(l10n)
+              : _question(l10n),
     );
   }
 
-  Widget _question() {
+  Widget _question(AppLocalizations l10n) {
     final busy = request.status == LocationRequestStatus.sending;
     final home = homeLabel;
 
@@ -78,10 +80,10 @@ class LocationRequestCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text('Where should I search?', style: AppTextStyles.label),
+                    Text(l10n.chatLocationCardTitle, style: AppTextStyles.label),
                     Text(
                       request.reason ??
-                          'Share a location so I can show the nearest doctors first.',
+                          l10n.chatLocationCardReason,
                       style: AppTextStyles.meta,
                     ),
                   ],
@@ -93,7 +95,7 @@ class LocationRequestCard extends StatelessWidget {
             leading: const Icon(Icons.my_location),
             expanded: true,
             onTap: busy ? null : onCurrent,
-            child: const Text('Use my current location'),
+            child: Text(l10n.chatLocationUseCurrent),
           ),
           AppButton(
             variant: AppButtonVariant.soft,
@@ -101,13 +103,17 @@ class LocationRequestCard extends StatelessWidget {
             leading: const Icon(Icons.home_outlined),
             expanded: true,
             onTap: busy ? null : (home == null ? onSetHome : onHome),
-            child: Text(home == null ? 'Set my home address' : 'Home · $home'),
+            child: Text(
+              home == null
+                  ? l10n.chatLocationSetHome
+                  : l10n.chatLocationHomeOption(home),
+            ),
           ),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Remember for this chat',
+                  l10n.chatLocationRemember,
                   style: AppTextStyles.meta,
                 ),
               ),
@@ -129,7 +135,7 @@ class LocationRequestCard extends StatelessWidget {
             )
           else
             AppButton.text(
-              'Not now',
+              l10n.chatLocationNotNow,
               variant: AppButtonVariant.soft,
               size: AppButtonSize.small,
               backgroundColor: Colors.transparent,
@@ -137,8 +143,7 @@ class LocationRequestCard extends StatelessWidget {
               onTap: onDecline,
             ),
           Text(
-            'Used only in this chat, to sort results by distance. '
-            'The assistant sees the town, not the exact point.',
+            l10n.chatLocationPrivacyNote,
             textAlign: TextAlign.center,
             style: AppTextStyles.chatFootnote,
           ),
@@ -148,7 +153,7 @@ class LocationRequestCard extends StatelessWidget {
   }
 
   /// Answered with the remembered choice: no question, just progress.
-  Widget _answering() {
+  Widget _answering(AppLocalizations l10n) {
     return Row(
       spacing: AppSpacing.xs,
       children: [
@@ -160,14 +165,14 @@ class LocationRequestCard extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Text('Finding where to search…', style: AppTextStyles.chatMeta),
+          child: Text(l10n.chatLocationFinding, style: AppTextStyles.chatMeta),
         ),
       ],
     );
   }
 
-  Widget _summary() {
-    final (icon, text) = locationRequestSummary(request);
+  Widget _summary(AppLocalizations l10n) {
+    final (icon, text) = locationRequestSummary(request, l10n);
 
     return Row(
       spacing: AppSpacing.xs,
@@ -200,7 +205,10 @@ class _IconTile extends StatelessWidget {
 
 /// The one line an answered location question shrinks to: icon and text.
 /// Also used by the granny card.
-(IconData, String) locationRequestSummary(LocationRequest request) {
+(IconData, String) locationRequestSummary(
+  LocationRequest request,
+  AppLocalizations l10n,
+) {
   return switch (request.status) {
     LocationRequestStatus.shared => (
         request.sharedSource == SharedLocationSource.home
@@ -208,15 +216,15 @@ class _IconTile extends StatelessWidget {
             : Icons.my_location,
         [
           request.sharedSource == SharedLocationSource.home
-              ? 'Searching near your home'
-              : 'Searching near your current location',
+              ? l10n.chatLocationSearchingHome
+              : l10n.chatLocationSearchingCurrent,
           ?request.sharedLabel,
         ].join(' · '),
       ),
     LocationRequestStatus.declined => (
         Icons.location_off_outlined,
-        'Location not shared',
+        l10n.chatLocationNotShared,
       ),
-    _ => (Icons.location_off_outlined, 'No location was shared'),
+    _ => (Icons.location_off_outlined, l10n.chatLocationNoneShared),
   };
 }

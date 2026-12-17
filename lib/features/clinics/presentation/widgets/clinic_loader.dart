@@ -44,6 +44,3 @@ class _ClinicLoaderState extends State<ClinicLoader> {
   }
 }
 
-/// The text shown when the clinic is not on this phone.
-const clinicNotFoundText =
-    'This clinic is not saved on this phone. Ask the assistant again to find it.';

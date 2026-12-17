@@ -8,6 +8,7 @@ import 'package:health_finder/core/theme/granny_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget_header.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 /// "Today's medications" for the granny interface: big title, one big
 /// progress line and the next dose with a large "mark as taken" circle.
@@ -61,6 +62,7 @@ class _MedicationsGrannyWidgetState extends State<MedicationsGrannyWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GradientSurface(
       background: AppGradients.medications,
       padding: const EdgeInsets.symmetric(
@@ -72,12 +74,12 @@ class _MedicationsGrannyWidgetState extends State<MedicationsGrannyWidget> {
         spacing: AppSpacing.m,
         children: [
           WidgetHeader(
-            title: "Today's medications",
+            title: l10n.homeMedsTitleGranny,
             large: true,
             action: WidgetArrowButton(
               color: AppColors.actionGreen,
               large: true,
-              tooltip: 'Open medications',
+              tooltip: l10n.homeMedsOpen,
               onTap: widget.onOpen,
             ),
           ),
@@ -103,6 +105,7 @@ class _GrannyProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.m,
@@ -117,7 +120,7 @@ class _GrannyProgressCard extends StatelessWidget {
         spacing: AppSpacing.s,
         children: [
           Text(
-            '$taken of $total taken',
+            l10n.homeMedsTaken(taken, total),
             style: AppTextStyles.label.copyWith(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -156,6 +159,7 @@ class _GrannyMedicationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 96),
       padding: const EdgeInsets.symmetric(
@@ -200,7 +204,7 @@ class _GrannyMedicationRow extends StatelessWidget {
           Semantics(
             button: onMarkTaken != null,
             enabled: onMarkTaken != null,
-            label: isTaken ? 'Dose marked as taken' : 'Mark as taken',
+            label: isTaken ? l10n.homeMedsDoseTaken : l10n.homeMedsMarkTaken,
             child: Material(
               color: isTaken ? AppColors.actionGreen : AppColors.white,
               shape: CircleBorder(
@@ -226,4 +230,4 @@ class _GrannyMedicationRow extends StatelessWidget {
       ),
     );
   }
-}
+}

@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
 import '../../../core/widgets/form_fields.dart';
+import '../../../l10n/app_localizations.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -12,8 +14,8 @@ class ChatComposer extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.enabled = true,
-    this.hintText = 'Type your health question...',
-    this.listeningHintText = 'Listening...',
+    this.hintText,
+    this.listeningHintText,
     this.minLines = 1,
     this.maxLines = 5,
     this.leading,
@@ -34,10 +36,11 @@ class ChatComposer extends StatefulWidget {
   /// Set to false while waiting for a response, for example.
   final bool enabled;
 
-  final String hintText;
+  /// Defaults to the localized "Type your health question...".
+  final String? hintText;
 
   /// Hint shown while [isListening] is true.
-  final String listeningHintText;
+  final String? listeningHintText;
 
   final int minLines;
   final int maxLines;
@@ -78,6 +81,7 @@ class _ChatComposerState extends State<ChatComposer> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: widget.padding,
       child: ListenableBuilder(
@@ -115,40 +119,62 @@ class _ChatComposerState extends State<ChatComposer> {
                 constraints: const BoxConstraints(minHeight: _buttonSize),
                 // Typed text keeps its real size, like the messages.
                 child: UnscaledText(
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    enabled: widget.enabled,
-                    minLines: widget.minLines,
-                    maxLines: widget.maxLines,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    textAlignVertical: TextAlignVertical.center,
-                    cursorColor: AppColors.actionPurple,
-                    style: AppTextStyles.body.copyWith(color: AppColors.ink),
-                    decoration: InputDecoration(
-                      hintText: widget.isListening
-                          ? widget.listeningHintText
-                          : widget.hintText,
-                      hintStyle: AppTextStyles.body.copyWith(
-                        color: AppColors.secondaryText.withValues(alpha: 0.75),
+                  child: Focus(
+                    onKeyEvent: (_, event) {
+                      if (event is KeyDownEvent &&
+                          (event.logicalKey == LogicalKeyboardKey.enter ||
+                              event.logicalKey ==
+                                  LogicalKeyboardKey.numpadEnter)) {
+                        if (HardwareKeyboard.instance.isShiftPressed) {
+                          return KeyEventResult.ignored;
+                        }
+                        _submit();
+                        return KeyEventResult.handled;
+                      }
+                      return KeyEventResult.ignored;
+                    },
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      enabled: widget.enabled,
+                      minLines: widget.minLines,
+                      maxLines: widget.maxLines,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _submit(),
+                      textCapitalization: TextCapitalization.sentences,
+                      textAlignVertical: TextAlignVertical.center,
+                      cursorColor: AppColors.actionPurple,
+                      style: AppTextStyles.body.copyWith(color: AppColors.ink),
+                      decoration: InputDecoration(
+                        hintText: widget.isListening
+                            ? (widget.listeningHintText ??
+                                  l10n.chatComposerListening)
+                            : (widget.hintText ?? l10n.chatComposerHint),
+                        hintStyle: AppTextStyles.body.copyWith(
+                          color: AppColors.secondaryText.withValues(
+                            alpha: 0.75,
+                          ),
+                        ),
+                        // The box around paints the field; the input itself stays
+                        // fully transparent in every state (the app theme fills
+                        // fields white).
+                        filled: false,
+                        fillColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        isDense: true,
+                        // One 20 px line + 8 + 8 = the 36 px button height.
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.s,
+                        ),
                       ),
-                      // The box around paints the field; the input itself stays
-                      // fully transparent in every state (the app theme fills
-                      // fields white).
-                      filled: false,
-                      fillColor: Colors.transparent,
-                      focusColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      isDense: true,
-                      // One 20 px line + 8 + 8 = the 36 px button height.
-                      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
                     ),
                   ),
                 ),
@@ -161,7 +187,7 @@ class _ChatComposerState extends State<ChatComposer> {
                 final hasText = value.text.trim().isNotEmpty;
                 return _ActionButton(
                   icon: const AppIcon(AppIcons.send),
-                  tooltip: 'Send',
+                  tooltip: l10n.commonSend,
                   style: _ActionStyle.primary,
                   onTap: widget.enabled && hasText ? _submit : null,
                 );
@@ -173,7 +199,9 @@ class _ChatComposerState extends State<ChatComposer> {
                 icon: widget.isListening
                     ? const Icon(Icons.stop_rounded)
                     : const AppIcon(AppIcons.mic),
-                tooltip: widget.isListening ? 'Stop recording' : 'Voice input',
+                tooltip: widget.isListening
+                    ? l10n.chatComposerStopRecording
+                    : l10n.chatComposerVoiceInput,
                 style: widget.isListening
                     ? _ActionStyle.primary
                     : _ActionStyle.secondary,
@@ -209,9 +237,12 @@ class _ActionButton extends StatelessWidget {
     final isPrimary = style == _ActionStyle.primary;
     // Soft purple, not white: the field itself is white now (same as the
     // Home voice button).
-    final background = isPrimary ? AppColors.actionPurple : AppColors.purpleSoft;
-    final foreground =
-        isPrimary ? AppColors.textOnAction : AppColors.actionPurple;
+    final background = isPrimary
+        ? AppColors.actionPurple
+        : AppColors.purpleSoft;
+    final foreground = isPrimary
+        ? AppColors.textOnAction
+        : AppColors.actionPurple;
 
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 150),

@@ -1,4 +1,5 @@
 import '../../features/profile/data/models/profile.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Response of `POST /auth/google` and `POST /auth/test-login`:
 /// the backend JWT and the account it belongs to.
@@ -22,12 +23,28 @@ class AuthSession {
   }
 }
 
-/// Sign-in failure with a message that can be shown to the user.
-class AuthException implements Exception {
-  const AuthException(this.message);
+/// What went wrong; the UI turns it into text with [AuthException.text].
+enum AuthError { network, server, googleFailed, noIdToken, notSignedIn, rejected, disabled, failed }
 
-  final String message;
+class AuthException implements Exception {
+  const AuthException(this.error, [this.statusCode]);
+
+  final AuthError error;
+
+  /// Only set for [AuthError.failed].
+  final int? statusCode;
+
+  String text(AppLocalizations l10n) => switch (error) {
+        AuthError.network => l10n.errorNetwork,
+        AuthError.server => l10n.errorGeneric,
+        AuthError.googleFailed => l10n.authGoogleFailed,
+        AuthError.noIdToken => l10n.authNoIdToken,
+        AuthError.notSignedIn => l10n.authNotSignedIn,
+        AuthError.rejected => l10n.authRejected,
+        AuthError.disabled => l10n.authDisabled,
+        AuthError.failed => l10n.authFailed(statusCode ?? 0),
+      };
 
   @override
-  String toString() => message;
+  String toString() => 'AuthException(${error.name}${statusCode == null ? '' : ', $statusCode'})';
 }

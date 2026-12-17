@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../ai_chat/models/chat_prompt_request.dart';
 import '../home_assistant_composer.dart';
 import '../widget_header.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 /// "AI Health Assistant" for the granny interface: big title, question
 /// field, and large mic / send buttons below it.
@@ -17,6 +18,7 @@ class AiAssistantGrannyWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GradientSurface(
       background: AppGradients.ai,
       padding: const EdgeInsets.symmetric(
@@ -28,12 +30,12 @@ class AiAssistantGrannyWidget extends StatelessWidget {
         spacing: AppSpacing.m,
         children: [
           WidgetHeader(
-            title: 'AI Health Assistant',
+            title: l10n.homeAiTitle,
             large: true,
             action: WidgetArrowButton(
               color: AppColors.actionPurple,
               large: true,
-              tooltip: 'Open chat',
+              tooltip: l10n.homeAiOpenChat,
               onTap: () => context.go(AppRoutes.chat),
             ),
           ),

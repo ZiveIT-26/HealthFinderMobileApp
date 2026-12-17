@@ -9,6 +9,7 @@ import '../../../../core/widgets/gradient_surface.dart';
 import '../../../ai_chat/models/chat_prompt_request.dart';
 import 'home_assistant_composer.dart';
 import 'widget_header.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// "AI Health Assistant": intro text, illustration and a question field.
 class AiAssistantWidget extends StatelessWidget {
@@ -25,6 +26,7 @@ class AiAssistantWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GradientSurface(
       background: AppGradients.ai,
       padding: const EdgeInsets.symmetric(
@@ -62,7 +64,7 @@ class AiAssistantWidget extends StatelessWidget {
                     spacing: AppSpacing.xxs,
                     children: [
                       WidgetHeader(
-                        title: 'AI Health Assistant',
+                        title: l10n.homeAiTitle,
                         // Switches to the Chat tab (bottom navigation updates too).
                         action: WidgetArrowButton(
                           color: AppColors.actionPurple,
@@ -78,7 +80,7 @@ class AiAssistantWidget extends StatelessWidget {
                             width: _textWidth,
                             // Line break as in Figma.
                             child: Text(
-                              'Ask about symptoms, find clinics,\nor get health information.',
+                              l10n.homeAiIntro,
                               style: AppTextStyles.body,
                             ),
                           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../theme/granny_theme.dart';
 import '../app_icon.dart';
 import 'granny_button.dart';
@@ -39,6 +40,7 @@ class GrannyQuestionComposer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,9 +48,9 @@ class GrannyQuestionComposer extends StatelessWidget {
       children: [
         GrannyTextField(
           controller: controller,
-          label: 'Your question',
+          label: l10n.coreQuestionLabel,
           showLabel: false,
-          hint: isListening ? 'Listening…' : 'Type a question…',
+          hint: isListening ? l10n.coreQuestionListening : l10n.coreQuestionHint,
           enabled: enabled,
           maxLines: 4,
           textInputAction: TextInputAction.send,
@@ -59,7 +61,7 @@ class GrannyQuestionComposer extends StatelessWidget {
           children: [
             GrannyIconButton(
               icon: isListening ? const Icon(Icons.stop_rounded) : const AppIcon(AppIcons.mic),
-              tooltip: isListening ? 'Stop recording' : 'Ask by voice',
+              tooltip: isListening ? l10n.coreQuestionStopRecording : l10n.coreQuestionAskByVoice,
               variant: isListening ? GrannyButtonVariant.filled : GrannyButtonVariant.soft,
               size: GrannySizes.control,
               onTap: enabled ? onVoiceTap : null,
@@ -68,7 +70,7 @@ class GrannyQuestionComposer extends StatelessWidget {
               child: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, _) => GrannyButton(
-                  label: 'Send question',
+                  label: l10n.coreQuestionSend,
                   onTap: enabled && value.text.trim().isNotEmpty ? _submit : null,
                 ),
               ),

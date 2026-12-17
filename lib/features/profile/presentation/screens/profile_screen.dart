@@ -12,6 +12,7 @@ import '../../../../core/widgets/icon_tile.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../medical_card/presentation/widgets/medical_card_hero.dart';
 import '../../data/models/personal_info.dart';
 import '../../data/models/profile.dart';
@@ -44,6 +45,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return ColoredBox(
       color: AppColors.canvas,
       child: SafeArea(
@@ -66,9 +68,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     header: true,
                     child: context.isGrannyMode
                         ? UnscaledText(
-                            child: Text('Profile', style: GrannyTextStyles.headerTitle),
+                            child: Text(l10n.profileTitle, style: GrannyTextStyles.headerTitle),
                           )
-                        : Text('Profile', style: AppTextStyles.pageTitle),
+                        : Text(l10n.profileTitle, style: AppTextStyles.pageTitle),
                   ),
                 ),
               ),
@@ -95,16 +97,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// [displayName] is the name set in the app; the Google name otherwise.
   Widget _content(Profile? profile, String? displayName) {
     final email = profile?.email;
+    final l10n = AppLocalizations.of(context);
     return SectionList(
       children: [
         ProfileHero(
-          name: displayName ?? profile?.name ?? 'Not signed in',
+          name: displayName ?? profile?.name ?? l10n.profileNotSignedIn,
           subtitle: email == null ? '' : maskEmail(email),
           avatarUrl: profile?.avatarUrl,
           // Same tile as the emergency card badge below.
           action: IconTile(
             Icons.logout,
-            tooltip: 'Sign out',
+            tooltip: l10n.profileSignOut,
             onTap: authController.signOut,
           ),
         ),
@@ -112,7 +115,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         MedicalCardHero(
           onTap: () => context.push(AppRoutes.medicalCard),
         ),
-        for (final group in ProfileMockData.groups) ...[
+        for (final group in ProfileMockData.groups(l10n)) ...[
           SectionTitle(group.title),
           for (final item in group.items) SettingsRow(item: item),
         ],

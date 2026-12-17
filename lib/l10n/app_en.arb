@@ -1,0 +1,733 @@
+{
+  "@@locale": "en",
+  "commonSave": "Save",
+  "commonCancel": "Cancel",
+  "commonDelete": "Delete",
+  "commonClose": "Close",
+  "commonSend": "Send",
+  "commonRetry": "Retry",
+  "commonClear": "Clear",
+  "commonBack": "Back",
+  "commonSettings": "Settings",
+  "commonSystem": "System",
+  "commonNotSet": "Not set",
+  "commonEmail": "Email",
+  "commonToday": "Today",
+  "commonYesterday": "Yesterday",
+  "errorGeneric": "Oops, something went wrong. Please try again later.",
+  "errorNetwork": "Could not reach the server. Check your connection.",
+  "settingsLanguage": "Language",
+  "settingsLanguageHelper": "System uses the language of your phone.",
+  "chatVoiceUnavailable": "Voice input is not available. Check microphone and speech recognition permissions in Settings.",
+  "chatHomeUsedInstead": "Your home address is used instead.",
+  "chatLocationAskEachTime": "Location: ask each time",
+  "chatLocationCurrent": "Current location",
+  "chatLocationNearHome": "Near home",
+  "chatLocationNone": "Without a location",
+  "chatLocationSheetTitle": "Where to search in this chat",
+  "chatLocationMyCurrent": "My current location",
+  "chatLocationHomeOption": "Home · {label}",
+  "@chatLocationHomeOption": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLocationAskMe": "Ask me each time",
+  "chatLocationSheetNote": "For the next searches in this chat.",
+  "chatComposerHint": "Type your health question...",
+  "chatComposerListening": "Listening...",
+  "chatComposerStopRecording": "Stop recording",
+  "chatComposerVoiceInput": "Voice input",
+  "chatHeaderHistory": "Chats history",
+  "chatNewChat": "New chat",
+  "chatHeaderLocationSemantics": "Where to search: {location}. Change",
+  "@chatHeaderLocationSemantics": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "chatHistoryCloseBarrier": "Close chats",
+  "chatHistoryTitle": "Chats",
+  "chatHistorySearchHint": "Search chats",
+  "chatHistoryEmpty": "No chats yet",
+  "chatHistoryNoMatch": "No chats match “{query}”",
+  "@chatHistoryNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "chatTodayAt": "Today at {time}",
+  "@chatTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatYesterdayAt": "Yesterday at {time}",
+  "@chatYesterdayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatNotMedicalAdvice": "Not medical advice. Consult a professional.",
+  "chatErrorUrgentPrefix": "If it's urgent, call ",
+  "chatErrorEmergencyMiddle": " (emergency) or ",
+  "chatErrorAmbulanceSuffix": " (ambulance).",
+  "chatCallNumber": "Call {number}",
+  "@chatCallNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGrannyErrorUrgent": "If it’s urgent, call:",
+  "chatEmergencyName": "emergency",
+  "chatAmbulanceName": "ambulance",
+  "chatCallNumberNamed": "Call {number}, {name}",
+  "@chatCallNumberNamed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatGrannyYouSaid": "You said",
+  "chatGrannyWriting": "Writing…",
+  "chatTryAsking": "Try asking",
+  "chatSuggestionHeadaches": "Who treats frequent headaches?",
+  "chatSuggestionPediatrician": "Pediatrician near me",
+  "chatWelcomeHi": "Hi! ",
+  "chatWelcomeIntro": "I’m your\nHealth Assistant",
+  "chatGrannyWelcomeIntro": "I’m your Health Assistant",
+  "chatWelcomeBody": "Ask about symptoms, find a doctor near you or check what to do next. I’ll keep answers short and clear.",
+  "chatWelcomeDisclaimer": "Not a diagnosis · Emergencies: 112",
+  "chatDoctorOpensDetails": "Opens the clinic details",
+  "chatDoctorViewDetails": "View details",
+  "chatLocationCardTitle": "Where should I search?",
+  "chatLocationCardReason": "Share a location so I can show the nearest doctors first.",
+  "chatLocationUseCurrent": "Use my current location",
+  "chatLocationSetHome": "Set my home address",
+  "chatLocationRemember": "Remember for this chat",
+  "chatLocationNotNow": "Not now",
+  "chatLocationPrivacyNote": "Used only in this chat, to sort results by distance. The assistant sees the town, not the exact point.",
+  "chatLocationFinding": "Finding where to search…",
+  "chatLocationSending": "Sending…",
+  "chatLocationSearchingHome": "Searching near your home",
+  "chatLocationSearchingCurrent": "Searching near your current location",
+  "chatLocationNotShared": "Location not shared",
+  "chatLocationNoneShared": "No location was shared",
+  "authGoogleFailed": "Google sign-in failed. Please try again.",
+  "authNoIdToken": "Google did not return an ID token.",
+  "authNotSignedIn": "You are not signed in.",
+  "authRejected": "Google sign-in was rejected by the server.",
+  "authDisabled": "This sign-in method is disabled on the server.",
+  "authFailed": "Sign-in failed ({code}).",
+  "authLoginUnknownError": "Something went wrong. Please try again.",
+  "authLoginContinueGoogle": "Continue with Google",
+  "authDeleteAccountTitle": "Delete your account?",
+  "authDeleteAccountMessage": "Your account, chats and everything the assistant remembers about you will be deleted from the server. Your personal information, medical card and settings will be removed from this device. This can't be undone.",
+  "authDeleteLocalDataTitle": "Delete your data on this device?",
+  "authDeleteLocalDataMessage": "Your personal information, medical card, settings and consents will be removed from this device for good, and you will be signed out. Your account and chats on the server are not affected.",
+  "coreLinkOpenFailed": "Could not open this link",
+  "locationServiceOff": "Location is off on this device.",
+  "locationTurnOn": "Turn on",
+  "locationPermissionDenied": "Location permission was not given.",
+  "locationBlocked": "Location access is blocked for HealthFinder.",
+  "locationUnavailable": "Could not get your location. Please try again.",
+  "coreQuestionLabel": "Your question",
+  "coreQuestionListening": "Listening…",
+  "coreQuestionHint": "Type a question…",
+  "coreQuestionStopRecording": "Stop recording",
+  "coreQuestionAskByVoice": "Ask by voice",
+  "coreQuestionSend": "Send question",
+  "navHome": "Home",
+  "navChat": "Chat",
+  "navProfile": "Profile",
+  "registrationLanguageHeading": "Preferred language",
+  "@authFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMoodVeryBad": "Very bad",
+  "homeMoodBad": "Bad",
+  "homeMoodOkay": "Okay",
+  "homeMoodGood": "Good",
+  "homeMoodGreat": "Great",
+  "homeWeatherUvIndex": "UV Index",
+  "homeWeatherAirPressure": "Air Pressure",
+  "homeWeatherAirQuality": "Air Quality",
+  "homeWeatherPollen": "Pollen",
+  "homeWeatherHeatwaveRisk": "Heatwave Risk",
+  "homeWeatherHumidity": "Humidity",
+  "homeAiTitle": "AI Health Assistant",
+  "homeAiIntro": "Ask about symptoms, find clinics,\nor get health information.",
+  "homeAiOpenChat": "Open chat",
+  "homeAiQuestionHint": "Type your health question...",
+  "homeMedsTitle": "Today's Medications",
+  "homeMedsTitleGranny": "Today's medications",
+  "homeMedsOpen": "Open medications",
+  "homeMedsTaken": "{taken} of {total} taken",
+  "@homeMedsTaken": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMedsMoreCount": "{count} more",
+  "@homeMedsMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMedsProgress": "Today's progress",
+  "homeMedsMarkTaken": "Mark as taken",
+  "homeMedsDoseTaken": "Dose marked as taken",
+  "homeMoodTitle": "Mood Today",
+  "homeMoodGrannyTitle": "How do you feel?",
+  "homeMoodOpenHistory": "Open mood history",
+  "homeMoodNoteOptional": "Note (optional)",
+  "homeMoodSelected": "Selected",
+  "homeMoodNoteHint": "Add a note...",
+  "homeMoodSaving": "Saving...",
+  "homeMoodSaved": "Saved",
+  "homeMoodVoiceNote": "Add a note by voice",
+  "homeWeatherTitle": "Weather & Health",
+  "homeWeatherGrannyTitle": "Weather in {city}",
+  "@homeWeatherGrannyTitle": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWeatherOpen": "Open weather",
+  "medicalTitle": "Medical Card",
+  "medicalSignInPrompt": "Sign in to see your medical card.",
+  "medicalStorageNote": "Information is stored locally on this device and is not shared automatically with clinicians or emergency services.",
+  "medicalSectionInfo": "Medical information",
+  "medicalBloodType": "Blood type",
+  "medicalPregnancyDueDate": "Pregnancy due date",
+  "medicalDatePlaceholder": "DD / MM / YYYY",
+  "medicalStepFreeAccess": "Step-free access",
+  "medicalSectionInsurance": "Insurance & GP",
+  "medicalHealthInsurance": "Health insurance",
+  "medicalInsuranceOther": "Other",
+  "medicalInsurerName": "Insurer name",
+  "medicalPersonalDoctor": "Personal doctor",
+  "medicalDoctorPhone": "Doctor's phone",
+  "medicalAllergiesTitle": "Allergies & intolerances",
+  "medicalAddAllergy": "Add allergy or intolerance",
+  "medicalConditionsTitle": "Chronic conditions",
+  "medicalAddCondition": "Add condition",
+  "medicalImplantsTitle": "Implants & devices",
+  "medicalAddImplant": "Add implant or device",
+  "medicalSurgeriesTitle": "Past surgeries",
+  "medicalAddSurgery": "Add surgery",
+  "medicalContactsTitle": "Emergency contacts",
+  "medicalAddContact": "Add contact",
+  "medicalSince": "Since {year}",
+  "@medicalSince": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "medicalPrimary": "Primary",
+  "medicalKindAllergy": "Allergy",
+  "medicalKindIntolerance": "Intolerance",
+  "medicalCategoryMedication": "Medication",
+  "medicalCategoryFood": "Food",
+  "medicalCategoryOther": "Other",
+  "medicalNothingAdded": "Nothing added",
+  "medicalSheetAddCondition": "Add condition",
+  "medicalSheetEditCondition": "Edit condition",
+  "medicalSheetAddAllergy": "Add allergy",
+  "medicalSheetEditAllergy": "Edit allergy",
+  "medicalSheetAddImplant": "Add implant or device",
+  "medicalSheetEditImplant": "Edit implant or device",
+  "medicalSheetAddSurgery": "Add surgery",
+  "medicalSheetEditSurgery": "Edit surgery",
+  "medicalSheetAddContact": "Add emergency contact",
+  "medicalSheetEditContact": "Edit emergency contact",
+  "medicalFieldName": "Name",
+  "medicalFieldSinceYear": "Since (year)",
+  "medicalFieldNote": "Note",
+  "medicalFieldType": "Type",
+  "medicalFieldCategory": "Category",
+  "medicalFieldReaction": "Reaction",
+  "medicalFieldYear": "Year",
+  "medicalFieldRelation": "Relation",
+  "medicalFieldPhone": "Phone",
+  "medicalHintCondition": "e.g. Asthma",
+  "medicalHintSinceYear": "e.g. 2015",
+  "medicalHintAllergy": "e.g. Penicillin",
+  "medicalHintReaction": "e.g. Rash",
+  "medicalHintImplant": "e.g. Pacemaker",
+  "medicalHintSurgery": "e.g. Appendectomy",
+  "medicalHintSurgeryYear": "e.g. 2019",
+  "medicalHintRelation": "e.g. Mother",
+  "medicalAllergyTypeHelper": "An allergy can cause a severe reaction, an intolerance cannot.",
+  "medicalPrimaryContact": "Primary contact",
+  "medicalPrimaryContactSubtitle": "Called first in an emergency",
+  "medicalRequiredLabel": "{label} (required)",
+  "@medicalRequiredLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "medicalSaveError": "Oops, something went wrong. Please try again.",
+  "medicalDeleteTitle": "Delete this entry?",
+  "medicalDeleteMessage": "It can't be restored.",
+  "medicalHeroKickerGranny": "Emergency card",
+  "medicalHeroKicker": "HEALTHFINDER · EMERGENCY CARD",
+  "medicalHeroTitle": "Emergency Health Information",
+  "medicalHeroBody": "Important information you can keep in one place.",
+  "clinicDetailsTitle": "Clinic Details",
+  "clinicNotFound": "This clinic is not saved on this phone. Ask the assistant again to find it.",
+  "clinicLoading": "Loading…",
+  "clinicSectionContact": "Contact information",
+  "clinicSectionDetails": "Details",
+  "clinicSectionSource": "Information source",
+  "clinicCall": "Call Clinic",
+  "clinicDirections": "Directions",
+  "clinicAddress": "Address",
+  "clinicPhone": "Phone",
+  "clinicDirectionsTo": "Directions to {address}",
+  "@clinicDirectionsTo": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicCallNumber": "Call {phone}",
+  "@clinicCallNumber": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicCallClinic": "Call the clinic, {phone}",
+  "@clinicCallClinic": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicWriteEmail": "Write an email to {email}",
+  "@clinicWriteEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicDistanceAway": "{distance} away",
+  "@clinicDistanceAway": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicSourceLine": "Source: {source} ↗",
+  "@clinicSourceLine": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicOpenSource": "Open the source: {source}",
+  "@clinicOpenSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicSourceDisclaimer": "Opening hours and contacts can change. Confirm directly with the clinic.",
+  "clinicRowToday": "{day} (today)",
+  "@clinicRowToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayClosed": "Closed today",
+  "clinicTodayOpenNow": "Today {hours} · Open now",
+  "@clinicTodayOpenNow": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayClosedNow": "Today {hours} · Closed now",
+  "@clinicTodayClosedNow": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicTodayHours": "Today {hours}",
+  "@clinicTodayHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "profileTitle": "Profile",
+  "profileNotSignedIn": "Not signed in",
+  "profileSignOut": "Sign out",
+  "profileGroupMyHealth": "My health",
+  "profileGroupGeneral": "General",
+  "profileMenuMedicalCardTitle": "Medical Card",
+  "profileMenuMedicalCardSubtitle": "Blood type, allergies, conditions, medications",
+  "profileMenuMedicationsTitle": "My Medications",
+  "profileMenuMedicationsSubtitle": "Schedules and reminders",
+  "profileMenuMoodTitle": "Mood Diary",
+  "profileMenuMoodSubtitle": "Mood history and notes",
+  "profileMenuPreventionTitle": "Prevention & Tips",
+  "profileMenuPreventionSubtitle": "Articles and practical health advice",
+  "profileMenuPersonalTitle": "Personal Information",
+  "profileMenuPersonalSubtitle": "Name, date of birth, height, weight, location",
+  "profileMenuSettingsTitle": "Settings",
+  "profileMenuSettingsSubtitle": "Notifications, privacy, language, help, account",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsRepeatOff": "Off",
+  "settingsRepeatMinutes": "{minutes} min",
+  "settingsTermsAccepted": "Accepted {date}",
+  "settingsTermsNotAccepted": "Not accepted",
+  "settingsSectionPreferences": "App preferences",
+  "settingsSectionNotifications": "Notifications",
+  "settingsSectionPrivacy": "Privacy & Data",
+  "settingsSectionHelp": "Help & Support",
+  "settingsSectionAccount": "Account",
+  "settingsTheme": "Theme",
+  "settingsEasyView": "Easy view",
+  "settingsEasyViewSubtitle": "Larger text and simpler screens",
+  "settingsMedReminders": "Medication reminders",
+  "settingsMedRemindersSubtitle": "At the times of your schedule",
+  "settingsRepeat": "Repeat if not marked",
+  "settingsRepeatSubtitle": "Remind again until the dose is marked",
+  "settingsMoodCheckIn": "Mood check-in",
+  "settingsMoodCheckInSubtitle": "A daily reminder to log your mood",
+  "settingsCheckInTime": "Check-in time",
+  "settingsMoodCheckInTime": "Mood check-in time",
+  "settingsHealthAlerts": "Health alerts",
+  "settingsHealthAlertsSubtitle": "Heatwaves, pollen and air quality",
+  "settingsTips": "Tips & recommendations",
+  "settingsAiChat": "AI chat data processing",
+  "settingsAiChatSubtitle": "Your messages are processed on our server",
+  "settingsAiContext": "Share medical card with AI",
+  "settingsAiContextSubtitle": "Sent with your questions as context",
+  "settingsRememberLocation": "Remember location in a chat",
+  "settingsRememberLocationSubtitle": "Where to search for doctors is asked once per chat. Off: before every search",
+  "settingsAppLock": "App lock",
+  "settingsAppLockSubtitle": "Face ID or fingerprint to open the app",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsTerms": "Terms of use",
+  "settingsDeleteLocalData": "Delete local data",
+  "settingsDeleteLocalDataSubtitle": "Personal information, medical card and settings on this device",
+  "settingsFaq": "FAQ",
+  "settingsContactSupport": "Contact support",
+  "settingsAppVersion": "App version",
+  "settingsSignOut": "Sign out",
+  "settingsDeleteAccount": "Delete account",
+  "personalTitle": "Personal Information",
+  "personalName": "Name",
+  "personalNameHelper": "From your Google account. You can change it.",
+  "personalDateOfBirth": "Date of birth",
+  "personalDatePlaceholder": "DD / MM / YYYY",
+  "personalSex": "Sex",
+  "personalSexFemale": "Female",
+  "personalSexMale": "Male",
+  "personalSexOther": "Other",
+  "personalHeight": "Height",
+  "personalHeightUnit": "cm",
+  "personalWeight": "Weight",
+  "personalWeightUnit": "kg",
+  "personalHomeLocation": "Home location",
+  "personalHomeLocationHelper": "Used to find doctors near home.",
+  "personalSetOnMap": "Set on map",
+  "homeLocationTitle": "Home address",
+  "homeLocationApproximate": "Your phone shares only an approximate location. Move the map so the pin is on your home.",
+  "homeLocationFinding": "Finding the address…",
+  "homeLocationHint": "Move the map so the pin is on your home, or use your current location.",
+  "homeLocationUseCurrent": "Use my current location",
+  "homeLocationSave": "Save home address",
+  "homeLocationRemove": "Remove home address",
+  "homeLocationAccessAllowed": "Location access: allowed",
+  "homeLocationAccessNotAsked": "Location access: not allowed yet. The app asks when you use it.",
+  "homeLocationAccessBlocked": "Location access: blocked",
+  "homeLocationServiceOff": "Location is off on this device",
+  "homeLocationOpenSettings": "Open settings",
+  "@settingsRepeatMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "@settingsTermsAccepted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSkipForNow": "Skip for now",
+  "onboardingContinueLabel": "Continue",
+  "onboardingFinishSetupLater": "Finish setup later",
+  "onboardingStepOfTotal": "STEP {number} OF {total}",
+  "@onboardingStepOfTotal": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStepOfTotalA11y": "Step {number} of {total}",
+  "@onboardingStepOfTotalA11y": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStepKicker": "STEP {number}  •  {name}",
+  "@onboardingStepKicker": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingUpdateLater": "You can update this information later.",
+  "onboardingAddNameToContinue": "Add your name to continue.",
+  "onboardingUseAnotherAccountTitle": "Use another account?",
+  "onboardingUseAnotherAccountText": "You will be signed out. What you entered so far stays with this account.",
+  "onboardingStay": "Stay",
+  "onboardingCouldNotSave": "Could not save. Please try again.",
+  "registrationWelcomeKicker": "WELCOME",
+  "registrationIntroTitle": "Health, made simpler.",
+  "registrationIntroSubtitle": "Find care, manage medication and\nkeep your health notes together.",
+  "registrationIntroCareTitle": "Find the right care",
+  "registrationIntroCareText": "Explore clinics and get guidance nearby.",
+  "registrationIntroMedsTitle": "Remember your medication",
+  "registrationIntroMedsText": "Daily schedules and optional reminders.",
+  "registrationIntroSetupHint": "Set up your profile in a few simple steps.",
+  "registrationGetStarted": "Get started",
+  "registrationHaveAccountLogIn": "Already have an account? Log in",
+  "authLoginAccountSection": "ACCOUNT",
+  "authLoginTitle": "Sign in to HealthFinder",
+  "authLoginDescription": "Use your Google account. No new password to remember.",
+  "authLoginSignOutAnyTime": "You can sign out at any time in Settings.",
+  "authLoginWhatAppGetsTitle": "What HealthFinder gets",
+  "authLoginWhatAppGetsText": "Your name and email, to create your profile. Nothing else from your Google account.",
+  "authLoginConsentStart": "I agree to the ",
+  "authLoginTermsOfService": "Terms of Service",
+  "authLoginConsentMiddle": " and have read the ",
+  "authLoginPrivacyPolicy": "Privacy Policy",
+  "authLoginConsentEnd": ".",
+  "authLoginHealthStaysOnPhone": "Your health details stay on this phone.",
+  "authLoginTickToContinue": "Tick the box above to continue.",
+  "onboardingSigningIn": "Signing in…",
+  "onboardingFinishSetupChip": "Finish setup · {count}",
+  "@onboardingFinishSetupChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingFinishSetupA11y": "Finish setting up your profile, steps left: {count}",
+  "@onboardingFinishSetupA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPermLocation": "Location",
+  "onboardingPermMicrophone": "Microphone",
+  "onboardingPermissionsSection": "PERMISSIONS",
+  "onboardingPermTitle": "Allow what helps you",
+  "onboardingPermDescription": "Each one is optional. Your phone asks you to confirm it.",
+  "onboardingPermAllowed": "Allowed. Tap to change it in your phone settings.",
+  "onboardingPermLocationBlocked": "Blocked in your phone settings. Tap to open them.",
+  "onboardingPermLocationText": "Find doctors near you. Only while you use the app.",
+  "onboardingPermMicrophoneText": "Ask your questions by voice.",
+  "onboardingPermChangeLaterTitle": "You can change this later",
+  "onboardingPermChangeLaterText": "In your phone's settings. Notifications are asked when you turn on a reminder.",
+  "onboardingAboutYouSection": "ABOUT YOU",
+  "onboardingAboutYouTitle": "A little about you",
+  "onboardingAboutYouDescription": "Your name comes from Google. Everything else is optional.",
+  "onboardingNameRequired": "Name *",
+  "onboardingNameHint": "Your preferred name",
+  "onboardingDateOfBirthOptional": "Date of birth (optional)",
+  "onboardingSexOptional": "Sex (optional)",
+  "onboardingHeightOptional": "Height (optional)",
+  "onboardingWeightOptional": "Weight (optional)",
+  "onboardingShareComfortableTitle": "Only share what is comfortable",
+  "onboardingShareComfortableText": "You can add health details later.",
+  "onboardingHomeSection": "HOME LOCATION",
+  "onboardingHomeTitle": "Where is home?",
+  "onboardingHomeDescription": "Used to find doctors near home when your location is off.",
+  "onboardingDontKnow": "I don't know",
+  "onboardingMedicalSection": "MEDICAL CARD",
+  "onboardingMedBasicsTitle": "Your medical card",
+  "onboardingMedBasicsDescription": "Useful in an emergency and to find the right doctor. All optional.",
+  "onboardingSelectBloodType": "Select blood type",
+  "onboardingOtherInsurer": "Other insurer",
+  "onboardingOtherInsurerHint": "e.g. a foreign insurer",
+  "onboardingGpName": "GP name",
+  "onboardingGpNameHint": "Your general practitioner",
+  "onboardingGpPhone": "GP phone",
+  "onboardingPrivateMedicalTitle": "Private medical information",
+  "onboardingPrivateMedicalText": "Stored on this phone. Edit or remove these details anytime.",
+  "onboardingExpectedDueDate": "Expected due date",
+  "onboardingMedDetailsTitle": "A few more details",
+  "onboardingMedDetailsDescription": "Answer only what applies to you.",
+  "onboardingArePregnant": "Are you pregnant?",
+  "onboardingYes": "Yes",
+  "onboardingNo": "No",
+  "onboardingExpectedDueDateRequired": "Expected due date *",
+  "onboardingChooseDate": "Choose a date",
+  "onboardingDueDateHelper": "Required if Yes. Hidden after this date.",
+  "onboardingStepFreeText": "Wheelchair or stroller. Used to filter places.",
+  "onboardingNotesOptional": "Notes (optional)",
+  "onboardingNotesHint": "Anything else doctors should know",
+  "onboardingHistoryTitle": "Health history",
+  "onboardingHistoryDescription": "Add what you know. Each entry opens a short form.",
+  "onboardingAllergiesIntolerances": "Allergies and intolerances",
+  "onboardingImplantsTitle": "Implants and surgeries",
+  "onboardingImplantsDescription": "Devices and past operations doctors should know about.",
+  "onboardingImplantsDevices": "Implants and devices",
+  "onboardingAddImplant": "Add implant",
+  "onboardingEmergencyDescription": "People to call if something happens to you.",
+  "onboardingContacts": "Contacts",
+  "onboardingShownOnCardTitle": "Shown on your medical card",
+  "onboardingShownOnCardText": "So others can call them in an emergency. One contact can be primary.",
+  "onboardingPreferencesSection": "PREFERENCES",
+  "onboardingPrefTitle": "Make it yours",
+  "onboardingPrefDescription": "Reminders and privacy. Change them any time in Settings.",
+  "onboardingMedicationRemindersText": "At the times of your schedule.",
+  "onboardingMoodCheckInText": "A daily reminder to log your mood.",
+  "onboardingPrivacyChoices": "Privacy choices",
+  "onboardingPersonalizeAi": "Personalize AI suggestions",
+  "onboardingPersonalizeAiText": "Shares your medical card with the assistant. Only if you choose. Off by default.",
+  "onboardingChoicesYoursTitle": "Your choices are always yours",
+  "onboardingChoicesYoursText": "Change these settings at any time.",
+  "onboardingReviewMySetup": "Review my setup",
+  "onboardingReadyKicker": "READY",
+  "onboardingYourSetup": "Your setup",
+  "onboardingAboutYou": "About you",
+  "onboardingMedications": "Medications",
+  "onboardingPermissions": "Permissions",
+  "onboardingDone": "Done",
+  "onboardingOpenApp": "Open HealthFinder",
+  "onboardingRevisitSettings": "You can always revisit Settings.",
+  "onboardingSetupComplete": "SETUP COMPLETE",
+  "onboardingAllSet": "You're all set!",
+  "onboardingProfileReady": "Your profile is ready.\nEdit any detail anytime.",
+  "onboardingMedicalCardTitle": "Medical card",
+  "onboardingRemindersPrivacy": "Reminders & privacy",
+  "onboardingSignedIn": "Signed in",
+  "onboardingPartsShort": "{done} of {total}",
+  "@onboardingPartsShort": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSkipped": "Skipped",
+  "onboardingComesLater": "Comes later",
+  "onboardingSkippedList": "Skipped: {names}",
+  "@onboardingSkippedList": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTapToSetUp": "Tap to set it up now",
+  "onboardingLegendSkipped": "Skipped · tap a section to finish it",
+  "onboardingPartPermissions": "Permissions",
+  "onboardingPartPersonal": "Personal details",
+  "onboardingPartMedicalBasics": "Basics",
+  "onboardingPartMedicalDetails": "Pregnancy & access",
+  "onboardingPartHealthHistory": "Health history",
+  "onboardingPartImplants": "Implants & surgeries",
+  "onboardingPartPreferences": "Reminders & privacy",
+  "onboardingPermTurnOffTitle": "Turn it off in the phone settings",
+  "onboardingPermTurnOffText": "HealthFinder can't take a permission back by itself. In the phone settings open Permissions → {name} and choose Don't allow.",
+  "@onboardingPermTurnOffText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPermBlockedTitle": "{name} is blocked",
+  "@onboardingPermBlockedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPermBlockedText": "Android won't ask again. In the phone settings open Permissions → {name} and allow it.",
+  "@onboardingPermBlockedText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

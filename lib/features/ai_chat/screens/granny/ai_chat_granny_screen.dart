@@ -30,6 +30,7 @@ class _AiChatGrannyScreenState extends State<AiChatGrannyScreen> with AiChatScre
   ChatPromptRequest? get initialPrompt => widget.initialPrompt;
 
   void _openHistory() {
+    refreshChatHistory();
     showChatHistoryDrawer(
       context,
       chats: savedChats,

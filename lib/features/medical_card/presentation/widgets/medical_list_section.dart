@@ -4,6 +4,7 @@ import '../../../../core/mode/mode_variant.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/placeholder_text.dart';
@@ -37,9 +38,9 @@ class MedicalListSection extends StatelessWidget {
       children: [
         SectionTitle(title),
         if (items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 2),
-            child: PlaceholderText('Nothing added'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: PlaceholderText(AppLocalizations.of(context).medicalNothingAdded),
           )
         else
           GroupedCard(children: items),

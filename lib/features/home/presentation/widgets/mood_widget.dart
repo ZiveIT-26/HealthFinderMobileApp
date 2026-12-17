@@ -10,6 +10,7 @@ import '../../data/mood_repository.dart';
 import '../../logic/mood_controller.dart';
 import 'voice_input_button.dart';
 import 'widget_header.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// "Mood Today": mood picker and note. Selection and note live in
 /// [MoodController]; "Save" sends them through the [MoodRepository].
@@ -35,6 +36,7 @@ class _MoodWidgetState extends State<MoodWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GradientSurface(
       background: AppGradients.mood,
       child: ListenableBuilder(
@@ -43,9 +45,9 @@ class _MoodWidgetState extends State<MoodWidget> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.s,
           children: [
-            const WidgetHeader(
-              title: 'Mood Today',
-              action: WidgetArrowButton(color: AppColors.actionPink),
+            WidgetHeader(
+              title: l10n.homeMoodTitle,
+              action: const WidgetArrowButton(color: AppColors.actionPink),
             ),
             // Options share the available width equally.
             Row(
@@ -81,10 +83,11 @@ class _MoodOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       button: true,
       selected: isSelected,
-      label: mood.label,
+      label: mood.label(l10n),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -98,7 +101,7 @@ class _MoodOption extends StatelessWidget {
               width: 48,
               height: 48,
             ),
-            Text(mood.label, style: AppTextStyles.meta, maxLines: 1),
+            Text(mood.label(l10n), style: AppTextStyles.meta, maxLines: 1),
           ],
         ),
       ),
@@ -113,11 +116,12 @@ class _NoteField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final status = controller.status;
     final label = switch (status) {
-      MoodSaveStatus.saved => 'Saved',
-      MoodSaveStatus.error => 'Retry',
-      _ => 'Save',
+      MoodSaveStatus.saved => l10n.homeMoodSaved,
+      MoodSaveStatus.error => l10n.commonRetry,
+      _ => l10n.commonSave,
     };
 
     return Container(
@@ -137,7 +141,7 @@ class _NoteField extends StatelessWidget {
                 textInputAction: TextInputAction.done,
                 maxLines: 1,
                 decoration: InputDecoration.collapsed(
-                  hintText: 'Note (optional)',
+                  hintText: l10n.homeMoodNoteOptional,
                   hintStyle: AppTextStyles.body,
                 ),
               ),

@@ -82,12 +82,12 @@ class AuthController extends ChangeNotifier {
         return;
       }
       debugPrint('Google sign-in failed: ${e.code} ${e.description}');
-      throw const AuthException('Google sign-in failed. Please try again.');
+      throw const AuthException(AuthError.googleFailed);
     }
 
     final idToken = account.authentication.idToken;
     if (idToken == null) {
-      throw const AuthException('Google did not return an ID token.');
+      throw const AuthException(AuthError.noIdToken);
     }
 
     final session = await _api.signInWithGoogle(idToken);
@@ -97,16 +97,20 @@ class AuthController extends ChangeNotifier {
   }
 
   /// Debug only: the backend test user (POST /auth/test-login) with the
-  /// sample medical card from `dev_account.dart`.
-  Future<void> signInForTesting() async {
+  /// sample medical card from `dev_account.dart`, or with nothing on this
+  /// device ([emptyProfile], to try the first-launch setup again).
+  Future<void> signInForTesting({bool emptyProfile = false}) async {
     final session = await _api.signInForTesting();
-    await _secure.writeAccessToken(session.accessToken);
     // Same user id as the backend test user; also seeds an untouched card.
     await signInDevelopmentAccount(
       account: _repositories.account,
       personalInfo: _repositories.personalInfo,
       medicalCard: _repositories.medicalCard,
+      emptyProfile: emptyProfile,
     );
+    // After the local sign-in: an empty profile is made by "Delete my
+    // data", which also clears the stored token.
+    await _secure.writeAccessToken(session.accessToken);
     _setToken(session.accessToken);
   }
 
@@ -135,7 +139,7 @@ class AuthController extends ChangeNotifier {
   /// removed then.
   Future<void> deleteAccount() async {
     final token = _accessToken;
-    if (token == null) throw const AuthException('You are not signed in.');
+    if (token == null) throw const AuthException(AuthError.notSignedIn);
     await _api.deleteAccount(token);
     // Also signs out locally; the token is gone on the server already.
     await _repositories.account.deleteMyData();
@@ -158,9 +162,9 @@ class AuthController extends ChangeNotifier {
 
   /// HTTP client for backend calls that need the user's token.
   http.Client createClient() => AuthorizedClient(
-        token: () => _accessToken,
-        onUnauthorized: _onUnauthorized,
-      );
+    token: () => _accessToken,
+    onUnauthorized: _onUnauthorized,
+  );
 
   void _onUnauthorized(String rejectedToken) {
     // Ignore late 401s for a token that has already been replaced. The
