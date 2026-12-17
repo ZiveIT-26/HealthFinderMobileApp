@@ -82,12 +82,12 @@ class AuthController extends ChangeNotifier {
         return;
       }
       debugPrint('Google sign-in failed: ${e.code} ${e.description}');
-      throw const AuthException('Google sign-in failed. Please try again.');
+      throw const AuthException(AuthError.googleFailed);
     }
 
     final idToken = account.authentication.idToken;
     if (idToken == null) {
-      throw const AuthException('Google did not return an ID token.');
+      throw const AuthException(AuthError.noIdToken);
     }
 
     final session = await _api.signInWithGoogle(idToken);
@@ -135,7 +135,7 @@ class AuthController extends ChangeNotifier {
   /// removed then.
   Future<void> deleteAccount() async {
     final token = _accessToken;
-    if (token == null) throw const AuthException('You are not signed in.');
+    if (token == null) throw const AuthException(AuthError.notSignedIn);
     await _api.deleteAccount(token);
     // Also signs out locally; the token is gone on the server already.
     await _repositories.account.deleteMyData();

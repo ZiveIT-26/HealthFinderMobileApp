@@ -20,33 +20,35 @@ import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/models/user_settings.dart';
 import '../widgets/account_actions.dart';
 import '../widgets/settings_controls.dart';
 
-const _languages = <(String?, String)>[
-  (null, 'System'),
-  ('en', 'English'),
-  ('sk', 'Slovenčina'),
-];
+List<(String?, String)> _languages(AppLocalizations l10n) => [
+      (null, l10n.commonSystem),
+      ('en', 'English'),
+      ('sk', 'Slovenčina'),
+    ];
 
-const _themes = [
-  (ThemeMode.system, 'System'),
-  (ThemeMode.light, 'Light'),
-  (ThemeMode.dark, 'Dark'),
-];
+List<(ThemeMode, String)> _themes(AppLocalizations l10n) => [
+      (ThemeMode.system, l10n.commonSystem),
+      (ThemeMode.light, l10n.settingsThemeLight),
+      (ThemeMode.dark, l10n.settingsThemeDark),
+    ];
 
-const _repeatIntervals = [
-  SheetOption<int?>(null, 'Off'),
-  SheetOption<int?>(10, '10 min'),
-  SheetOption<int?>(15, '15 min'),
-  SheetOption<int?>(30, '30 min'),
-];
+List<SheetOption<int?>> _repeatIntervals(AppLocalizations l10n) => [
+      SheetOption<int?>(null, l10n.settingsRepeatOff),
+      SheetOption<int?>(10, l10n.settingsRepeatMinutes(10)),
+      SheetOption<int?>(15, l10n.settingsRepeatMinutes(15)),
+      SheetOption<int?>(30, l10n.settingsRepeatMinutes(30)),
+    ];
 
 /// Subtitle of the Terms of use row, from the `terms` consent.
-String _termsStatus(Consent? terms) => terms != null && terms.isValid
-    ? 'Accepted ${formatDate(terms.grantedAt)}'
-    : 'Not accepted';
+String _termsStatus(AppLocalizations l10n, Consent? terms) =>
+    terms != null && terms.isValid
+        ? l10n.settingsTermsAccepted(formatDate(terms.grantedAt, l10n.localeName))
+        : l10n.settingsTermsNotAccepted;
 
 String _label<T>(List<SheetOption<T>> options, T value) =>
     options.firstWhere((o) => o.value == value, orElse: () => options.first).label;
@@ -87,8 +89,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final preferences = SettingsScope.of(context);
+    final l10n = AppLocalizations.of(context);
     return DetailPage(
-      title: 'Settings',
+      title: l10n.commonSettings,
       realTextSize: true,
       body: StreamBuilder<UserSettings>(
         stream: _settings,
@@ -118,25 +121,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     final hasAccount = settings != null;
     final s = settings ?? UserSettings.defaults;
+    final l10n = AppLocalizations.of(context);
 
     return SectionList(
       children: [
-        const SectionTitle('App preferences'),
+        SectionTitle(l10n.settingsSectionPreferences),
         // Labeled choices, as on Personal Information.
         LabeledField(
-          label: 'Language',
-          helper: 'System uses the language of your phone.',
+          label: l10n.settingsLanguage,
+          helper: l10n.settingsLanguageHelper,
           child: ChoiceGroup<String?>(
-            options: _languages,
+            options: _languages(l10n),
             value: preferences.locale?.languageCode,
             allowNone: false,
             onChanged: (code) => preferences.setLocale(code == null ? null : Locale(code)),
           ),
         ),
         LabeledField(
-          label: 'Theme',
+          label: l10n.settingsTheme,
           child: ChoiceGroup<ThemeMode>(
-            options: _themes,
+            options: _themes(l10n),
             value: preferences.themeMode,
             allowNone: false,
             onChanged: (mode) {
@@ -149,103 +153,101 @@ class _SettingsScreenState extends State<SettingsScreen> {
         GroupedCard(children: [
           SettingsSwitchTile(
             // Shown to users as "Easy view"; "Granny mode" is the internal name.
-            title: 'Easy view',
-            subtitle: 'Larger text and simpler screens',
+            title: l10n.settingsEasyView,
+            subtitle: l10n.settingsEasyViewSubtitle,
             value: preferences.grannyMode,
             onChanged: preferences.setGrannyMode,
           ),
         ]),
-        const SectionTitle('Notifications'),
+        SectionTitle(l10n.settingsSectionNotifications),
         GroupedCard(children: [
           SettingsSwitchTile(
-            title: 'Medication reminders',
-            subtitle: 'At the times of your schedule',
+            title: l10n.settingsMedReminders,
+            subtitle: l10n.settingsMedRemindersSubtitle,
             value: s.medicationRemindersEnabled,
             enabled: hasAccount,
             onChanged: (v) => _update((current) => current.copyWith(medicationRemindersEnabled: v)),
           ),
           SettingsValueTile(
-            title: 'Repeat if not marked',
-            subtitle: 'Remind again until the dose is marked',
-            value: _label(_repeatIntervals, s.repeatReminderMinutes),
+            title: l10n.settingsRepeat,
+            subtitle: l10n.settingsRepeatSubtitle,
+            value: _label(_repeatIntervals(l10n), s.repeatReminderMinutes),
             enabled: hasAccount && s.medicationRemindersEnabled,
             onTap: () => _pickRepeat(s),
           ),
           SettingsSwitchTile(
-            title: 'Mood check-in',
-            subtitle: 'A daily reminder to log your mood',
+            title: l10n.settingsMoodCheckIn,
+            subtitle: l10n.settingsMoodCheckInSubtitle,
             value: s.moodRemindersEnabled,
             enabled: hasAccount,
             onChanged: (v) => _update((current) => current.copyWith(moodRemindersEnabled: v)),
           ),
           SettingsValueTile(
-            title: 'Check-in time',
+            title: l10n.settingsCheckInTime,
             value: MaterialLocalizations.of(context)
                 .formatTimeOfDay(s.moodReminderTime, alwaysUse24HourFormat: true),
             enabled: hasAccount && s.moodRemindersEnabled,
             onTap: () => _pickCheckInTime(s),
           ),
           SettingsSwitchTile(
-            title: 'Health alerts',
-            subtitle: 'Heatwaves, pollen and air quality',
+            title: l10n.settingsHealthAlerts,
+            subtitle: l10n.settingsHealthAlertsSubtitle,
             value: s.healthAlertsEnabled,
             enabled: hasAccount,
             onChanged: (v) => _update((current) => current.copyWith(healthAlertsEnabled: v)),
           ),
           SettingsSwitchTile(
-            title: 'Tips & recommendations',
+            title: l10n.settingsTips,
             value: s.recommendationsEnabled,
             enabled: hasAccount,
             onChanged: (v) => _update((current) => current.copyWith(recommendationsEnabled: v)),
           ),
         ]),
-        const SectionTitle('Privacy & Data'),
+        SectionTitle(l10n.settingsSectionPrivacy),
         GroupedCard(children: [
           SettingsSwitchTile(
-            title: 'AI chat data processing',
-            subtitle: 'Your messages are processed on our server',
+            title: l10n.settingsAiChat,
+            subtitle: l10n.settingsAiChatSubtitle,
             value: aiChat,
             enabled: hasAccount,
             onChanged: _setAiChat,
           ),
           SettingsSwitchTile(
-            title: 'Share medical card with AI',
-            subtitle: 'Sent with your questions as context',
+            title: l10n.settingsAiContext,
+            subtitle: l10n.settingsAiContextSubtitle,
             value: aiChat && aiContext,
             enabled: hasAccount && aiChat,
             onChanged: (v) => _setConsent(ConsentType.aiContext, v),
           ),
           SettingsSwitchTile(
-            title: 'Remember location in a chat',
-            subtitle: 'Where to search for doctors is asked once per chat. '
-                'Off: before every search',
+            title: l10n.settingsRememberLocation,
+            subtitle: l10n.settingsRememberLocationSubtitle,
             value: preferences.chatLocationRemember,
             onChanged: preferences.setChatLocationRemember,
           ),
           SettingsSwitchTile(
-            title: 'App lock',
-            subtitle: 'Face ID or fingerprint to open the app',
+            title: l10n.settingsAppLock,
+            subtitle: l10n.settingsAppLockSubtitle,
             value: preferences.appLockEnabled,
             onChanged: preferences.setAppLockEnabled,
           ),
           SettingsLinkTile(
-            title: 'Privacy policy',
+            title: l10n.settingsPrivacyPolicy,
             external: true,
             onTap: _linkAction(AppLinks.privacyPolicy),
           ),
           StreamBuilder<Consent?>(
             stream: _terms,
             builder: (context, terms) => SettingsLinkTile(
-              title: 'Terms of use',
-              subtitle: _termsStatus(terms.data),
+              title: l10n.settingsTerms,
+              subtitle: _termsStatus(l10n, terms.data),
               external: true,
               onTap: _linkAction(AppLinks.termsOfUse),
             ),
           ),
           CardTile(
-            title: 'Delete local data',
-            subtitle: 'Personal information, medical card and settings '
-                'on this device',
+            title: l10n.settingsDeleteLocalData,
+            subtitle: l10n.settingsDeleteLocalDataSubtitle,
             titleColor: AppColors.actionPink,
             enabled: hasAccount,
             onTap: () => confirmDeleteLocalData(context),
@@ -256,15 +258,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ]),
-        const SectionTitle('Help & Support'),
+        SectionTitle(l10n.settingsSectionHelp),
         GroupedCard(children: [
           SettingsLinkTile(
-            title: 'FAQ',
+            title: l10n.settingsFaq,
             external: true,
             onTap: _linkAction(AppLinks.faq),
           ),
           SettingsLinkTile(
-            title: 'Contact support',
+            title: l10n.settingsContactSupport,
             external: true,
             onTap: _linkAction(
               AppLinks.supportEmail == null
@@ -275,7 +277,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           FutureBuilder<PackageInfo>(
             future: _packageInfo,
             builder: (context, info) => CardTile(
-              title: 'App version',
+              title: l10n.settingsAppVersion,
               trailing: Text(
                 info.data == null ? '—' : info.data!.version,
                 style: context.isGrannyMode ? GrannyTextStyles.label : AppTextStyles.detailRowValue,
@@ -283,30 +285,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ]),
-        const SectionTitle('Account'),
+        SectionTitle(l10n.settingsSectionAccount),
         if (context.isGrannyMode) ...[
           GrannyButton(
-            label: 'Sign out',
+            label: l10n.settingsSignOut,
             icon: const Icon(Icons.logout),
             variant: GrannyButtonVariant.soft,
             onTap: hasAccount ? authController.signOut : null,
           ),
           GrannyButton(
-            label: 'Delete account',
+            label: l10n.settingsDeleteAccount,
             icon: const Icon(Icons.delete_outline),
             variant: GrannyButtonVariant.danger,
             onTap: hasAccount ? () => confirmDeleteAccount(context) : null,
           ),
         ] else ...[
           AppButton.text(
-            'Sign out',
+            l10n.settingsSignOut,
             variant: AppButtonVariant.soft,
             size: AppButtonSize.large,
             expanded: true,
             onTap: hasAccount ? authController.signOut : null,
           ),
           AppButton.text(
-            'Delete account',
+            l10n.settingsDeleteAccount,
             variant: AppButtonVariant.soft,
             size: AppButtonSize.large,
             expanded: true,
@@ -341,10 +343,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _pickRepeat(UserSettings settings) async {
+    final l10n = AppLocalizations.of(context);
     final picked = await showOptionsSheet(
       context: context,
-      title: 'Repeat if not marked',
-      options: _repeatIntervals,
+      title: l10n.settingsRepeat,
+      options: _repeatIntervals(l10n),
       selected: settings.repeatReminderMinutes,
     );
     if (picked != null) {
@@ -353,10 +356,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _pickCheckInTime(UserSettings settings) async {
+    final l10n = AppLocalizations.of(context);
     final picked = await showTimePicker(
       context: context,
       initialTime: settings.moodReminderTime,
-      helpText: 'Mood check-in time',
+      helpText: l10n.settingsMoodCheckInTime,
     );
     if (picked != null) await _update((current) => current.copyWith(moodReminderTime: picked));
   }

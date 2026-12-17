@@ -7,6 +7,7 @@ import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/granny/granny_question_composer.dart';
 import 'voice_input_button.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Shared question input for the standard and granny home assistant cards.
 class HomeAssistantComposer extends StatefulWidget {
@@ -45,9 +46,9 @@ class _HomeAssistantComposerState extends State<HomeAssistantComposer> {
   @override
   Widget build(BuildContext context) => widget.isGrannyMode
       ? _buildGrannyComposer()
-      : _buildStandardComposer();
+      : _buildStandardComposer(AppLocalizations.of(context));
 
-  Widget _buildStandardComposer() {
+  Widget _buildStandardComposer(AppLocalizations l10n) {
     return Container(
       padding: FieldStyle.actionPadding,
       decoration: BoxDecoration(
@@ -65,7 +66,7 @@ class _HomeAssistantComposerState extends State<HomeAssistantComposer> {
                 onSubmitted: (_) => _submit(),
                 style: AppTextStyles.body.copyWith(color: AppColors.ink),
                 decoration: InputDecoration.collapsed(
-                  hintText: 'Type your health question...',
+                  hintText: l10n.homeAiQuestionHint,
                   hintStyle: AppTextStyles.body,
                 ).copyWith(
                   filled: false,
@@ -80,7 +81,7 @@ class _HomeAssistantComposerState extends State<HomeAssistantComposer> {
             valueListenable: _controller,
             builder: (context, value, _) => AppButton.icon(
               const AppIcon(AppIcons.send),
-              tooltip: 'Send',
+              tooltip: l10n.commonSend,
               size: AppButtonSize.compact,
               onTap: value.text.trim().isEmpty ? null : _submit,
             ),

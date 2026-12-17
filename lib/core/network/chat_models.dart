@@ -13,6 +13,54 @@ class Doctor {
         additionalInfo = j['additionalInfo'];
 }
 
+/// One entry returned by GET /chat/sessions.
+class ChatSession {
+  const ChatSession({
+    required this.id,
+    required this.title,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String? title;
+  final DateTime createdAt;
+
+  factory ChatSession.fromJson(Map<String, dynamic> json) => ChatSession(
+        id: json['id'] as String,
+        title: json['title'] as String?,
+        createdAt: DateTime.parse(json['createdAt'] as String).toLocal(),
+      );
+}
+
+/// One chronological entry returned by GET /chat/history/:sessionId.
+class HistoryMessage {
+  const HistoryMessage({
+    required this.isUser,
+    required this.content,
+    this.doctors = const [],
+  });
+
+  final bool isUser;
+  final String content;
+  final List<Doctor> doctors;
+
+  factory HistoryMessage.fromJson(Map<String, dynamic> json) {
+    final payload = json['payload'];
+    final doctors = payload is Map<String, dynamic> &&
+            payload['type'] == 'doctors_list'
+        ? (payload['doctors'] as List? ?? const [])
+            .map((doctor) => Doctor.fromJson(doctor as Map<String, dynamic>))
+            .toList()
+        : const <Doctor>[];
+
+    return HistoryMessage(
+      isUser: json['role'] == 'user',
+      content: json['content'] as String? ?? '',
+      doctors: doctors,
+    );
+  }
+}
+
 // One class per kind of SSE event your server sends
 sealed class ChatEvent {}
 

@@ -38,12 +38,12 @@ class AuthApi {
       res = await http.Response.fromStream(await request.send());
     } on http.ClientException catch (e) {
       debugPrint('Auth request $method $path failed: $e');
-      throw const AuthException('Could not reach the server. Check your connection.');
+      throw const AuthException(AuthError.network);
     }
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
       debugPrint('Auth request $method $path: ${res.statusCode} ${res.body}');
-      throw const AuthException('Oops, something went wrong. Please try again later.');
+      throw const AuthException(AuthError.server);
     }
   }
 
@@ -57,16 +57,16 @@ class AuthApi {
       );
     } on http.ClientException catch (e) {
       debugPrint('Auth request to $baseUrl$path failed: $e');
-      throw const AuthException('Could not reach the server. Check your connection.');
+      throw const AuthException(AuthError.network);
     }
 
     if (res.statusCode < 200 || res.statusCode >= 300) {
       debugPrint('Auth request to $baseUrl$path: ${res.statusCode} ${res.body}');
-      throw AuthException(switch (res.statusCode) {
-        401 => 'Google sign-in was rejected by the server.',
-        403 => 'This sign-in method is disabled on the server.',
-        _ => 'Sign-in failed (${res.statusCode}).',
-      });
+      throw switch (res.statusCode) {
+        401 => const AuthException(AuthError.rejected),
+        403 => const AuthException(AuthError.disabled),
+        _ => AuthException(AuthError.failed, res.statusCode),
+      };
     }
 
     return AuthSession.fromJson(jsonDecode(res.body) as Map<String, dynamic>);

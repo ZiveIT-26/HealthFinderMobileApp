@@ -14,6 +14,7 @@ import '../../../../core/widgets/draft_form.dart';
 import '../../../../core/widgets/form_fields.dart';
 import '../../../../core/widgets/inline_text_field.dart';
 import '../../../../core/widgets/section_list.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/models/personal_info.dart';
 import '../../data/models/profile.dart';
 
@@ -79,8 +80,9 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
   @override
   Widget build(BuildContext context) {
     final info = draft;
+    final l10n = AppLocalizations.of(context);
     return DetailPage(
-      title: 'Personal Information',
+      title: l10n.personalTitle,
       realTextSize: true,
       action: saveButton,
       body: SectionList(
@@ -93,6 +95,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
 
   /// Labeled outlined fields, as in the onboarding "A little about you".
   Widget _form(PersonalInfo info) {
+    final l10n = AppLocalizations.of(context);
     final email = _profile?.email;
     final dateOfBirth = info.dateOfBirth;
 
@@ -101,18 +104,18 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
       spacing: AppSpacing.l,
       children: [
         LabeledField(
-          label: 'Name',
-          helper: 'From your Google account. You can change it.',
+          label: l10n.personalName,
+          helper: l10n.personalNameHelper,
           child: InlineTextField(
             controller: _displayName,
             textAlign: TextAlign.left,
             // Empty: the Google name is used.
-            hint: _profile?.displayName ?? 'Not set',
+            hint: _profile?.displayName ?? l10n.commonNotSet,
             onChanged: (value) => edit((i) => i.copyWith(displayName: value)),
           ),
         ),
         LabeledField(
-          label: 'Email',
+          label: l10n.commonEmail,
           child: PickerField(
             value: email == null ? null : maskEmail(email),
             icon: null,
@@ -120,19 +123,19 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
           ),
         ),
         LabeledField(
-          label: 'Date of birth',
+          label: l10n.personalDateOfBirth,
           child: PickerField(
-            value: dateOfBirth == null ? null : formatDate(dateOfBirth),
-            placeholder: 'DD / MM / YYYY',
+            value: dateOfBirth == null ? null : formatDate(dateOfBirth, l10n.localeName),
+            placeholder: l10n.personalDatePlaceholder,
             icon: Icons.calendar_today_outlined,
             onTap: () => _pickDateOfBirth(dateOfBirth),
             onClear: () => edit((i) => i.copyWith(dateOfBirth: null)),
           ),
         ),
         LabeledField(
-          label: 'Sex',
+          label: l10n.personalSex,
           child: ChoiceGroup<Sex>(
-            options: [for (final sex in Sex.values) (sex, sex.label)],
+            options: [for (final sex in Sex.values) (sex, sex.label(l10n))],
             value: info.sex,
             onChanged: (value) => edit((i) => i.copyWith(sex: value)),
           ),
@@ -143,7 +146,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
           children: [
             Expanded(
               child: LabeledField(
-                label: 'Height',
+                label: l10n.personalHeight,
                 child: InlineTextField(
                   controller: _height,
                   textAlign: TextAlign.left,
@@ -152,7 +155,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(3),
                   ],
-                  suffix: 'cm',
+                  suffix: l10n.personalHeightUnit,
                   onChanged: (value) => edit(
                     (i) => i.copyWith(heightCm: value == null ? null : int.parse(value)),
                   ),
@@ -161,7 +164,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
             ),
             Expanded(
               child: LabeledField(
-                label: 'Weight',
+                label: l10n.personalWeight,
                 child: InlineTextField(
                   controller: _weight,
                   textAlign: TextAlign.left,
@@ -170,7 +173,7 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
                     // Up to 3 digits, then one decimal; comma or dot.
                     FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}([.,]\d?)?')),
                   ],
-                  suffix: 'kg',
+                  suffix: l10n.personalWeightUnit,
                   onChanged: (value) => edit(
                     (i) => i.copyWith(weightKg: _parseWeight(value)),
                   ),
@@ -180,11 +183,11 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
           ],
         ),
         LabeledField(
-          label: 'Home location',
-          helper: 'Used to find doctors near home.',
+          label: l10n.personalHomeLocation,
+          helper: l10n.personalHomeLocationHelper,
           child: PickerField(
             value: info.fallbackLocation?.label,
-            placeholder: 'Set on map',
+            placeholder: l10n.personalSetOnMap,
             icon: Icons.chevron_right,
             onTap: _editHomeLocation,
           ),
@@ -227,9 +230,9 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen>
 }
 
 extension on Sex {
-  String get label => switch (this) {
-        Sex.female => 'Female',
-        Sex.male => 'Male',
-        Sex.other => 'Other',
+  String label(AppLocalizations l10n) => switch (this) {
+        Sex.female => l10n.personalSexFemale,
+        Sex.male => l10n.personalSexMale,
+        Sex.other => l10n.personalSexOther,
       };
 }

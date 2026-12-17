@@ -1,5 +1,5 @@
-/// "1987-06-15". Until the app is localized, dates are shown in ISO format.
-String formatDate(DateTime date) =>
-    '${date.year.toString().padLeft(4, '0')}-'
-    '${date.month.toString().padLeft(2, '0')}-'
-    '${date.day.toString().padLeft(2, '0')}';
+import 'package:intl/intl.dart';
+
+/// "Jun 15, 1987" in English, "15. 6. 1987" in Slovak.
+/// [locale] is `AppLocalizations.of(context).localeName`.
+String formatDate(DateTime date, String locale) => DateFormat.yMMMd(locale).format(date);

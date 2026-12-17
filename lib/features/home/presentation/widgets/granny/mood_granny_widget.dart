@@ -14,6 +14,7 @@ import 'package:health_finder/features/home/logic/mood_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget_header.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 /// "How do you feel?" for the granny interface: big rows instead of small
 /// icons, a large note field and large save / mic buttons.
@@ -50,6 +51,7 @@ class _MoodGrannyWidgetState extends State<MoodGrannyWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GradientSurface(
       background: AppGradients.mood,
       padding: const EdgeInsets.symmetric(
@@ -63,12 +65,12 @@ class _MoodGrannyWidgetState extends State<MoodGrannyWidget> {
           spacing: AppSpacing.m,
           children: [
             WidgetHeader(
-              title: 'How do you feel?',
+              title: l10n.homeMoodGrannyTitle,
               large: true,
               action: WidgetArrowButton(
                 color: AppColors.actionPink,
                 large: true,
-                tooltip: 'Open mood history',
+                tooltip: l10n.homeMoodOpenHistory,
                 onTap: widget.onOpen,
               ),
             ),
@@ -87,7 +89,7 @@ class _MoodGrannyWidgetState extends State<MoodGrannyWidget> {
               spacing: AppSpacing.s,
               children: [
                 Text(
-                  'Note (optional)',
+                  l10n.homeMoodNoteOptional,
                   style: AppTextStyles.fieldLabel.copyWith(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
@@ -124,12 +126,13 @@ class _GrannyMoodRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final radius = BorderRadius.circular(AppRadius.field);
 
     return Semantics(
       button: true,
       selected: isSelected,
-      label: mood.label,
+      label: mood.label(l10n),
       child: Material(
         color: isSelected ? _selectedFill : AppColors.white,
         borderRadius: radius,
@@ -153,7 +156,7 @@ class _GrannyMoodRow extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      mood.label,
+                      mood.label(l10n),
                       style: AppTextStyles.label.copyWith(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
@@ -163,7 +166,7 @@ class _GrannyMoodRow extends StatelessWidget {
                   ),
                   if (isSelected)
                     Text(
-                      'Selected',
+                      l10n.homeMoodSelected,
                       style: AppTextStyles.label.copyWith(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -187,6 +190,7 @@ class _GrannyNoteInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final textStyle = FieldStyle.value.copyWith(fontSize: 22);
 
     OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(
@@ -203,7 +207,7 @@ class _GrannyNoteInput extends StatelessWidget {
       minLines: 1,
       maxLines: 3,
       decoration: InputDecoration(
-        hintText: 'Add a note...',
+        hintText: l10n.homeMoodNoteHint,
         hintStyle: textStyle.copyWith(color: AppColors.secondaryText),
         filled: true,
         fillColor: AppColors.white,
@@ -227,12 +231,13 @@ class _SaveRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final status = controller.status;
     final label = switch (status) {
-      MoodSaveStatus.saving => 'Saving...',
-      MoodSaveStatus.saved => 'Saved',
-      MoodSaveStatus.error => 'Retry',
-      _ => 'Save',
+      MoodSaveStatus.saving => l10n.homeMoodSaving,
+      MoodSaveStatus.saved => l10n.homeMoodSaved,
+      MoodSaveStatus.error => l10n.commonRetry,
+      _ => l10n.commonSave,
     };
 
     return Row(
@@ -249,7 +254,7 @@ class _SaveRow extends StatelessWidget {
         // Same height as the button beside it.
         GrannyIconButton(
           icon: const AppIcon(AppIcons.mic),
-          tooltip: 'Add a note by voice',
+          tooltip: l10n.homeMoodVoiceNote,
           variant: GrannyButtonVariant.danger,
           size: GrannySizes.control,
           onTap: onVoiceTap,
@@ -257,4 +262,4 @@ class _SaveRow extends StatelessWidget {
       ],
     );
   }
-}
+}

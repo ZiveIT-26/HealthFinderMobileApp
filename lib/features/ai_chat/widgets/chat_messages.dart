@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../l10n/app_localizations.dart';
 import '../logic/reply_text.dart';
 import 'doctor_card.dart';
 
@@ -83,6 +84,7 @@ class AssistantReply extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final location = this.location;
     final parts = splitAtLocation(
       text,
@@ -107,10 +109,11 @@ class AssistantReply extends StatelessWidget {
         ],
         for (final (i, doctor) in doctors.indexed)
           DoctorCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
-        if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
+        // The text of `error` only marks the failure; the app shows its own.
+        if (error != null) _ReplyError(onRetry: onRetry),
         if (!isStreaming && text.isNotEmpty && error == null)
           Text(
-            'Not medical advice. Consult a professional.',
+            l10n.chatNotMedicalAdvice,
             style: AppTextStyles.chatFootnote,
           ),
       ],
@@ -121,31 +124,31 @@ class AssistantReply extends StatelessWidget {
 /// Why the reply failed, written like a reply of the assistant (no bubble):
 /// the message, emergency numbers to call and a "Try again" button.
 class _ReplyError extends StatelessWidget {
-  const _ReplyError({required this.message, this.onRetry});
+  const _ReplyError({this.onRetry});
 
-  final String message;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.s,
       children: [
-        Text(message, style: AppTextStyles.chatBody),
+        Text(l10n.errorGeneric, style: AppTextStyles.chatBody),
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text("If it's urgent, call ", style: AppTextStyles.chatBody),
+            Text(l10n.chatErrorUrgentPrefix, style: AppTextStyles.chatBody),
             const _CallLink('112'),
-            Text(' (emergency) or ', style: AppTextStyles.chatBody),
+            Text(l10n.chatErrorEmergencyMiddle, style: AppTextStyles.chatBody),
             const _CallLink('155'),
-            Text(' (ambulance).', style: AppTextStyles.chatBody),
+            Text(l10n.chatErrorAmbulanceSuffix, style: AppTextStyles.chatBody),
           ],
         ),
         if (onRetry != null)
           AppButton.text(
-            'Try again',
+            l10n.commonRetry,
             variant: AppButtonVariant.soft,
             size: AppButtonSize.compact,
             onTap: onRetry,
@@ -165,7 +168,7 @@ class _CallLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       link: true,
-      label: 'Call $number',
+      label: AppLocalizations.of(context).chatCallNumber(number),
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(4),

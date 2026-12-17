@@ -6,6 +6,7 @@ import '../../../../core/auth/auth_user.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Shown when there is no saved session. The router leaves this screen
 /// by itself once [authController] reports a signed-in user.
@@ -26,23 +27,24 @@ class _LoginScreenState extends State<LoginScreen> {
       await signIn();
       debugPrint('Sign-in finished, signed in: ${authController.isSignedIn}');
     } on AuthException catch (e) {
-      debugPrint('Sign-in failed: ${e.message}');
-      _showError(e.message);
+      debugPrint('Sign-in failed: $e');
+      _showError(e.text);
     } catch (e) {
       debugPrint('Sign-in error: $e');
-      _showError('Something went wrong. Please try again.');
+      _showError((l10n) => l10n.authLoginUnknownError);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  void _showError(String message) {
+  void _showError(String Function(AppLocalizations l10n) message) {
     if (!mounted) return;
-    showAppSnackBar(context, message);
+    showAppSnackBar(context, message(AppLocalizations.of(context)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
@@ -54,13 +56,13 @@ class _LoginScreenState extends State<LoginScreen> {
             Text('HealthFinder', textAlign: TextAlign.center, style: AppTextStyles.title),
             const SizedBox(height: AppSpacing.s),
             Text(
-              'Sign in to continue',
+              l10n.authLoginSubtitle,
               textAlign: TextAlign.center,
               style: AppTextStyles.body,
             ),
             const Spacer(),
             AppButton.text(
-              _busy ? 'Signing in...' : 'Continue with Google',
+              _busy ? l10n.authLoginSigningIn : l10n.authLoginContinueGoogle,
               size: AppButtonSize.large,
               expanded: true,
               onTap: _busy ? null : () => _run(authController.signInWithGoogle),

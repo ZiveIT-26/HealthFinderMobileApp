@@ -16,6 +16,7 @@ import '../../../../core/widgets/inline_text_field.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
 import '../../../../core/widgets/tag.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../profile/data/models/personal_info.dart';
 import '../../../profile/presentation/widgets/settings_controls.dart';
 import '../../data/models/medical_card.dart';
@@ -23,9 +24,6 @@ import '../../data/models/medical_card_data.dart';
 import '../../data/models/medical_records.dart';
 import '../widgets/medical_entry_sheets.dart';
 import '../widgets/medical_list_section.dart';
-
-const _storageNote = 'Information is stored locally on this device and is not '
-    'shared automatically with clinicians or emergency services.';
 
 /// Medical card. Every entry is self-reported and shown as is, never
 /// assessed.
@@ -95,22 +93,23 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final data = _data;
     return DetailPage(
-      title: 'Medical Card',
+      title: l10n.medicalTitle,
       realTextSize: true,
       action: saveButton,
       body: SectionList(
         children: [
           if (data != null)
-            ..._sections(data, draft!)
+            ..._sections(l10n, data, draft!)
           else if (_cardSubscription == null)
             Text(
-              'Sign in to see your medical card.',
+              l10n.medicalSignInPrompt,
               style: context.isGrannyMode ? GrannyTextStyles.body : AppTextStyles.body,
             ),
           Text(
-            _storageNote,
+            l10n.medicalStorageNote,
             style: context.isGrannyMode ? GrannyTextStyles.meta : AppTextStyles.caption,
           ),
         ],
@@ -120,32 +119,32 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
 
   /// Current medications are not shown yet: they come from the medications
   /// table, which is designed later.
-  List<Widget> _sections(MedicalCardData data, MedicalCard card) {
+  List<Widget> _sections(AppLocalizations l10n, MedicalCardData data, MedicalCard card) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final dueDate = card.pregnancyDueDate;
 
     return [
-      const SectionTitle('Medical information'),
+      SectionTitle(l10n.medicalSectionInfo),
       // Labeled fields, as on Personal Information; the switch stays a row.
       _fields([
         LabeledField(
-          label: 'Blood type',
+          label: l10n.medicalBloodType,
           child: PickerField(
             value: card.bloodType?.label,
-            onTap: () => _pickBloodType(card.bloodType),
+            onTap: () => _pickBloodType(l10n, card.bloodType),
             onClear: () => edit((c) => c.copyWith(bloodType: null)),
           ),
         ),
         // Only for women. A passed due date is kept but not shown.
         if (_personal.sex == Sex.female)
           LabeledField(
-            label: 'Pregnancy due date',
+            label: l10n.medicalPregnancyDueDate,
             child: PickerField(
               value: dueDate != null && card.isPregnantOn(today)
-                  ? formatDate(dueDate)
+                  ? formatDate(dueDate, l10n.localeName)
                   : null,
-              placeholder: 'DD / MM / YYYY',
+              placeholder: l10n.medicalDatePlaceholder,
               icon: Icons.calendar_today_outlined,
               onTap: () => _pickDueDate(today),
               onClear: () => edit((c) => c.copyWith(pregnancyDueDate: null)),
@@ -153,22 +152,22 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
           ),
         GroupedCard(children: [
           SettingsSwitchTile(
-            title: 'Step-free access',
+            title: l10n.medicalStepFreeAccess,
             value: card.needsStepFreeAccess,
             onChanged: (value) =>
                 edit((c) => c.copyWith(needsStepFreeAccess: value)),
           ),
         ]),
       ]),
-      ..._lists(data),
-      const SectionTitle('Insurance & GP'),
+      ..._lists(l10n, data),
+      SectionTitle(l10n.medicalSectionInsurance),
       _fields([
         LabeledField(
-          label: 'Health insurance',
+          label: l10n.medicalHealthInsurance,
           child: ChoiceGroup<InsuranceCompany>(
             options: [
               for (final company in InsuranceCompany.values)
-                (company, company.label),
+                (company, company.label(l10n)),
             ],
             value: card.insuranceCompany,
             onChanged: (value) {
@@ -180,7 +179,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
         ),
         if (card.insuranceCompany == InsuranceCompany.other)
           LabeledField(
-            label: 'Insurer name',
+            label: l10n.medicalInsurerName,
             child: InlineTextField(
               controller: _insurerName,
               textAlign: TextAlign.left,
@@ -188,16 +187,16 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
                   edit((c) => c.copyWith(insuranceCompanyOther: value)),
             ),
           ),
-        _gpFields(),
+        _gpFields(l10n),
       ]),
     ];
   }
 
   /// Doctor and phone side by side; one under the other in granny mode,
   /// where two large fields don't fit in a row.
-  Widget _gpFields() {
+  Widget _gpFields(AppLocalizations l10n) {
     final name = LabeledField(
-      label: 'Personal doctor',
+      label: l10n.medicalPersonalDoctor,
       child: InlineTextField(
         controller: _gpName,
         textAlign: TextAlign.left,
@@ -205,7 +204,7 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
       ),
     );
     final phone = LabeledField(
-      label: "Doctor's phone",
+      label: l10n.medicalDoctorPhone,
       child: InlineTextField.phone(
         controller: _gpPhone,
         textAlign: TextAlign.left,
@@ -227,12 +226,12 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
         children: children,
       );
 
-  Future<void> _pickBloodType(BloodType? current) async {
+  Future<void> _pickBloodType(AppLocalizations l10n, BloodType? current) async {
     final picked = await showOptionsSheet<BloodType?>(
       context: context,
-      title: 'Blood type',
+      title: l10n.medicalBloodType,
       options: [
-        const SheetOption(null, 'Not set'),
+        SheetOption(null, l10n.commonNotSet),
         for (final type in BloodType.values) SheetOption(type, type.label),
       ],
       selected: current,
@@ -256,41 +255,41 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
 
   /// The lists, a row per entry; tapping an entry or "Add" opens its
   /// sheet (`medical_entry_sheets.dart`), which saves by itself.
-  List<Widget> _lists(MedicalCardData data) {
+  List<Widget> _lists(AppLocalizations l10n, MedicalCardData data) {
     final repo = _repositories!.medicalCard;
     return [
       MedicalListSection(
-        title: 'Allergies & intolerances',
-        addLabel: 'Add allergy or intolerance',
+        title: l10n.medicalAllergiesTitle,
+        addLabel: l10n.medicalAddAllergy,
         onAdd: () => showAllergySheet(context, repo),
         items: [
           for (final a in data.allergies)
             CardTile(
               title: a.name,
-              subtitle: _details([a.category.label, a.reaction]),
-              trailing: Tag(a.kind.label),
+              subtitle: _details([a.category.label(l10n), a.reaction]),
+              trailing: Tag(a.kind.label(l10n)),
               opensDetails: true,
               onTap: () => showAllergySheet(context, repo, a),
             ),
         ],
       ),
       MedicalListSection(
-        title: 'Chronic conditions',
-        addLabel: 'Add condition',
+        title: l10n.medicalConditionsTitle,
+        addLabel: l10n.medicalAddCondition,
         onAdd: () => showConditionSheet(context, repo),
         items: [
           for (final c in data.conditions)
             CardTile(
               title: c.name,
-              subtitle: _details([if (c.since != null) 'Since ${c.since}', c.note]),
+              subtitle: _details([if (c.since != null) l10n.medicalSince(c.since!), c.note]),
               opensDetails: true,
               onTap: () => showConditionSheet(context, repo, c),
             ),
         ],
       ),
       MedicalListSection(
-        title: 'Implants & devices',
-        addLabel: 'Add implant or device',
+        title: l10n.medicalImplantsTitle,
+        addLabel: l10n.medicalAddImplant,
         onAdd: () => showImplantSheet(context, repo),
         items: [
           for (final i in data.implants)
@@ -303,8 +302,8 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
         ],
       ),
       MedicalListSection(
-        title: 'Past surgeries',
-        addLabel: 'Add surgery',
+        title: l10n.medicalSurgeriesTitle,
+        addLabel: l10n.medicalAddSurgery,
         onAdd: () => showSurgerySheet(context, repo),
         items: [
           for (final s in data.surgeries)
@@ -317,15 +316,15 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
         ],
       ),
       MedicalListSection(
-        title: 'Emergency contacts',
-        addLabel: 'Add contact',
+        title: l10n.medicalContactsTitle,
+        addLabel: l10n.medicalAddContact,
         onAdd: () => showContactSheet(context, repo),
         items: [
           for (final c in _primaryFirst(data.contacts))
             CardTile(
               title: c.name,
               subtitle: _details([c.relation, c.phone]),
-              trailing: c.isPrimary ? const Tag('Primary') : null,
+              trailing: c.isPrimary ? Tag(l10n.medicalPrimary) : null,
               opensDetails: true,
               onTap: () => showContactSheet(context, repo, c),
             ),
@@ -345,16 +344,16 @@ class _MedicalCardScreenState extends State<MedicalCardScreen>
 }
 
 extension on AllergyKind {
-  String get label => switch (this) {
-        AllergyKind.allergy => 'Allergy',
-        AllergyKind.intolerance => 'Intolerance',
+  String label(AppLocalizations l10n) => switch (this) {
+        AllergyKind.allergy => l10n.medicalKindAllergy,
+        AllergyKind.intolerance => l10n.medicalKindIntolerance,
       };
 }
 
 extension on AllergyCategory {
-  String get label => switch (this) {
-        AllergyCategory.medication => 'Medication',
-        AllergyCategory.food => 'Food',
-        AllergyCategory.other => 'Other',
+  String label(AppLocalizations l10n) => switch (this) {
+        AllergyCategory.medication => l10n.medicalCategoryMedication,
+        AllergyCategory.food => l10n.medicalCategoryFood,
+        AllergyCategory.other => l10n.medicalCategoryOther,
       };
 }

@@ -4,6 +4,7 @@ import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/granny/granny_tappable.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Granny chat header, the standard layout at a larger size: history
 /// button, title and "new chat" button in one row, centered on each other;
@@ -28,6 +29,7 @@ class ChatGrannyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final location = this.location;
 
     return Padding(
@@ -43,7 +45,7 @@ class ChatGrannyHeader extends StatelessWidget {
             children: [
               GrannyIconButton(
                 icon: const AppIcon(AppIcons.history),
-                tooltip: 'Chats history',
+                tooltip: l10n.chatHeaderHistory,
                 variant: GrannyButtonVariant.filled,
                 onTap: onHistory,
               ),
@@ -55,7 +57,7 @@ class ChatGrannyHeader extends StatelessWidget {
               ),
               GrannyIconButton(
                 icon: const AppIcon(AppIcons.plus),
-                tooltip: 'New chat',
+                tooltip: l10n.chatNewChat,
                 variant: GrannyButtonVariant.filled,
                 onTap: onNewChat,
               ),
@@ -87,7 +89,7 @@ class _LocationLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Where to search: $location. Change',
+      label: AppLocalizations.of(context).chatHeaderLocationSemantics(location),
       excludeSemantics: true,
       child: GrannyTappable(
         onTap: onTap,

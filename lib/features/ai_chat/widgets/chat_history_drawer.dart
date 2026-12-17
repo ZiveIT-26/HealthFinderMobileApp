@@ -7,6 +7,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
 import '../../../core/widgets/form_fields.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/models/chat_cache.dart';
 import '../logic/chat_history_dates.dart';
 import 'granny/chat_history_granny_drawer.dart';
@@ -23,7 +24,7 @@ Future<void> showChatHistoryDrawer(
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close chats',
+    barrierLabel: AppLocalizations.of(context).chatHistoryCloseBarrier,
     barrierColor: const Color(0x5923262D),
     transitionDuration: context.motion(const Duration(milliseconds: 250)),
     pageBuilder: (context, _, _) {
@@ -81,6 +82,7 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Figma: 371 of 430, so the chat stays visible behind the scrim.
     final width = MediaQuery.sizeOf(context).width * 371 / 430;
 
@@ -106,17 +108,17 @@ class _ChatHistoryDrawerState extends State<ChatHistoryDrawer> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text('Chats', style: AppTextStyles.chatHeaderTitle)),
+                    Expanded(child: Text(l10n.chatHistoryTitle, style: AppTextStyles.chatHeaderTitle)),
                     AppButton.icon(
                       const AppIcon(AppIcons.close),
                       size: AppButtonSize.compact,
-                      tooltip: 'Close',
+                      tooltip: l10n.commonClose,
                       onTap: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
                 AppButton.text(
-                  'New chat',
+                  l10n.chatNewChat,
                   leading: const AppIcon(AppIcons.plus),
                   size: AppButtonSize.compact,
                   expanded: true,
@@ -154,6 +156,7 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: FieldStyle.actionPadding,
       decoration: BoxDecoration(
@@ -171,7 +174,7 @@ class _SearchField extends StatelessWidget {
                 cursorColor: AppColors.actionPurple,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration.collapsed(
-                  hintText: 'Search chats',
+                  hintText: l10n.chatHistorySearchHint,
                   hintStyle: AppTextStyles.body,
                 ),
               ),
@@ -206,17 +209,18 @@ class _ChatList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (loading) return const SizedBox.shrink();
     if (chats.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(left: AppSpacing.xxs),
-        child: Text('No chats yet', style: AppTextStyles.body),
+        child: Text(l10n.chatHistoryEmpty, style: AppTextStyles.body),
       );
     }
 
     // Chats come newest first, so equal labels are next to each other.
     final now = DateTime.now();
-    final groups = groupChatsByDate(chats, now);
+    final groups = groupChatsByDate(chats, now, l10n);
 
     return ListView.separated(
       padding: EdgeInsets.zero,
@@ -253,6 +257,7 @@ class _ChatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final radius = BorderRadius.circular(AppRadius.field);
     return Material(
       color: AppColors.white,
@@ -267,13 +272,13 @@ class _ChatRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  chat.title ?? 'New chat',
+                  chat.title ?? l10n.chatNewChat,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.chatRowTitle,
                 ),
               ),
-              Text(chatShortTime(chat.createdAt, now), style: AppTextStyles.meta),
+              Text(chatShortTime(chat.createdAt, now, l10n), style: AppTextStyles.meta),
             ],
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/granny_theme.dart';
 import '../../../../../core/widgets/design_scale.dart';
 import '../../../../../core/widgets/granny/granny_layout.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../ai_chat/data/models/chat_cache.dart';
 import '../../../data/clinic_info.dart';
 import '../../../data/clinic_links.dart';
@@ -20,6 +21,7 @@ class ClinicDetailsGrannyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: GrannyColors.canvas,
       body: SafeArea(
@@ -27,11 +29,11 @@ class ClinicDetailsGrannyScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const GrannyPageHeader(title: 'Clinic Details'),
+              GrannyPageHeader(title: l10n.clinicDetailsTitle),
               Expanded(
                 child: ClinicLoader(
                   clinicId: clinicId,
-                  loading: Center(child: Text('Loading…', style: GrannyTextStyles.body)),
+                  loading: Center(child: Text(l10n.clinicLoading, style: GrannyTextStyles.body)),
                   builder: (context, clinic) => ListView(
                     padding: const EdgeInsets.fromLTRB(
                       GrannySizes.screen,
@@ -41,8 +43,8 @@ class ClinicDetailsGrannyScreen extends StatelessWidget {
                     ),
                     children: [
                       for (final section in clinic == null
-                          ? [Text(clinicNotFoundText, style: GrannyTextStyles.body)]
-                          : _sections(clinic))
+                          ? [Text(l10n.clinicNotFound, style: GrannyTextStyles.body)]
+                          : _sections(l10n, clinic))
                         Padding(
                           padding: const EdgeInsets.only(bottom: GrannySizes.gap),
                           child: section,
@@ -58,21 +60,21 @@ class ClinicDetailsGrannyScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _sections(CachedClinic clinic) {
+  List<Widget> _sections(AppLocalizations l10n, CachedClinic clinic) {
     final now = DateTime.now();
     final info = parseClinicInfo(clinic.additionalInfo);
     final source = clinicSource(clinic.url);
     return [
       ClinicGrannyHero(clinic: clinic, today: openingToday(info, now)),
       ClinicGrannyActions(clinic: clinic),
-      const GrannyHeading('Contact information'),
+      GrannyHeading(l10n.clinicSectionContact),
       ClinicGrannyContacts(clinic: clinic),
       if (info.isNotEmpty) ...[
-        const GrannyHeading('Details'),
+        GrannyHeading(l10n.clinicSectionDetails),
         ClinicGrannyInfo(parts: info, now: now),
       ],
       if (source != null) ...[
-        const GrannyHeading('Information source'),
+        GrannyHeading(l10n.clinicSectionSource),
         ClinicGrannySource(source: source),
       ],
     ];

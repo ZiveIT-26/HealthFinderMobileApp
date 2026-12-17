@@ -4,6 +4,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../data/home_mock_data.dart';
 import 'widget_header.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// "Today's Medications": daily progress and the next dose.
 class MedicationsWidget extends StatelessWidget {
@@ -13,6 +14,7 @@ class MedicationsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GradientSurface(
       background: AppGradients.medications,
       child: Column(
@@ -20,10 +22,10 @@ class MedicationsWidget extends StatelessWidget {
         spacing: AppSpacing.s,
         children: [
           WidgetHeader(
-            title: "Today's Medications",
+            title: l10n.homeMedsTitle,
             action: WidgetArrowButton(
               color: AppColors.actionGreen,
-              label: '${data.moreCount} more',
+              label: l10n.homeMedsMoreCount(data.moreCount),
             ),
           ),
           _ProgressCard(taken: data.taken, total: data.total),
@@ -42,6 +44,7 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 56),
       padding: const EdgeInsets.symmetric(
@@ -59,9 +62,9 @@ class _ProgressCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Today's progress", style: AppTextStyles.body),
+              Text(l10n.homeMedsProgress, style: AppTextStyles.body),
               Text(
-                '$taken of $total taken',
+                l10n.homeMedsTaken(taken, total),
                 style: AppTextStyles.label.copyWith(color: AppColors.actionGreen),
               ),
             ],
