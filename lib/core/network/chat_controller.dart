@@ -232,6 +232,11 @@ class ChatController extends ChangeNotifier {
   Future<void> Function(LocationRequest request, LocationChoice choice)?
       answerRemembered;
 
+  /// The user's compact profile for the assistant, read before every message
+  /// so it is always current; null sends none. Set by the chat screen, which
+  /// checks the consent. A failure sends the message without the profile.
+  Future<String?> Function()? userProfile;
+
   Future<void> send(String prompt, {double? lat, double? lon}) async {
     final token = ++_operationToken;
     await _sub?.cancel();
@@ -249,6 +254,7 @@ class ChatController extends ChangeNotifier {
         sessionId: _sessionId,
         lat: lat,
         lon: lon,
+        userProfileCompact: await _readUserProfile(),
       );
       if (token != _operationToken) return;
       final sessionId = start.sessionId;
@@ -315,6 +321,17 @@ class ChatController extends ChangeNotifier {
       _fail(reply, e);
       loading = false;
       notifyListeners();
+    }
+  }
+
+  Future<String?> _readUserProfile() async {
+    final read = userProfile;
+    if (read == null) return null;
+    try {
+      return await read();
+    } catch (error) {
+      debugPrint('Could not read the user profile: $error');
+      return null;
     }
   }
 

@@ -44,6 +44,12 @@ is a personal health record, not an official medical record.
 - The medical card and medications may be sent to the chat as context only
   with the `aiContext` consent (table `consents`).
 - Send only the fields a request needs, not the whole card.
+- Implemented as `userProfileCompact` of `POST /chat` (backend docs/API.md),
+  built by `buildUserProfileCompact` in
+  `lib/features/medical_card/data/user_profile_compact.dart`: age, sex,
+  height, weight, blood type, pregnancy, conditions, allergies, implants,
+  surgeries, step-free access, insurer and short notes. Never names, phone
+  numbers, emergency contacts, GP, home address or the date of birth.
 - The chat uses the card as context (e.g. allergies and current medications
   when answering). It does not assess risk, diagnose or give a "risk level":
   that would make the app a medical device under EU MDR.
