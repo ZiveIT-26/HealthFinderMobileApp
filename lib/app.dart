@@ -16,25 +16,36 @@ const appLocalizationsDelegates = [
   ...GlobalMaterialLocalizations.delegates,
 ];
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key, required this.preferences, required this.repositories});
 
   final AppPreferences preferences;
   final Repositories repositories;
 
   @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  // Created once: the router keeps the navigation state.
+  late final router = createAppRouter(
+    preferences: widget.preferences,
+    currentUser: widget.repositories.currentUser,
+  );
+
+  @override
   Widget build(BuildContext context) {
     return RepositoriesScope(
-      repositories: repositories,
+      repositories: widget.repositories,
       child: SettingsScope(
-        preferences: preferences,
+        preferences: widget.preferences,
         // Under SettingsScope, so changing the language rebuilds the app.
         child: Builder(
           builder: (context) => MaterialApp.router(
             title: 'Health Finder',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
-            routerConfig: appRouter,
+            routerConfig: router,
             locale: SettingsScope.of(context).locale,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

@@ -122,12 +122,6 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get commonClose;
 
-  /// No description provided for @commonAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get commonAdd;
-
   /// No description provided for @commonSend.
   ///
   /// In en, this message translates to:
@@ -607,18 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get authLoginUnknownError;
-
-  /// No description provided for @authLoginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to continue'**
-  String get authLoginSubtitle;
-
-  /// No description provided for @authLoginSigningIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Signing in...'**
-  String get authLoginSigningIn;
 
   /// No description provided for @authLoginContinueGoogle.
   ///
@@ -2035,6 +2017,846 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get homeLocationOpenSettings;
+
+  /// No description provided for @onboardingSkipForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingSkipForNow;
+
+  /// No description provided for @onboardingContinueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinueLabel;
+
+  /// No description provided for @onboardingFinishSetupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup later'**
+  String get onboardingFinishSetupLater;
+
+  /// No description provided for @onboardingStepOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {number} OF {total}'**
+  String onboardingStepOfTotal(int number, int total);
+
+  /// No description provided for @onboardingStepOfTotalA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number} of {total}'**
+  String onboardingStepOfTotalA11y(int number, int total);
+
+  /// No description provided for @onboardingStepKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {number}  •  {name}'**
+  String onboardingStepKicker(int number, String name);
+
+  /// No description provided for @onboardingUpdateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can update this information later.'**
+  String get onboardingUpdateLater;
+
+  /// No description provided for @onboardingAddNameToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name to continue.'**
+  String get onboardingAddNameToContinue;
+
+  /// No description provided for @onboardingUseAnotherAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account?'**
+  String get onboardingUseAnotherAccountTitle;
+
+  /// No description provided for @onboardingUseAnotherAccountText.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out. What you entered so far stays with this account.'**
+  String get onboardingUseAnotherAccountText;
+
+  /// No description provided for @onboardingStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get onboardingStay;
+
+  /// No description provided for @onboardingCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get onboardingCouldNotSave;
+
+  /// No description provided for @registrationWelcomeKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'WELCOME'**
+  String get registrationWelcomeKicker;
+
+  /// No description provided for @registrationIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, made simpler.'**
+  String get registrationIntroTitle;
+
+  /// No description provided for @registrationIntroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find care, manage medication and\nkeep your health notes together.'**
+  String get registrationIntroSubtitle;
+
+  /// No description provided for @registrationIntroCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the right care'**
+  String get registrationIntroCareTitle;
+
+  /// No description provided for @registrationIntroCareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore clinics and get guidance nearby.'**
+  String get registrationIntroCareText;
+
+  /// No description provided for @registrationIntroMedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your medication'**
+  String get registrationIntroMedsTitle;
+
+  /// No description provided for @registrationIntroMedsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily schedules and optional reminders.'**
+  String get registrationIntroMedsText;
+
+  /// No description provided for @registrationIntroSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your profile in a few simple steps.'**
+  String get registrationIntroSetupHint;
+
+  /// No description provided for @registrationGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get registrationGetStarted;
+
+  /// No description provided for @registrationHaveAccountLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Log in'**
+  String get registrationHaveAccountLogIn;
+
+  /// No description provided for @authLoginAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get authLoginAccountSection;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to HealthFinder'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLoginDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your Google account. No new password to remember.'**
+  String get authLoginDescription;
+
+  /// No description provided for @authLoginSignOutAnyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign out at any time in Settings.'**
+  String get authLoginSignOutAnyTime;
+
+  /// No description provided for @authLoginWhatAppGetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What HealthFinder gets'**
+  String get authLoginWhatAppGetsTitle;
+
+  /// No description provided for @authLoginWhatAppGetsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and email, to create your profile. Nothing else from your Google account.'**
+  String get authLoginWhatAppGetsText;
+
+  /// No description provided for @authLoginConsentStart.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the '**
+  String get authLoginConsentStart;
+
+  /// No description provided for @authLoginTermsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get authLoginTermsOfService;
+
+  /// No description provided for @authLoginConsentMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **' and have read the '**
+  String get authLoginConsentMiddle;
+
+  /// No description provided for @authLoginPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get authLoginPrivacyPolicy;
+
+  /// No description provided for @authLoginConsentEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get authLoginConsentEnd;
+
+  /// No description provided for @authLoginHealthStaysOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your health details stay on this phone.'**
+  String get authLoginHealthStaysOnPhone;
+
+  /// No description provided for @authLoginTickToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box above to continue.'**
+  String get authLoginTickToContinue;
+
+  /// No description provided for @onboardingSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in…'**
+  String get onboardingSigningIn;
+
+  /// No description provided for @onboardingFinishSetupChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup · {count}'**
+  String onboardingFinishSetupChip(int count);
+
+  /// No description provided for @onboardingFinishSetupA11y.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setting up your profile, steps left: {count}'**
+  String onboardingFinishSetupA11y(int count);
+
+  /// No description provided for @onboardingPermLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get onboardingPermLocation;
+
+  /// No description provided for @onboardingPermMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get onboardingPermMicrophone;
+
+  /// No description provided for @onboardingPermissionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PERMISSIONS'**
+  String get onboardingPermissionsSection;
+
+  /// No description provided for @onboardingPermTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow what helps you'**
+  String get onboardingPermTitle;
+
+  /// No description provided for @onboardingPermDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Each one is optional. Your phone asks you to confirm it.'**
+  String get onboardingPermDescription;
+
+  /// No description provided for @onboardingPermAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed. Tap to change it in your phone settings.'**
+  String get onboardingPermAllowed;
+
+  /// No description provided for @onboardingPermLocationBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked in your phone settings. Tap to open them.'**
+  String get onboardingPermLocationBlocked;
+
+  /// No description provided for @onboardingPermLocationText.
+  ///
+  /// In en, this message translates to:
+  /// **'Find doctors near you. Only while you use the app.'**
+  String get onboardingPermLocationText;
+
+  /// No description provided for @onboardingPermMicrophoneText.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your questions by voice.'**
+  String get onboardingPermMicrophoneText;
+
+  /// No description provided for @onboardingPermChangeLaterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this later'**
+  String get onboardingPermChangeLaterTitle;
+
+  /// No description provided for @onboardingPermChangeLaterText.
+  ///
+  /// In en, this message translates to:
+  /// **'In your phone\'s settings. Notifications are asked when you turn on a reminder.'**
+  String get onboardingPermChangeLaterText;
+
+  /// No description provided for @onboardingAboutYouSection.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT YOU'**
+  String get onboardingAboutYouSection;
+
+  /// No description provided for @onboardingAboutYouTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A little about you'**
+  String get onboardingAboutYouTitle;
+
+  /// No description provided for @onboardingAboutYouDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name comes from Google. Everything else is optional.'**
+  String get onboardingAboutYouDescription;
+
+  /// No description provided for @onboardingNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name *'**
+  String get onboardingNameRequired;
+
+  /// No description provided for @onboardingNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your preferred name'**
+  String get onboardingNameHint;
+
+  /// No description provided for @onboardingDateOfBirthOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth (optional)'**
+  String get onboardingDateOfBirthOptional;
+
+  /// No description provided for @onboardingSexOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex (optional)'**
+  String get onboardingSexOptional;
+
+  /// No description provided for @onboardingHeightOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Height (optional)'**
+  String get onboardingHeightOptional;
+
+  /// No description provided for @onboardingWeightOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight (optional)'**
+  String get onboardingWeightOptional;
+
+  /// No description provided for @onboardingShareComfortableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Only share what is comfortable'**
+  String get onboardingShareComfortableTitle;
+
+  /// No description provided for @onboardingShareComfortableText.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add health details later.'**
+  String get onboardingShareComfortableText;
+
+  /// No description provided for @onboardingHomeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'HOME LOCATION'**
+  String get onboardingHomeSection;
+
+  /// No description provided for @onboardingHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is home?'**
+  String get onboardingHomeTitle;
+
+  /// No description provided for @onboardingHomeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to find doctors near home when your location is off.'**
+  String get onboardingHomeDescription;
+
+  /// No description provided for @onboardingDontKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know'**
+  String get onboardingDontKnow;
+
+  /// No description provided for @onboardingMedicalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'MEDICAL CARD'**
+  String get onboardingMedicalSection;
+
+  /// No description provided for @onboardingMedBasicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your medical card'**
+  String get onboardingMedBasicsTitle;
+
+  /// No description provided for @onboardingMedBasicsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful in an emergency and to find the right doctor. All optional.'**
+  String get onboardingMedBasicsDescription;
+
+  /// No description provided for @onboardingSelectBloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select blood type'**
+  String get onboardingSelectBloodType;
+
+  /// No description provided for @onboardingOtherInsurer.
+  ///
+  /// In en, this message translates to:
+  /// **'Other insurer'**
+  String get onboardingOtherInsurer;
+
+  /// No description provided for @onboardingOtherInsurerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. a foreign insurer'**
+  String get onboardingOtherInsurerHint;
+
+  /// No description provided for @onboardingGpName.
+  ///
+  /// In en, this message translates to:
+  /// **'GP name'**
+  String get onboardingGpName;
+
+  /// No description provided for @onboardingGpNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your general practitioner'**
+  String get onboardingGpNameHint;
+
+  /// No description provided for @onboardingGpPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'GP phone'**
+  String get onboardingGpPhone;
+
+  /// No description provided for @onboardingPrivateMedicalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private medical information'**
+  String get onboardingPrivateMedicalTitle;
+
+  /// No description provided for @onboardingPrivateMedicalText.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on this phone. Edit or remove these details anytime.'**
+  String get onboardingPrivateMedicalText;
+
+  /// No description provided for @onboardingExpectedDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected due date'**
+  String get onboardingExpectedDueDate;
+
+  /// No description provided for @onboardingMedDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A few more details'**
+  String get onboardingMedDetailsTitle;
+
+  /// No description provided for @onboardingMedDetailsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer only what applies to you.'**
+  String get onboardingMedDetailsDescription;
+
+  /// No description provided for @onboardingArePregnant.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you pregnant?'**
+  String get onboardingArePregnant;
+
+  /// No description provided for @onboardingYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get onboardingYes;
+
+  /// No description provided for @onboardingNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get onboardingNo;
+
+  /// No description provided for @onboardingExpectedDueDateRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected due date *'**
+  String get onboardingExpectedDueDateRequired;
+
+  /// No description provided for @onboardingChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get onboardingChooseDate;
+
+  /// No description provided for @onboardingDueDateHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Required if Yes. Hidden after this date.'**
+  String get onboardingDueDateHelper;
+
+  /// No description provided for @onboardingStepFreeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheelchair or stroller. Used to filter places.'**
+  String get onboardingStepFreeText;
+
+  /// No description provided for @onboardingNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get onboardingNotesOptional;
+
+  /// No description provided for @onboardingNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else doctors should know'**
+  String get onboardingNotesHint;
+
+  /// No description provided for @onboardingHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health history'**
+  String get onboardingHistoryTitle;
+
+  /// No description provided for @onboardingHistoryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you know. Each entry opens a short form.'**
+  String get onboardingHistoryDescription;
+
+  /// No description provided for @onboardingAllergiesIntolerances.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies and intolerances'**
+  String get onboardingAllergiesIntolerances;
+
+  /// No description provided for @onboardingImplantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Implants and surgeries'**
+  String get onboardingImplantsTitle;
+
+  /// No description provided for @onboardingImplantsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices and past operations doctors should know about.'**
+  String get onboardingImplantsDescription;
+
+  /// No description provided for @onboardingImplantsDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Implants and devices'**
+  String get onboardingImplantsDevices;
+
+  /// No description provided for @onboardingAddImplant.
+  ///
+  /// In en, this message translates to:
+  /// **'Add implant'**
+  String get onboardingAddImplant;
+
+  /// No description provided for @onboardingEmergencyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'People to call if something happens to you.'**
+  String get onboardingEmergencyDescription;
+
+  /// No description provided for @onboardingContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get onboardingContacts;
+
+  /// No description provided for @onboardingShownOnCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on your medical card'**
+  String get onboardingShownOnCardTitle;
+
+  /// No description provided for @onboardingShownOnCardText.
+  ///
+  /// In en, this message translates to:
+  /// **'So others can call them in an emergency. One contact can be primary.'**
+  String get onboardingShownOnCardText;
+
+  /// No description provided for @onboardingPreferencesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PREFERENCES'**
+  String get onboardingPreferencesSection;
+
+  /// No description provided for @onboardingPrefTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get onboardingPrefTitle;
+
+  /// No description provided for @onboardingPrefDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders and privacy. Change them any time in Settings.'**
+  String get onboardingPrefDescription;
+
+  /// No description provided for @onboardingMedicationRemindersText.
+  ///
+  /// In en, this message translates to:
+  /// **'At the times of your schedule.'**
+  String get onboardingMedicationRemindersText;
+
+  /// No description provided for @onboardingMoodCheckInText.
+  ///
+  /// In en, this message translates to:
+  /// **'A daily reminder to log your mood.'**
+  String get onboardingMoodCheckInText;
+
+  /// No description provided for @onboardingPrivacyChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy choices'**
+  String get onboardingPrivacyChoices;
+
+  /// No description provided for @onboardingPersonalizeAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize AI suggestions'**
+  String get onboardingPersonalizeAi;
+
+  /// No description provided for @onboardingPersonalizeAiText.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares your medical card with the assistant. Only if you choose. Off by default.'**
+  String get onboardingPersonalizeAiText;
+
+  /// No description provided for @onboardingChoicesYoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choices are always yours'**
+  String get onboardingChoicesYoursTitle;
+
+  /// No description provided for @onboardingChoicesYoursText.
+  ///
+  /// In en, this message translates to:
+  /// **'Change these settings at any time.'**
+  String get onboardingChoicesYoursText;
+
+  /// No description provided for @onboardingReviewMySetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Review my setup'**
+  String get onboardingReviewMySetup;
+
+  /// No description provided for @onboardingReadyKicker.
+  ///
+  /// In en, this message translates to:
+  /// **'READY'**
+  String get onboardingReadyKicker;
+
+  /// No description provided for @onboardingYourSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Your setup'**
+  String get onboardingYourSetup;
+
+  /// No description provided for @onboardingAboutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get onboardingAboutYou;
+
+  /// No description provided for @onboardingMedications.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get onboardingMedications;
+
+  /// No description provided for @onboardingPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get onboardingPermissions;
+
+  /// No description provided for @onboardingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get onboardingDone;
+
+  /// No description provided for @onboardingOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open HealthFinder'**
+  String get onboardingOpenApp;
+
+  /// No description provided for @onboardingRevisitSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'You can always revisit Settings.'**
+  String get onboardingRevisitSettings;
+
+  /// No description provided for @onboardingSetupComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'SETUP COMPLETE'**
+  String get onboardingSetupComplete;
+
+  /// No description provided for @onboardingAllSet.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all set!'**
+  String get onboardingAllSet;
+
+  /// No description provided for @onboardingProfileReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is ready.\nEdit any detail anytime.'**
+  String get onboardingProfileReady;
+
+  /// No description provided for @onboardingMedicalCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical card'**
+  String get onboardingMedicalCardTitle;
+
+  /// No description provided for @onboardingRemindersPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & privacy'**
+  String get onboardingRemindersPrivacy;
+
+  /// No description provided for @onboardingSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get onboardingSignedIn;
+
+  /// No description provided for @onboardingPartsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String onboardingPartsShort(int done, int total);
+
+  /// No description provided for @onboardingSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get onboardingSkipped;
+
+  /// No description provided for @onboardingComesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Comes later'**
+  String get onboardingComesLater;
+
+  /// No description provided for @onboardingSkippedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped: {names}'**
+  String onboardingSkippedList(String names);
+
+  /// No description provided for @onboardingTapToSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to set it up now'**
+  String get onboardingTapToSetUp;
+
+  /// No description provided for @onboardingLegendSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped · tap a section to finish it'**
+  String get onboardingLegendSkipped;
+
+  /// No description provided for @onboardingPartPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get onboardingPartPermissions;
+
+  /// No description provided for @onboardingPartPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get onboardingPartPersonal;
+
+  /// No description provided for @onboardingPartMedicalBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Basics'**
+  String get onboardingPartMedicalBasics;
+
+  /// No description provided for @onboardingPartMedicalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Pregnancy & access'**
+  String get onboardingPartMedicalDetails;
+
+  /// No description provided for @onboardingPartHealthHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Health history'**
+  String get onboardingPartHealthHistory;
+
+  /// No description provided for @onboardingPartImplants.
+  ///
+  /// In en, this message translates to:
+  /// **'Implants & surgeries'**
+  String get onboardingPartImplants;
+
+  /// No description provided for @onboardingPartPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & privacy'**
+  String get onboardingPartPreferences;
+
+  /// No description provided for @onboardingPermTurnOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it off in the phone settings'**
+  String get onboardingPermTurnOffTitle;
+
+  /// No description provided for @onboardingPermTurnOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'HealthFinder can\'t take a permission back by itself. In the phone settings open Permissions → {name} and choose Don\'t allow.'**
+  String onboardingPermTurnOffText(String name);
+
+  /// No description provided for @onboardingPermBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is blocked'**
+  String onboardingPermBlockedTitle(String name);
+
+  /// No description provided for @onboardingPermBlockedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Android won\'t ask again. In the phone settings open Permissions → {name} and allow it.'**
+  String onboardingPermBlockedText(String name);
 }
 
 class _AppLocalizationsDelegate

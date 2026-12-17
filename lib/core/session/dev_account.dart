@@ -16,18 +16,26 @@ Future<void> signInDevelopmentAccount({
   required AccountService account,
   required PersonalInfoRepository personalInfo,
   required MedicalCardRepository medicalCard,
+  bool emptyProfile = false,
 }) async {
-  await account.signIn(
-    const Profile(
-      userId: '00000000-0000-0000-0000-000000000001',
-      email: 'test@healthfinder.local',
-      displayName: 'Alex Morgan',
-    ),
+  const profile = Profile(
+    userId: '00000000-0000-0000-0000-000000000001',
+    email: 'test@healthfinder.local',
+    displayName: 'Alex Morgan',
   );
+  await account.signIn(profile);
+
+  if (emptyProfile) {
+    // Like a new account: no data on this device, setup from the start.
+    await account.deleteMyData();
+    await account.signIn(profile);
+    return;
+  }
 
   // Seed only an untouched card, never over the user's own changes.
   final existing = await medicalCard.get();
-  final untouched = existing.card.bloodType == null &&
+  final untouched =
+      existing.card.bloodType == null &&
       existing.conditions.isEmpty &&
       existing.allergies.isEmpty &&
       existing.contacts.isEmpty;
@@ -48,7 +56,8 @@ Future<void> signInDevelopmentAccount({
       bloodType: BloodType.oPositive,
       insuranceCompany: InsuranceCompany.vszp,
       gpName: 'MUDr. Jana Nováková',
-      notes: 'Sensitive to strong fragrances. In an emergency, please '
+      notes:
+          'Sensitive to strong fragrances. In an emergency, please '
           'contact my mother first.',
     ),
   );

@@ -97,6 +97,22 @@ class LocationService {
     };
   }
 
+  /// Shows the system dialog when the app may still ask (onboarding), and
+  /// returns the resulting access. Reads no position.
+  Future<LocationAccess> requestPermission() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        return LocationAccess.serviceDisabled;
+      }
+      if (await Geolocator.checkPermission() == LocationPermission.denied) {
+        await Geolocator.requestPermission();
+      }
+    } catch (error) {
+      debugPrint('Could not ask for location: $error');
+    }
+    return access();
+  }
+
   /// Asks for permission if needed, then reads the position once.
   ///
   /// By default the position is about 100 m to a few hundred metres off

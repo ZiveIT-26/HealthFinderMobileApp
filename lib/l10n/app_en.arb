@@ -4,7 +4,6 @@
   "commonCancel": "Cancel",
   "commonDelete": "Delete",
   "commonClose": "Close",
-  "commonAdd": "Add",
   "commonSend": "Send",
   "commonRetry": "Retry",
   "commonClear": "Clear",
@@ -137,8 +136,6 @@
   "authDisabled": "This sign-in method is disabled on the server.",
   "authFailed": "Sign-in failed ({code}).",
   "authLoginUnknownError": "Something went wrong. Please try again.",
-  "authLoginSubtitle": "Sign in to continue",
-  "authLoginSigningIn": "Signing in...",
   "authLoginContinueGoogle": "Continue with Google",
   "authDeleteAccountTitle": "Delete your account?",
   "authDeleteAccountMessage": "Your account, chats and everything the assistant remembers about you will be deleted from the server. Your personal information, medical card and settings will be removed from this device. This can't be undone.",
@@ -507,6 +504,228 @@
   "@settingsTermsAccepted": {
     "placeholders": {
       "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingSkipForNow": "Skip for now",
+  "onboardingContinueLabel": "Continue",
+  "onboardingFinishSetupLater": "Finish setup later",
+  "onboardingStepOfTotal": "STEP {number} OF {total}",
+  "@onboardingStepOfTotal": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStepOfTotalA11y": "Step {number} of {total}",
+  "@onboardingStepOfTotalA11y": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStepKicker": "STEP {number}  •  {name}",
+  "@onboardingStepKicker": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingUpdateLater": "You can update this information later.",
+  "onboardingAddNameToContinue": "Add your name to continue.",
+  "onboardingUseAnotherAccountTitle": "Use another account?",
+  "onboardingUseAnotherAccountText": "You will be signed out. What you entered so far stays with this account.",
+  "onboardingStay": "Stay",
+  "onboardingCouldNotSave": "Could not save. Please try again.",
+  "registrationWelcomeKicker": "WELCOME",
+  "registrationIntroTitle": "Health, made simpler.",
+  "registrationIntroSubtitle": "Find care, manage medication and\nkeep your health notes together.",
+  "registrationIntroCareTitle": "Find the right care",
+  "registrationIntroCareText": "Explore clinics and get guidance nearby.",
+  "registrationIntroMedsTitle": "Remember your medication",
+  "registrationIntroMedsText": "Daily schedules and optional reminders.",
+  "registrationIntroSetupHint": "Set up your profile in a few simple steps.",
+  "registrationGetStarted": "Get started",
+  "registrationHaveAccountLogIn": "Already have an account? Log in",
+  "authLoginAccountSection": "ACCOUNT",
+  "authLoginTitle": "Sign in to HealthFinder",
+  "authLoginDescription": "Use your Google account. No new password to remember.",
+  "authLoginSignOutAnyTime": "You can sign out at any time in Settings.",
+  "authLoginWhatAppGetsTitle": "What HealthFinder gets",
+  "authLoginWhatAppGetsText": "Your name and email, to create your profile. Nothing else from your Google account.",
+  "authLoginConsentStart": "I agree to the ",
+  "authLoginTermsOfService": "Terms of Service",
+  "authLoginConsentMiddle": " and have read the ",
+  "authLoginPrivacyPolicy": "Privacy Policy",
+  "authLoginConsentEnd": ".",
+  "authLoginHealthStaysOnPhone": "Your health details stay on this phone.",
+  "authLoginTickToContinue": "Tick the box above to continue.",
+  "onboardingSigningIn": "Signing in…",
+  "onboardingFinishSetupChip": "Finish setup · {count}",
+  "@onboardingFinishSetupChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingFinishSetupA11y": "Finish setting up your profile, steps left: {count}",
+  "@onboardingFinishSetupA11y": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingPermLocation": "Location",
+  "onboardingPermMicrophone": "Microphone",
+  "onboardingPermissionsSection": "PERMISSIONS",
+  "onboardingPermTitle": "Allow what helps you",
+  "onboardingPermDescription": "Each one is optional. Your phone asks you to confirm it.",
+  "onboardingPermAllowed": "Allowed. Tap to change it in your phone settings.",
+  "onboardingPermLocationBlocked": "Blocked in your phone settings. Tap to open them.",
+  "onboardingPermLocationText": "Find doctors near you. Only while you use the app.",
+  "onboardingPermMicrophoneText": "Ask your questions by voice.",
+  "onboardingPermChangeLaterTitle": "You can change this later",
+  "onboardingPermChangeLaterText": "In your phone's settings. Notifications are asked when you turn on a reminder.",
+  "onboardingAboutYouSection": "ABOUT YOU",
+  "onboardingAboutYouTitle": "A little about you",
+  "onboardingAboutYouDescription": "Your name comes from Google. Everything else is optional.",
+  "onboardingNameRequired": "Name *",
+  "onboardingNameHint": "Your preferred name",
+  "onboardingDateOfBirthOptional": "Date of birth (optional)",
+  "onboardingSexOptional": "Sex (optional)",
+  "onboardingHeightOptional": "Height (optional)",
+  "onboardingWeightOptional": "Weight (optional)",
+  "onboardingShareComfortableTitle": "Only share what is comfortable",
+  "onboardingShareComfortableText": "You can add health details later.",
+  "onboardingHomeSection": "HOME LOCATION",
+  "onboardingHomeTitle": "Where is home?",
+  "onboardingHomeDescription": "Used to find doctors near home when your location is off.",
+  "onboardingDontKnow": "I don't know",
+  "onboardingMedicalSection": "MEDICAL CARD",
+  "onboardingMedBasicsTitle": "Your medical card",
+  "onboardingMedBasicsDescription": "Useful in an emergency and to find the right doctor. All optional.",
+  "onboardingSelectBloodType": "Select blood type",
+  "onboardingOtherInsurer": "Other insurer",
+  "onboardingOtherInsurerHint": "e.g. a foreign insurer",
+  "onboardingGpName": "GP name",
+  "onboardingGpNameHint": "Your general practitioner",
+  "onboardingGpPhone": "GP phone",
+  "onboardingPrivateMedicalTitle": "Private medical information",
+  "onboardingPrivateMedicalText": "Stored on this phone. Edit or remove these details anytime.",
+  "onboardingExpectedDueDate": "Expected due date",
+  "onboardingMedDetailsTitle": "A few more details",
+  "onboardingMedDetailsDescription": "Answer only what applies to you.",
+  "onboardingArePregnant": "Are you pregnant?",
+  "onboardingYes": "Yes",
+  "onboardingNo": "No",
+  "onboardingExpectedDueDateRequired": "Expected due date *",
+  "onboardingChooseDate": "Choose a date",
+  "onboardingDueDateHelper": "Required if Yes. Hidden after this date.",
+  "onboardingStepFreeText": "Wheelchair or stroller. Used to filter places.",
+  "onboardingNotesOptional": "Notes (optional)",
+  "onboardingNotesHint": "Anything else doctors should know",
+  "onboardingHistoryTitle": "Health history",
+  "onboardingHistoryDescription": "Add what you know. Each entry opens a short form.",
+  "onboardingAllergiesIntolerances": "Allergies and intolerances",
+  "onboardingImplantsTitle": "Implants and surgeries",
+  "onboardingImplantsDescription": "Devices and past operations doctors should know about.",
+  "onboardingImplantsDevices": "Implants and devices",
+  "onboardingAddImplant": "Add implant",
+  "onboardingEmergencyDescription": "People to call if something happens to you.",
+  "onboardingContacts": "Contacts",
+  "onboardingShownOnCardTitle": "Shown on your medical card",
+  "onboardingShownOnCardText": "So others can call them in an emergency. One contact can be primary.",
+  "onboardingPreferencesSection": "PREFERENCES",
+  "onboardingPrefTitle": "Make it yours",
+  "onboardingPrefDescription": "Reminders and privacy. Change them any time in Settings.",
+  "onboardingMedicationRemindersText": "At the times of your schedule.",
+  "onboardingMoodCheckInText": "A daily reminder to log your mood.",
+  "onboardingPrivacyChoices": "Privacy choices",
+  "onboardingPersonalizeAi": "Personalize AI suggestions",
+  "onboardingPersonalizeAiText": "Shares your medical card with the assistant. Only if you choose. Off by default.",
+  "onboardingChoicesYoursTitle": "Your choices are always yours",
+  "onboardingChoicesYoursText": "Change these settings at any time.",
+  "onboardingReviewMySetup": "Review my setup",
+  "onboardingReadyKicker": "READY",
+  "onboardingYourSetup": "Your setup",
+  "onboardingAboutYou": "About you",
+  "onboardingMedications": "Medications",
+  "onboardingPermissions": "Permissions",
+  "onboardingDone": "Done",
+  "onboardingOpenApp": "Open HealthFinder",
+  "onboardingRevisitSettings": "You can always revisit Settings.",
+  "onboardingSetupComplete": "SETUP COMPLETE",
+  "onboardingAllSet": "You're all set!",
+  "onboardingProfileReady": "Your profile is ready.\nEdit any detail anytime.",
+  "onboardingMedicalCardTitle": "Medical card",
+  "onboardingRemindersPrivacy": "Reminders & privacy",
+  "onboardingSignedIn": "Signed in",
+  "onboardingPartsShort": "{done} of {total}",
+  "@onboardingPartsShort": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingSkipped": "Skipped",
+  "onboardingComesLater": "Comes later",
+  "onboardingSkippedList": "Skipped: {names}",
+  "@onboardingSkippedList": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTapToSetUp": "Tap to set it up now",
+  "onboardingLegendSkipped": "Skipped · tap a section to finish it",
+  "onboardingPartPermissions": "Permissions",
+  "onboardingPartPersonal": "Personal details",
+  "onboardingPartMedicalBasics": "Basics",
+  "onboardingPartMedicalDetails": "Pregnancy & access",
+  "onboardingPartHealthHistory": "Health history",
+  "onboardingPartImplants": "Implants & surgeries",
+  "onboardingPartPreferences": "Reminders & privacy",
+  "onboardingPermTurnOffTitle": "Turn it off in the phone settings",
+  "onboardingPermTurnOffText": "HealthFinder can't take a permission back by itself. In the phone settings open Permissions → {name} and choose Don't allow.",
+  "@onboardingPermTurnOffText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPermBlockedTitle": "{name} is blocked",
+  "@onboardingPermBlockedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingPermBlockedText": "Android won't ask again. In the phone settings open Permissions → {name} and allow it.",
+  "@onboardingPermBlockedText": {
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }

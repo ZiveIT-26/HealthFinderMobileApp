@@ -22,9 +22,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get commonClose => 'Zavrieť';
 
   @override
-  String get commonAdd => 'Pridať';
-
-  @override
   String get commonSend => 'Odoslať';
 
   @override
@@ -289,12 +286,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get authLoginUnknownError => 'Niečo sa pokazilo. Skúste to znova.';
-
-  @override
-  String get authLoginSubtitle => 'Prihláste sa a pokračujte';
-
-  @override
-  String get authLoginSigningIn => 'Prihlasovanie...';
 
   @override
   String get authLoginContinueGoogle => 'Pokračovať cez Google';
@@ -1065,4 +1056,482 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get homeLocationOpenSettings => 'Otvoriť nastavenia';
+
+  @override
+  String get onboardingSkipForNow => 'Zatiaľ preskočiť';
+
+  @override
+  String get onboardingContinueLabel => 'Pokračovať';
+
+  @override
+  String get onboardingFinishSetupLater => 'Dokončiť nastavenie neskôr';
+
+  @override
+  String onboardingStepOfTotal(int number, int total) {
+    return 'KROK $number Z $total';
+  }
+
+  @override
+  String onboardingStepOfTotalA11y(int number, int total) {
+    return 'Krok $number z $total';
+  }
+
+  @override
+  String onboardingStepKicker(int number, String name) {
+    return 'KROK $number  •  $name';
+  }
+
+  @override
+  String get onboardingUpdateLater => 'Tieto údaje môžete neskôr zmeniť.';
+
+  @override
+  String get onboardingAddNameToContinue =>
+      'Ak chcete pokračovať, zadajte svoje meno.';
+
+  @override
+  String get onboardingUseAnotherAccountTitle => 'Použiť iný účet?';
+
+  @override
+  String get onboardingUseAnotherAccountText =>
+      'Budete odhlásení. Doteraz zadané údaje zostanú pri tomto účte.';
+
+  @override
+  String get onboardingStay => 'Zostať';
+
+  @override
+  String get onboardingCouldNotSave => 'Nepodarilo sa uložiť. Skúste to znova.';
+
+  @override
+  String get registrationWelcomeKicker => 'VITAJTE';
+
+  @override
+  String get registrationIntroTitle => 'Zdravie jednoduchšie.';
+
+  @override
+  String get registrationIntroSubtitle =>
+      'Nájdite starostlivosť, spravujte lieky\na majte zdravotné poznámky na jednom mieste.';
+
+  @override
+  String get registrationIntroCareTitle => 'Nájdite správnu starostlivosť';
+
+  @override
+  String get registrationIntroCareText =>
+      'Prezrite si ambulancie a získajte radu v okolí.';
+
+  @override
+  String get registrationIntroMedsTitle => 'Nezabudnite na lieky';
+
+  @override
+  String get registrationIntroMedsText =>
+      'Denné rozpisy a voliteľné pripomienky.';
+
+  @override
+  String get registrationIntroSetupHint =>
+      'Nastavte si profil v niekoľkých jednoduchých krokoch.';
+
+  @override
+  String get registrationGetStarted => 'Začať';
+
+  @override
+  String get registrationHaveAccountLogIn => 'Už máte účet? Prihláste sa';
+
+  @override
+  String get authLoginAccountSection => 'ÚČET';
+
+  @override
+  String get authLoginTitle => 'Prihláste sa do HealthFinder';
+
+  @override
+  String get authLoginDescription =>
+      'Použite svoj účet Google. Žiadne nové heslo na zapamätanie.';
+
+  @override
+  String get authLoginSignOutAnyTime =>
+      'Odhlásiť sa môžete kedykoľvek v Nastaveniach.';
+
+  @override
+  String get authLoginWhatAppGetsTitle => 'Čo HealthFinder získa';
+
+  @override
+  String get authLoginWhatAppGetsText =>
+      'Vaše meno a e-mail na vytvorenie profilu. Nič iné z vášho účtu Google.';
+
+  @override
+  String get authLoginConsentStart => 'Súhlasím s ';
+
+  @override
+  String get authLoginTermsOfService => 'Podmienkami používania';
+
+  @override
+  String get authLoginConsentMiddle => ' a prečítal(a) som si ';
+
+  @override
+  String get authLoginPrivacyPolicy => 'Zásady ochrany osobných údajov';
+
+  @override
+  String get authLoginConsentEnd => '.';
+
+  @override
+  String get authLoginHealthStaysOnPhone =>
+      'Vaše zdravotné údaje zostávajú v tomto telefóne.';
+
+  @override
+  String get authLoginTickToContinue =>
+      'Ak chcete pokračovať, začiarknite políčko vyššie.';
+
+  @override
+  String get onboardingSigningIn => 'Prihlasovanie…';
+
+  @override
+  String onboardingFinishSetupChip(int count) {
+    return 'Dokončiť nastavenie · $count';
+  }
+
+  @override
+  String onboardingFinishSetupA11y(int count) {
+    return 'Dokončite nastavenie profilu, zostávajúce kroky: $count';
+  }
+
+  @override
+  String get onboardingPermLocation => 'Poloha';
+
+  @override
+  String get onboardingPermMicrophone => 'Mikrofón';
+
+  @override
+  String get onboardingPermissionsSection => 'POVOLENIA';
+
+  @override
+  String get onboardingPermTitle => 'Povoľte, čo vám pomôže';
+
+  @override
+  String get onboardingPermDescription =>
+      'Každé je voliteľné. Telefón vás požiada o potvrdenie.';
+
+  @override
+  String get onboardingPermAllowed =>
+      'Povolené. Ťuknutím to zmeníte v nastaveniach telefónu.';
+
+  @override
+  String get onboardingPermLocationBlocked =>
+      'Zablokované v nastaveniach telefónu. Ťuknutím ich otvoríte.';
+
+  @override
+  String get onboardingPermLocationText =>
+      'Nájdite lekárov vo svojom okolí. Len keď aplikáciu používate.';
+
+  @override
+  String get onboardingPermMicrophoneText => 'Pýtajte sa hlasom.';
+
+  @override
+  String get onboardingPermChangeLaterTitle => 'Neskôr to môžete zmeniť';
+
+  @override
+  String get onboardingPermChangeLaterText =>
+      'V nastaveniach telefónu. O upozornenia vás požiadame, keď zapnete pripomienku.';
+
+  @override
+  String get onboardingAboutYouSection => 'O VÁS';
+
+  @override
+  String get onboardingAboutYouTitle => 'Niečo o vás';
+
+  @override
+  String get onboardingAboutYouDescription =>
+      'Meno pochádza z účtu Google. Všetko ostatné je voliteľné.';
+
+  @override
+  String get onboardingNameRequired => 'Meno *';
+
+  @override
+  String get onboardingNameHint => 'Ako vás máme oslovovať';
+
+  @override
+  String get onboardingDateOfBirthOptional => 'Dátum narodenia (voliteľné)';
+
+  @override
+  String get onboardingSexOptional => 'Pohlavie (voliteľné)';
+
+  @override
+  String get onboardingHeightOptional => 'Výška (voliteľné)';
+
+  @override
+  String get onboardingWeightOptional => 'Hmotnosť (voliteľné)';
+
+  @override
+  String get onboardingShareComfortableTitle =>
+      'Uveďte len to, s čím sa cítite pohodlne';
+
+  @override
+  String get onboardingShareComfortableText =>
+      'Zdravotné údaje môžete doplniť neskôr.';
+
+  @override
+  String get onboardingHomeSection => 'DOMOV';
+
+  @override
+  String get onboardingHomeTitle => 'Kde je váš domov?';
+
+  @override
+  String get onboardingHomeDescription =>
+      'Pomôže nájsť lekárov blízko domova, keď máte polohu vypnutú.';
+
+  @override
+  String get onboardingDontKnow => 'Neviem';
+
+  @override
+  String get onboardingMedicalSection => 'ZDRAVOTNÁ KARTA';
+
+  @override
+  String get onboardingMedBasicsTitle => 'Vaša zdravotná karta';
+
+  @override
+  String get onboardingMedBasicsDescription =>
+      'Užitočná v núdzi aj pri hľadaní správneho lekára. Všetko je voliteľné.';
+
+  @override
+  String get onboardingSelectBloodType => 'Vyberte krvnú skupinu';
+
+  @override
+  String get onboardingOtherInsurer => 'Iná poisťovňa';
+
+  @override
+  String get onboardingOtherInsurerHint => 'napr. zahraničná poisťovňa';
+
+  @override
+  String get onboardingGpName => 'Všeobecný lekár';
+
+  @override
+  String get onboardingGpNameHint => 'Meno vášho všeobecného lekára';
+
+  @override
+  String get onboardingGpPhone => 'Telefón lekára';
+
+  @override
+  String get onboardingPrivateMedicalTitle => 'Súkromné zdravotné údaje';
+
+  @override
+  String get onboardingPrivateMedicalText =>
+      'Uložené v tomto telefóne. Kedykoľvek ich môžete upraviť alebo odstrániť.';
+
+  @override
+  String get onboardingExpectedDueDate => 'Predpokladaný termín pôrodu';
+
+  @override
+  String get onboardingMedDetailsTitle => 'Ešte pár údajov';
+
+  @override
+  String get onboardingMedDetailsDescription =>
+      'Odpovedzte len na to, čo sa vás týka.';
+
+  @override
+  String get onboardingArePregnant => 'Ste tehotná?';
+
+  @override
+  String get onboardingYes => 'Áno';
+
+  @override
+  String get onboardingNo => 'Nie';
+
+  @override
+  String get onboardingExpectedDueDateRequired =>
+      'Predpokladaný termín pôrodu *';
+
+  @override
+  String get onboardingChooseDate => 'Vyberte dátum';
+
+  @override
+  String get onboardingDueDateHelper =>
+      'Povinné pri odpovedi Áno. Po tomto dátume sa skryje.';
+
+  @override
+  String get onboardingStepFreeText =>
+      'Vozík alebo kočík. Použije sa pri filtrovaní miest.';
+
+  @override
+  String get onboardingNotesOptional => 'Poznámky (voliteľné)';
+
+  @override
+  String get onboardingNotesHint => 'Čokoľvek ďalšie, čo by mal lekár vedieť';
+
+  @override
+  String get onboardingHistoryTitle => 'Zdravotná história';
+
+  @override
+  String get onboardingHistoryDescription =>
+      'Pridajte, čo viete. Každý záznam otvorí krátky formulár.';
+
+  @override
+  String get onboardingAllergiesIntolerances => 'Alergie a intolerancie';
+
+  @override
+  String get onboardingImplantsTitle => 'Implantáty a operácie';
+
+  @override
+  String get onboardingImplantsDescription =>
+      'Pomôcky a prekonané operácie, o ktorých by mal lekár vedieť.';
+
+  @override
+  String get onboardingImplantsDevices => 'Implantáty a pomôcky';
+
+  @override
+  String get onboardingAddImplant => 'Pridať implantát';
+
+  @override
+  String get onboardingEmergencyDescription =>
+      'Ľudia, ktorým treba zavolať, ak sa vám niečo stane.';
+
+  @override
+  String get onboardingContacts => 'Kontakty';
+
+  @override
+  String get onboardingShownOnCardTitle => 'Zobrazené na zdravotnej karte';
+
+  @override
+  String get onboardingShownOnCardText =>
+      'Aby ich iní mohli v núdzi kontaktovať. Jeden kontakt môže byť hlavný.';
+
+  @override
+  String get onboardingPreferencesSection => 'PREDVOĽBY';
+
+  @override
+  String get onboardingPrefTitle => 'Prispôsobte si to';
+
+  @override
+  String get onboardingPrefDescription =>
+      'Pripomienky a súkromie. V Nastaveniach ich môžete kedykoľvek zmeniť.';
+
+  @override
+  String get onboardingMedicationRemindersText =>
+      'V časoch podľa vášho rozpisu.';
+
+  @override
+  String get onboardingMoodCheckInText =>
+      'Denná pripomienka na zaznamenanie nálady.';
+
+  @override
+  String get onboardingPrivacyChoices => 'Voľby súkromia';
+
+  @override
+  String get onboardingPersonalizeAi => 'Prispôsobiť návrhy AI';
+
+  @override
+  String get onboardingPersonalizeAiText =>
+      'Zdieľa vašu zdravotnú kartu s asistentom. Len ak to zvolíte. Predvolene vypnuté.';
+
+  @override
+  String get onboardingChoicesYoursTitle => 'Rozhodnutie je vždy na vás';
+
+  @override
+  String get onboardingChoicesYoursText =>
+      'Tieto nastavenia môžete kedykoľvek zmeniť.';
+
+  @override
+  String get onboardingReviewMySetup => 'Skontrolovať nastavenie';
+
+  @override
+  String get onboardingReadyKicker => 'HOTOVO';
+
+  @override
+  String get onboardingYourSetup => 'Vaše nastavenie';
+
+  @override
+  String get onboardingAboutYou => 'O vás';
+
+  @override
+  String get onboardingMedications => 'Lieky';
+
+  @override
+  String get onboardingPermissions => 'Povolenia';
+
+  @override
+  String get onboardingDone => 'Hotovo';
+
+  @override
+  String get onboardingOpenApp => 'Otvoriť HealthFinder';
+
+  @override
+  String get onboardingRevisitSettings =>
+      'Do Nastavení sa môžete kedykoľvek vrátiť.';
+
+  @override
+  String get onboardingSetupComplete => 'NASTAVENIE DOKONČENÉ';
+
+  @override
+  String get onboardingAllSet => 'Všetko je pripravené!';
+
+  @override
+  String get onboardingProfileReady =>
+      'Váš profil je pripravený.\nKaždý údaj môžete kedykoľvek upraviť.';
+
+  @override
+  String get onboardingMedicalCardTitle => 'Zdravotná karta';
+
+  @override
+  String get onboardingRemindersPrivacy => 'Pripomienky a súkromie';
+
+  @override
+  String get onboardingSignedIn => 'Prihlásený';
+
+  @override
+  String onboardingPartsShort(int done, int total) {
+    return '$done z $total';
+  }
+
+  @override
+  String get onboardingSkipped => 'Preskočené';
+
+  @override
+  String get onboardingComesLater => 'Príde neskôr';
+
+  @override
+  String onboardingSkippedList(String names) {
+    return 'Preskočené: $names';
+  }
+
+  @override
+  String get onboardingTapToSetUp => 'Ťuknutím to nastavíte teraz';
+
+  @override
+  String get onboardingLegendSkipped =>
+      'Preskočené · ťuknutím na časť ju dokončíte';
+
+  @override
+  String get onboardingPartPermissions => 'Povolenia';
+
+  @override
+  String get onboardingPartPersonal => 'Osobné údaje';
+
+  @override
+  String get onboardingPartMedicalBasics => 'Základné údaje';
+
+  @override
+  String get onboardingPartMedicalDetails => 'Tehotenstvo a prístup';
+
+  @override
+  String get onboardingPartHealthHistory => 'Zdravotná história';
+
+  @override
+  String get onboardingPartImplants => 'Implantáty a operácie';
+
+  @override
+  String get onboardingPartPreferences => 'Pripomienky a súkromie';
+
+  @override
+  String get onboardingPermTurnOffTitle => 'Vypnite to v nastaveniach telefónu';
+
+  @override
+  String onboardingPermTurnOffText(String name) {
+    return 'HealthFinder nemôže povolenie odobrať sám. V nastaveniach telefónu otvorte Povolenia → $name a zvoľte Nepovoliť.';
+  }
+
+  @override
+  String onboardingPermBlockedTitle(String name) {
+    return 'Prístup zablokovaný: $name';
+  }
+
+  @override
+  String onboardingPermBlockedText(String name) {
+    return 'Android sa už nespýta. V nastaveniach telefónu otvorte Povolenia → $name a povoľte ho.';
+  }
 }

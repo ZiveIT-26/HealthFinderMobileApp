@@ -22,9 +22,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
-  String get commonAdd => 'Add';
-
-  @override
   String get commonSend => 'Send';
 
   @override
@@ -288,12 +285,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authLoginUnknownError => 'Something went wrong. Please try again.';
-
-  @override
-  String get authLoginSubtitle => 'Sign in to continue';
-
-  @override
-  String get authLoginSigningIn => 'Signing in...';
 
   @override
   String get authLoginContinueGoogle => 'Continue with Google';
@@ -1061,4 +1052,475 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeLocationOpenSettings => 'Open settings';
+
+  @override
+  String get onboardingSkipForNow => 'Skip for now';
+
+  @override
+  String get onboardingContinueLabel => 'Continue';
+
+  @override
+  String get onboardingFinishSetupLater => 'Finish setup later';
+
+  @override
+  String onboardingStepOfTotal(int number, int total) {
+    return 'STEP $number OF $total';
+  }
+
+  @override
+  String onboardingStepOfTotalA11y(int number, int total) {
+    return 'Step $number of $total';
+  }
+
+  @override
+  String onboardingStepKicker(int number, String name) {
+    return 'STEP $number  •  $name';
+  }
+
+  @override
+  String get onboardingUpdateLater => 'You can update this information later.';
+
+  @override
+  String get onboardingAddNameToContinue => 'Add your name to continue.';
+
+  @override
+  String get onboardingUseAnotherAccountTitle => 'Use another account?';
+
+  @override
+  String get onboardingUseAnotherAccountText =>
+      'You will be signed out. What you entered so far stays with this account.';
+
+  @override
+  String get onboardingStay => 'Stay';
+
+  @override
+  String get onboardingCouldNotSave => 'Could not save. Please try again.';
+
+  @override
+  String get registrationWelcomeKicker => 'WELCOME';
+
+  @override
+  String get registrationIntroTitle => 'Health, made simpler.';
+
+  @override
+  String get registrationIntroSubtitle =>
+      'Find care, manage medication and\nkeep your health notes together.';
+
+  @override
+  String get registrationIntroCareTitle => 'Find the right care';
+
+  @override
+  String get registrationIntroCareText =>
+      'Explore clinics and get guidance nearby.';
+
+  @override
+  String get registrationIntroMedsTitle => 'Remember your medication';
+
+  @override
+  String get registrationIntroMedsText =>
+      'Daily schedules and optional reminders.';
+
+  @override
+  String get registrationIntroSetupHint =>
+      'Set up your profile in a few simple steps.';
+
+  @override
+  String get registrationGetStarted => 'Get started';
+
+  @override
+  String get registrationHaveAccountLogIn => 'Already have an account? Log in';
+
+  @override
+  String get authLoginAccountSection => 'ACCOUNT';
+
+  @override
+  String get authLoginTitle => 'Sign in to HealthFinder';
+
+  @override
+  String get authLoginDescription =>
+      'Use your Google account. No new password to remember.';
+
+  @override
+  String get authLoginSignOutAnyTime =>
+      'You can sign out at any time in Settings.';
+
+  @override
+  String get authLoginWhatAppGetsTitle => 'What HealthFinder gets';
+
+  @override
+  String get authLoginWhatAppGetsText =>
+      'Your name and email, to create your profile. Nothing else from your Google account.';
+
+  @override
+  String get authLoginConsentStart => 'I agree to the ';
+
+  @override
+  String get authLoginTermsOfService => 'Terms of Service';
+
+  @override
+  String get authLoginConsentMiddle => ' and have read the ';
+
+  @override
+  String get authLoginPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get authLoginConsentEnd => '.';
+
+  @override
+  String get authLoginHealthStaysOnPhone =>
+      'Your health details stay on this phone.';
+
+  @override
+  String get authLoginTickToContinue => 'Tick the box above to continue.';
+
+  @override
+  String get onboardingSigningIn => 'Signing in…';
+
+  @override
+  String onboardingFinishSetupChip(int count) {
+    return 'Finish setup · $count';
+  }
+
+  @override
+  String onboardingFinishSetupA11y(int count) {
+    return 'Finish setting up your profile, steps left: $count';
+  }
+
+  @override
+  String get onboardingPermLocation => 'Location';
+
+  @override
+  String get onboardingPermMicrophone => 'Microphone';
+
+  @override
+  String get onboardingPermissionsSection => 'PERMISSIONS';
+
+  @override
+  String get onboardingPermTitle => 'Allow what helps you';
+
+  @override
+  String get onboardingPermDescription =>
+      'Each one is optional. Your phone asks you to confirm it.';
+
+  @override
+  String get onboardingPermAllowed =>
+      'Allowed. Tap to change it in your phone settings.';
+
+  @override
+  String get onboardingPermLocationBlocked =>
+      'Blocked in your phone settings. Tap to open them.';
+
+  @override
+  String get onboardingPermLocationText =>
+      'Find doctors near you. Only while you use the app.';
+
+  @override
+  String get onboardingPermMicrophoneText => 'Ask your questions by voice.';
+
+  @override
+  String get onboardingPermChangeLaterTitle => 'You can change this later';
+
+  @override
+  String get onboardingPermChangeLaterText =>
+      'In your phone\'s settings. Notifications are asked when you turn on a reminder.';
+
+  @override
+  String get onboardingAboutYouSection => 'ABOUT YOU';
+
+  @override
+  String get onboardingAboutYouTitle => 'A little about you';
+
+  @override
+  String get onboardingAboutYouDescription =>
+      'Your name comes from Google. Everything else is optional.';
+
+  @override
+  String get onboardingNameRequired => 'Name *';
+
+  @override
+  String get onboardingNameHint => 'Your preferred name';
+
+  @override
+  String get onboardingDateOfBirthOptional => 'Date of birth (optional)';
+
+  @override
+  String get onboardingSexOptional => 'Sex (optional)';
+
+  @override
+  String get onboardingHeightOptional => 'Height (optional)';
+
+  @override
+  String get onboardingWeightOptional => 'Weight (optional)';
+
+  @override
+  String get onboardingShareComfortableTitle =>
+      'Only share what is comfortable';
+
+  @override
+  String get onboardingShareComfortableText =>
+      'You can add health details later.';
+
+  @override
+  String get onboardingHomeSection => 'HOME LOCATION';
+
+  @override
+  String get onboardingHomeTitle => 'Where is home?';
+
+  @override
+  String get onboardingHomeDescription =>
+      'Used to find doctors near home when your location is off.';
+
+  @override
+  String get onboardingDontKnow => 'I don\'t know';
+
+  @override
+  String get onboardingMedicalSection => 'MEDICAL CARD';
+
+  @override
+  String get onboardingMedBasicsTitle => 'Your medical card';
+
+  @override
+  String get onboardingMedBasicsDescription =>
+      'Useful in an emergency and to find the right doctor. All optional.';
+
+  @override
+  String get onboardingSelectBloodType => 'Select blood type';
+
+  @override
+  String get onboardingOtherInsurer => 'Other insurer';
+
+  @override
+  String get onboardingOtherInsurerHint => 'e.g. a foreign insurer';
+
+  @override
+  String get onboardingGpName => 'GP name';
+
+  @override
+  String get onboardingGpNameHint => 'Your general practitioner';
+
+  @override
+  String get onboardingGpPhone => 'GP phone';
+
+  @override
+  String get onboardingPrivateMedicalTitle => 'Private medical information';
+
+  @override
+  String get onboardingPrivateMedicalText =>
+      'Stored on this phone. Edit or remove these details anytime.';
+
+  @override
+  String get onboardingExpectedDueDate => 'Expected due date';
+
+  @override
+  String get onboardingMedDetailsTitle => 'A few more details';
+
+  @override
+  String get onboardingMedDetailsDescription =>
+      'Answer only what applies to you.';
+
+  @override
+  String get onboardingArePregnant => 'Are you pregnant?';
+
+  @override
+  String get onboardingYes => 'Yes';
+
+  @override
+  String get onboardingNo => 'No';
+
+  @override
+  String get onboardingExpectedDueDateRequired => 'Expected due date *';
+
+  @override
+  String get onboardingChooseDate => 'Choose a date';
+
+  @override
+  String get onboardingDueDateHelper =>
+      'Required if Yes. Hidden after this date.';
+
+  @override
+  String get onboardingStepFreeText =>
+      'Wheelchair or stroller. Used to filter places.';
+
+  @override
+  String get onboardingNotesOptional => 'Notes (optional)';
+
+  @override
+  String get onboardingNotesHint => 'Anything else doctors should know';
+
+  @override
+  String get onboardingHistoryTitle => 'Health history';
+
+  @override
+  String get onboardingHistoryDescription =>
+      'Add what you know. Each entry opens a short form.';
+
+  @override
+  String get onboardingAllergiesIntolerances => 'Allergies and intolerances';
+
+  @override
+  String get onboardingImplantsTitle => 'Implants and surgeries';
+
+  @override
+  String get onboardingImplantsDescription =>
+      'Devices and past operations doctors should know about.';
+
+  @override
+  String get onboardingImplantsDevices => 'Implants and devices';
+
+  @override
+  String get onboardingAddImplant => 'Add implant';
+
+  @override
+  String get onboardingEmergencyDescription =>
+      'People to call if something happens to you.';
+
+  @override
+  String get onboardingContacts => 'Contacts';
+
+  @override
+  String get onboardingShownOnCardTitle => 'Shown on your medical card';
+
+  @override
+  String get onboardingShownOnCardText =>
+      'So others can call them in an emergency. One contact can be primary.';
+
+  @override
+  String get onboardingPreferencesSection => 'PREFERENCES';
+
+  @override
+  String get onboardingPrefTitle => 'Make it yours';
+
+  @override
+  String get onboardingPrefDescription =>
+      'Reminders and privacy. Change them any time in Settings.';
+
+  @override
+  String get onboardingMedicationRemindersText =>
+      'At the times of your schedule.';
+
+  @override
+  String get onboardingMoodCheckInText => 'A daily reminder to log your mood.';
+
+  @override
+  String get onboardingPrivacyChoices => 'Privacy choices';
+
+  @override
+  String get onboardingPersonalizeAi => 'Personalize AI suggestions';
+
+  @override
+  String get onboardingPersonalizeAiText =>
+      'Shares your medical card with the assistant. Only if you choose. Off by default.';
+
+  @override
+  String get onboardingChoicesYoursTitle => 'Your choices are always yours';
+
+  @override
+  String get onboardingChoicesYoursText => 'Change these settings at any time.';
+
+  @override
+  String get onboardingReviewMySetup => 'Review my setup';
+
+  @override
+  String get onboardingReadyKicker => 'READY';
+
+  @override
+  String get onboardingYourSetup => 'Your setup';
+
+  @override
+  String get onboardingAboutYou => 'About you';
+
+  @override
+  String get onboardingMedications => 'Medications';
+
+  @override
+  String get onboardingPermissions => 'Permissions';
+
+  @override
+  String get onboardingDone => 'Done';
+
+  @override
+  String get onboardingOpenApp => 'Open HealthFinder';
+
+  @override
+  String get onboardingRevisitSettings => 'You can always revisit Settings.';
+
+  @override
+  String get onboardingSetupComplete => 'SETUP COMPLETE';
+
+  @override
+  String get onboardingAllSet => 'You\'re all set!';
+
+  @override
+  String get onboardingProfileReady =>
+      'Your profile is ready.\nEdit any detail anytime.';
+
+  @override
+  String get onboardingMedicalCardTitle => 'Medical card';
+
+  @override
+  String get onboardingRemindersPrivacy => 'Reminders & privacy';
+
+  @override
+  String get onboardingSignedIn => 'Signed in';
+
+  @override
+  String onboardingPartsShort(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get onboardingSkipped => 'Skipped';
+
+  @override
+  String get onboardingComesLater => 'Comes later';
+
+  @override
+  String onboardingSkippedList(String names) {
+    return 'Skipped: $names';
+  }
+
+  @override
+  String get onboardingTapToSetUp => 'Tap to set it up now';
+
+  @override
+  String get onboardingLegendSkipped => 'Skipped · tap a section to finish it';
+
+  @override
+  String get onboardingPartPermissions => 'Permissions';
+
+  @override
+  String get onboardingPartPersonal => 'Personal details';
+
+  @override
+  String get onboardingPartMedicalBasics => 'Basics';
+
+  @override
+  String get onboardingPartMedicalDetails => 'Pregnancy & access';
+
+  @override
+  String get onboardingPartHealthHistory => 'Health history';
+
+  @override
+  String get onboardingPartImplants => 'Implants & surgeries';
+
+  @override
+  String get onboardingPartPreferences => 'Reminders & privacy';
+
+  @override
+  String get onboardingPermTurnOffTitle => 'Turn it off in the phone settings';
+
+  @override
+  String onboardingPermTurnOffText(String name) {
+    return 'HealthFinder can\'t take a permission back by itself. In the phone settings open Permissions → $name and choose Don\'t allow.';
+  }
+
+  @override
+  String onboardingPermBlockedTitle(String name) {
+    return '$name is blocked';
+  }
+
+  @override
+  String onboardingPermBlockedText(String name) {
+    return 'Android won\'t ask again. In the phone settings open Permissions → $name and allow it.';
+  }
 }
