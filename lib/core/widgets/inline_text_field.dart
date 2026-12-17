@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../mode/mode_variant.dart';
 import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
@@ -16,7 +17,7 @@ class InlineTextField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onChanged,
-    this.hint = 'Not set',
+    this.hint,
     this.textAlign = TextAlign.right,
     this.maxLines = 1,
     this.keyboardType,
@@ -31,7 +32,7 @@ class InlineTextField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onChanged,
-    this.hint = 'Not set',
+    this.hint,
     this.textAlign = TextAlign.right,
   })  : maxLines = 1,
         keyboardType = TextInputType.phone,
@@ -44,7 +45,8 @@ class InlineTextField extends StatefulWidget {
 
   /// Gets the trimmed text, or null when it is empty or only [prefill].
   final ValueChanged<String?> onChanged;
-  final String hint;
+  /// Defaults to "Not set".
+  final String? hint;
   final TextAlign textAlign;
   final int? maxLines;
   final TextInputType? keyboardType;
@@ -122,7 +124,7 @@ class _InlineTextFieldState extends State<InlineTextField> {
           (false, false) => AppTextStyles.body.copyWith(color: AppColors.ink),
         },
         decoration: InputDecoration.collapsed(
-          hintText: widget.hint,
+          hintText: widget.hint ?? AppLocalizations.of(context).commonNotSet,
           hintStyle: hintStyle,
         ).copyWith(
           filled: false,

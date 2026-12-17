@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_finder/app.dart';
 import 'package:health_finder/features/ai_chat/widgets/chat_composer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ void main() {
     final sent = <String>[];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Scaffold(body: ChatComposer(onSend: sent.add)),
       ),
     );
@@ -27,6 +29,7 @@ void main() {
     final sent = <String>[];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Scaffold(body: ChatComposer(onSend: sent.add)),
       ),
     );

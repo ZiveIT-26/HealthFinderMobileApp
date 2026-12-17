@@ -11,10 +11,10 @@ import '../../../core/location/location_service.dart';
 import '../../../core/location/show_location_problem.dart';
 import '../../../core/network/chat_api.dart';
 import '../../../core/network/chat_controller.dart';
-import '../../../core/network/chat_errors.dart';
 import '../../../core/network/chat_models.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/storage/settings_scope.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../profile/data/models/personal_info.dart';
 import '../../profile/presentation/widgets/settings_controls.dart';
 import '../data/models/chat_cache.dart';
@@ -164,7 +164,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     } catch (error) {
       debugPrint('Could not open chat: $error');
       if (!mounted) return;
-        showAppSnackBar(context, chatErrorText);
+      showAppSnackBar(context, AppLocalizations.of(context).errorGeneric);
     }
   }
 
@@ -174,8 +174,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
 
     showAppSnackBar(
       context,
-      'Voice input is not available. '
-      'Check microphone and speech recognition permissions in Settings.',
+      AppLocalizations.of(context).chatVoiceUnavailable,
     );
   }
 
@@ -215,7 +214,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
           context,
           problem,
           _location,
-          extra: 'Your home address is used instead.',
+          extra: AppLocalizations.of(context).chatHomeUsedInstead,
         );
         // Remembered as "current": the next search tries the position again.
         await _shareHome(request, home, choice: LocationChoice.current);
@@ -287,6 +286,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
   /// The header's subtitle: where the assistant searches in this chat. Null
   /// (title only) until the user first answered the location question.
   String? locationSubtitle() {
+    final l10n = AppLocalizations.of(context);
     final requests = chat.messages
         .map((m) => m.locationRequest)
         .whereType<LocationRequest>();
@@ -297,7 +297,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
               r.status == LocationRequestStatus.shared ||
               r.status == LocationRequestStatus.declined,
         );
-        return answered ? 'Location: ask each time' : null;
+        return answered ? l10n.chatLocationAskEachTime : null;
       case LocationChoice.current:
         // The town of the latest position, when one was read.
         final town = requests
@@ -308,30 +308,31 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
             )
             .map((r) => r.sharedLabel)
             .lastOrNull;
-        return ['Current location', ?town].join(' · ');
+        return [l10n.chatLocationCurrent, ?town].join(' · ');
       case LocationChoice.home:
         // The street would not fit; the card and the sheet show it.
-        return 'Near home';
+        return l10n.chatLocationNearHome;
       case LocationChoice.none:
-        return 'Without a location';
+        return l10n.chatLocationNone;
     }
   }
 
   /// The header's location line: where to search for the rest of the chat.
   Future<void> changeRememberedLocation() async {
+    final l10n = AppLocalizations.of(context);
     final home = this.home;
     final picked = await showOptionsSheet<LocationChoice?>(
       context: context,
-      title: 'Where to search in this chat',
+      title: l10n.chatLocationSheetTitle,
       options: [
-        const SheetOption(LocationChoice.current, 'My current location'),
+        SheetOption(LocationChoice.current, l10n.chatLocationMyCurrent),
         if (home != null)
-          SheetOption(LocationChoice.home, 'Home · ${home.label}'),
-        const SheetOption(LocationChoice.none, 'Without a location'),
-        const SheetOption(null, 'Ask me each time'),
+          SheetOption(LocationChoice.home, l10n.chatLocationHomeOption(home.label)),
+        SheetOption(LocationChoice.none, l10n.chatLocationNone),
+        SheetOption(null, l10n.chatLocationAskMe),
       ],
       selected: chat.rememberedLocation,
-      note: 'For the next searches in this chat.',
+      note: l10n.chatLocationSheetNote,
     );
     if (picked != null) chat.setRememberedLocation(picked.value);
   }
@@ -352,7 +353,7 @@ mixin AiChatScreenLogic<T extends StatefulWidget> on State<T> {
     } catch (error) {
       debugPrint('Could not send the location answer: $error');
       if (!mounted) return;
-        showAppSnackBar(context, chatErrorText);
+      showAppSnackBar(context, AppLocalizations.of(context).errorGeneric);
     }
   }
 }

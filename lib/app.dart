@@ -6,6 +6,15 @@ import 'core/storage/app_preferences.dart';
 import 'core/storage/settings_scope.dart';
 import 'core/theme/theme.dart';
 import 'core/widgets/design_scale.dart';
+import 'l10n/app_localizations.dart';
+
+/// The app's localizations; tests use them too. Not
+/// AppLocalizations.localizationsDelegates: gen-l10n still lists the old
+/// framework Material delegates, which material_ui widgets can't see.
+const appLocalizationsDelegates = [
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+];
 
 class App extends StatelessWidget {
   const App({super.key, required this.preferences, required this.repositories});
@@ -19,13 +28,19 @@ class App extends StatelessWidget {
       repositories: repositories,
       child: SettingsScope(
         preferences: preferences,
-        child: MaterialApp.router(
-          title: 'Health Finder',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          routerConfig: appRouter,
-          // One scale for every screen, dialog and sheet.
-          builder: (context, child) => DesignScale(child: child!),
+        // Under SettingsScope, so changing the language rebuilds the app.
+        child: Builder(
+          builder: (context) => MaterialApp.router(
+            title: 'Health Finder',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            routerConfig: appRouter,
+            locale: SettingsScope.of(context).locale,
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            // One scale for every screen, dialog and sheet.
+            builder: (context, child) => DesignScale(child: child!),
+          ),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../mode/mode_variant.dart';
 import '../theme/theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'app_button.dart';
 import 'design_scale.dart';
 import 'granny/granny_layout.dart';
@@ -32,7 +33,7 @@ class PageHeader extends StatelessWidget {
             const Icon(Icons.chevron_left),
             variant: AppButtonVariant.soft,
             size: AppButtonSize.compact,
-            tooltip: 'Back',
+            tooltip: AppLocalizations.of(context).commonBack,
             onTap: () => context.pop(),
           ),
           Expanded(child: Text(title, style: AppTextStyles.pageTitle)),

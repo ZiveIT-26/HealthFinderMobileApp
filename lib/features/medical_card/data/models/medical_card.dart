@@ -1,4 +1,5 @@
 import '../../../../core/models/unset.dart';
+import '../../../../l10n/app_localizations.dart';
 
 enum BloodType {
   aPositive('A+'),
@@ -16,16 +17,19 @@ enum BloodType {
 }
 
 /// Slovak health insurers. The database stores the enum name, the UI shows
-/// [label].
+/// [label]. The brand names are not translated.
 enum InsuranceCompany {
   vszp('VšZP'),
   dovera('Dôvera'),
   union('Union'),
-  other('Other');
+  other('');
 
-  const InsuranceCompany(this.label);
+  const InsuranceCompany(this._label);
 
-  final String label;
+  final String _label;
+
+  String label(AppLocalizations l10n) =>
+      this == other ? l10n.medicalInsuranceOther : _label;
 }
 
 /// The single-value part of the medical card. One per account.
@@ -97,9 +101,10 @@ class MedicalCard {
       );
 
   /// Insurer name for the UI.
-  String? get insuranceName => insuranceCompany == InsuranceCompany.other
-      ? insuranceCompanyOther
-      : insuranceCompany?.label;
+  String? insuranceName(AppLocalizations l10n) =>
+      insuranceCompany == InsuranceCompany.other
+          ? insuranceCompanyOther
+          : insuranceCompany?.label(l10n);
 
   /// Changing the insurer away from `other` clears [insuranceCompanyOther],
   /// so a stale name is never kept.

@@ -2,6 +2,8 @@
 /// Once the API exists, these classes move to models/ and data comes from a repository.
 library;
 
+import '../../../l10n/app_localizations.dart';
+
 class MedicationDose {
   const MedicationDose({
     required this.name,
@@ -31,16 +33,23 @@ class MedicationsSummary {
 }
 
 enum Mood {
-  veryBad('Very bad', 'very_bad'),
-  bad('Bad', 'bad'),
-  okay('Okay', 'okay'),
-  good('Good', 'good'),
-  great('Great', 'great');
+  veryBad('very_bad'),
+  bad('bad'),
+  okay('okay'),
+  good('good'),
+  great('great');
 
-  const Mood(this.label, this._file);
+  const Mood(this._file);
 
-  final String label;
   final String _file;
+
+  String label(AppLocalizations l10n) => switch (this) {
+        Mood.veryBad => l10n.homeMoodVeryBad,
+        Mood.bad => l10n.homeMoodBad,
+        Mood.okay => l10n.homeMoodOkay,
+        Mood.good => l10n.homeMoodGood,
+        Mood.great => l10n.homeMoodGreat,
+      };
 
   String get asset => 'assets/mood/$_file.svg';
   String get selectedAsset => 'assets/mood/${_file}_selected.svg';
@@ -49,10 +58,28 @@ enum Mood {
 /// The tone decides the metric value color.
 enum MetricTone { neutral, low, good, moderate }
 
-class WeatherMetric {
-  const WeatherMetric(this.label, this.value, this.tone);
+enum WeatherMetricKind {
+  uvIndex,
+  airPressure,
+  airQuality,
+  pollen,
+  heatwaveRisk,
+  humidity;
 
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+        WeatherMetricKind.uvIndex => l10n.homeWeatherUvIndex,
+        WeatherMetricKind.airPressure => l10n.homeWeatherAirPressure,
+        WeatherMetricKind.airQuality => l10n.homeWeatherAirQuality,
+        WeatherMetricKind.pollen => l10n.homeWeatherPollen,
+        WeatherMetricKind.heatwaveRisk => l10n.homeWeatherHeatwaveRisk,
+        WeatherMetricKind.humidity => l10n.homeWeatherHumidity,
+      };
+}
+
+class WeatherMetric {
+  const WeatherMetric(this.kind, this.value, this.tone);
+
+  final WeatherMetricKind kind;
   final String value;
   final MetricTone tone;
 }
@@ -89,12 +116,12 @@ abstract final class HomeMockData {
     condition: 'Partly cloudy',
     city: 'Košice',
     metrics: [
-      WeatherMetric('UV Index', '2 · Low', MetricTone.low),
-      WeatherMetric('Air Pressure', '1015 hPa', MetricTone.neutral),
-      WeatherMetric('Air Quality', 'Good', MetricTone.good),
-      WeatherMetric('Pollen', 'Moderate', MetricTone.moderate),
-      WeatherMetric('Heatwave Risk', 'Low', MetricTone.low),
-      WeatherMetric('Humidity', '62%', MetricTone.neutral),
+      WeatherMetric(WeatherMetricKind.uvIndex, '2 · Low', MetricTone.low),
+      WeatherMetric(WeatherMetricKind.airPressure, '1015 hPa', MetricTone.neutral),
+      WeatherMetric(WeatherMetricKind.airQuality, 'Good', MetricTone.good),
+      WeatherMetric(WeatherMetricKind.pollen, 'Moderate', MetricTone.moderate),
+      WeatherMetric(WeatherMetricKind.heatwaveRisk, 'Low', MetricTone.low),
+      WeatherMetric(WeatherMetricKind.humidity, '62%', MetricTone.neutral),
     ],
   );
 }

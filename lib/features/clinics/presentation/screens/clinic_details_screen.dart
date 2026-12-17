@@ -4,6 +4,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/detail_page.dart';
 import '../../../../core/widgets/section_list.dart';
 import '../../../../core/widgets/section_title.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../ai_chat/data/models/chat_cache.dart';
 import '../../data/clinic_info.dart';
 import '../../data/clinic_links.dart';
@@ -21,8 +22,9 @@ class ClinicDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return DetailPage(
-      title: 'Clinic Details',
+      title: l10n.clinicDetailsTitle,
       realTextSize: true,
       body: ClinicLoader(
         clinicId: clinicId,
@@ -31,27 +33,27 @@ class ClinicDetailsScreen extends StatelessWidget {
         ),
         builder: (context, clinic) => SectionList(
           children: clinic == null
-              ? [Text(clinicNotFoundText, style: AppTextStyles.body)]
-              : _sections(clinic),
+              ? [Text(l10n.clinicNotFound, style: AppTextStyles.body)]
+              : _sections(l10n, clinic),
         ),
       ),
     );
   }
 
-  List<Widget> _sections(CachedClinic clinic) {
+  List<Widget> _sections(AppLocalizations l10n, CachedClinic clinic) {
     final info = parseClinicInfo(clinic.additionalInfo);
     final source = clinicSource(clinic.url);
     return [
       ClinicHero(clinic: clinic),
       ClinicActions(clinic: clinic),
-      const SectionTitle('Contact information'),
+      SectionTitle(l10n.clinicSectionContact),
       ClinicContacts(clinic: clinic),
       if (info.isNotEmpty) ...[
-        const SectionTitle('Details'),
+        SectionTitle(l10n.clinicSectionDetails),
         ClinicInfo(parts: info),
       ],
       if (source != null) ...[
-        const SectionTitle('Information source'),
+        SectionTitle(l10n.clinicSectionSource),
         ClinicSourceCard(source: source),
       ],
     ];

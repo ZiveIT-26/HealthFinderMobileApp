@@ -5,6 +5,7 @@ import '../../../../core/mode/reduced_motion.dart';
 import '../../../../core/network/chat_models.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../logic/reply_text.dart';
 import '../doctor_card.dart';
 
@@ -27,7 +28,7 @@ class UserGrannyMessage extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: Semantics(
             // Who wrote it, for screen readers; on screen the side says it.
-            label: 'You said',
+            label: AppLocalizations.of(context).chatGrannyYouSaid,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
@@ -81,6 +82,7 @@ class AssistantGrannyReply extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final location = this.location;
     final parts = splitAtLocation(
       text,
@@ -102,9 +104,10 @@ class AssistantGrannyReply extends StatelessWidget {
         ],
         for (final (i, doctor) in doctors.indexed)
           DoctorCard(doctor: doctor, clinicId: clinicIds?.elementAtOrNull(i)),
-        if (error case final error?) _ReplyError(message: error, onRetry: onRetry),
+        // The text of `error` only marks the failure; the app shows its own.
+        if (error != null) _ReplyError(onRetry: onRetry),
         if (!isStreaming && text.isNotEmpty && error == null)
-          Text('Not medical advice. Consult a professional.', style: GrannyTextStyles.meta),
+          Text(l10n.chatNotMedicalAdvice, style: GrannyTextStyles.meta),
       ],
     );
   }
@@ -127,7 +130,7 @@ class _Writing extends StatelessWidget {
               dimension: 24,
               child: CircularProgressIndicator(strokeWidth: 3, color: GrannyColors.action),
             ),
-          Flexible(child: Text('Writing…', style: GrannyTextStyles.meta)),
+          Flexible(child: Text(AppLocalizations.of(context).chatGrannyWriting, style: GrannyTextStyles.meta)),
         ],
       ),
     );
@@ -137,27 +140,30 @@ class _Writing extends StatelessWidget {
 /// Why the reply failed, as the standard one; the phone numbers are buttons
 /// instead of small inline links, so they are easy to tap.
 class _ReplyError extends StatelessWidget {
-  const _ReplyError({required this.message, this.onRetry});
+  const _ReplyError({this.onRetry});
 
-  final String message;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: GrannySizes.gapSmall + 4,
       children: [
-        Semantics(liveRegion: true, child: Text(message, style: GrannyTextStyles.body)),
-        Text('If it’s urgent, call:', style: GrannyTextStyles.body),
+        Semantics(liveRegion: true, child: Text(l10n.errorGeneric, style: GrannyTextStyles.body)),
+        Text(l10n.chatGrannyErrorUrgent, style: GrannyTextStyles.body),
         Row(
           spacing: GrannySizes.gapSmall,
           children: [
-            for (final (number, name) in const [('112', 'emergency'), ('155', 'ambulance')])
+            for (final (number, name) in [
+              ('112', l10n.chatEmergencyName),
+              ('155', l10n.chatAmbulanceName),
+            ])
               Expanded(
                 child: GrannyButton(
                   label: number,
-                  semanticLabel: 'Call $number, $name',
+                  semanticLabel: l10n.chatCallNumberNamed(number, name),
                   icon: const Icon(Icons.phone_outlined),
                   variant: GrannyButtonVariant.soft,
                   onTap: () => openLink(context, phoneUri(number)),
@@ -167,7 +173,7 @@ class _ReplyError extends StatelessWidget {
         ),
         if (onRetry != null)
           GrannyButton(
-            label: 'Try again',
+            label: l10n.commonRetry,
             variant: GrannyButtonVariant.soft,
             expanded: false,
             onTap: onRetry,

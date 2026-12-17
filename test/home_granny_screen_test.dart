@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_finder/app.dart';
 import 'package:health_finder/features/home/presentation/screens/granny/home_granny_screen.dart';
 import 'package:health_finder/features/home/presentation/widgets/widget_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('granny home displays its mock-backed sections', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: HomeGrannyScreen())),
+      const MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        home: Scaffold(body: HomeGrannyScreen()),
+      ),
     );
     await tester.pumpAndSettle();
 

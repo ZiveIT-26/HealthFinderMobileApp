@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../mode/mode_variant.dart';
+import '../../l10n/app_localizations.dart';
 import 'app_button.dart';
 import 'granny/granny_button.dart';
 
@@ -45,9 +46,10 @@ mixin DraftForm<W extends StatefulWidget, T> on State<W> {
   Widget? get saveButton {
     if (!hasChanges) return null;
     final onTap = _saving ? null : _save;
+    final save = AppLocalizations.of(context).commonSave;
     return context.isGrannyMode
-        ? GrannyButton(label: 'Save', expanded: false, compact: true, onTap: onTap)
-        : AppButton.text('Save', onTap: onTap);
+        ? GrannyButton(label: save, expanded: false, compact: true, onTap: onTap)
+        : AppButton.text(save, onTap: onTap);
   }
 
   Future<void> _save() async {

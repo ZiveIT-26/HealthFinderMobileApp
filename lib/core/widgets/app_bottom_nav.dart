@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../mode/mode_variant.dart';
 import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'app_icon.dart';
 import 'design_scale.dart';
 import 'granny/granny_tappable.dart';
@@ -19,15 +20,16 @@ class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const _items = [
-    (icon: AppIcons.home, label: 'Home'),
-    (icon: AppIcons.chat, label: 'Chat'),
-    (icon: AppIcons.profile, label: 'Profile'),
-  ];
+  static List<({AppIcons icon, String label})> _items(AppLocalizations l10n) => [
+        (icon: AppIcons.home, label: l10n.navHome),
+        (icon: AppIcons.chat, label: l10n.navChat),
+        (icon: AppIcons.profile, label: l10n.navProfile),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final granny = context.isGrannyMode;
+    final items = _items(AppLocalizations.of(context));
     return ColoredBox(
       color: AppColors.white,
       child: SafeArea(
@@ -42,18 +44,18 @@ class AppBottomNav extends StatelessWidget {
           child: Row(
             spacing: AppSpacing.m,
             children: [
-              for (var i = 0; i < _items.length; i++)
+              for (var i = 0; i < items.length; i++)
                 Expanded(
                   child: granny
                       ? _GrannyNavItem(
-                          icon: _items[i].icon,
-                          label: _items[i].label,
+                          icon: items[i].icon,
+                          label: items[i].label,
                           isActive: i == currentIndex,
                           onTap: () => onTap(i),
                         )
                       : _NavItem(
-                          icon: _items[i].icon,
-                          label: _items[i].label,
+                          icon: items[i].icon,
+                          label: items[i].label,
                           isActive: i == currentIndex,
                           onTap: () => onTap(i),
                         ),

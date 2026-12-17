@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../mode/mode_variant.dart';
 import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'design_scale.dart';
 import 'granny/granny_button.dart';
 import 'placeholder_text.dart';
@@ -97,19 +98,21 @@ class PickerField extends StatelessWidget {
     super.key,
     required this.value,
     required this.onTap,
-    this.placeholder = 'Not set',
+    this.placeholder,
     this.icon = Icons.keyboard_arrow_down,
     this.onClear,
   });
 
   final String? value;
-  final String placeholder;
+  /// Defaults to "Not set".
+  final String? placeholder;
   final VoidCallback? onTap;
   final IconData? icon;
   final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final value = this.value;
     final readOnly = onTap == null;
     return Material(
@@ -131,21 +134,21 @@ class PickerField extends StatelessWidget {
                 Expanded(
                   child: UnscaledText(
                     child: value == null
-                        ? PlaceholderText(placeholder)
+                        ? PlaceholderText(placeholder ?? l10n.commonNotSet)
                         : Text(value, style: FieldStyle.valueOf(context)),
                   ),
                 ),
                 if (value != null && onClear != null && context.isGrannyMode)
                   GrannyIconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Clear',
+                    tooltip: l10n.commonClear,
                     variant: GrannyButtonVariant.text,
                     onTap: onClear,
                   )
                 else if (value != null && onClear != null)
                   IconButton(
                     onPressed: onClear,
-                    tooltip: 'Clear',
+                    tooltip: l10n.commonClear,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.close, size: 18, color: AppColors.secondaryText),
                   )

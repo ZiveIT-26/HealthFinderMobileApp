@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../mode/mode_variant.dart';
 import '../theme/granny_theme.dart';
 import '../theme/theme.dart';
+import '../../l10n/app_localizations.dart';
 import 'design_scale.dart';
 
 /// Asks to confirm a deletion: [title], [message], "Cancel" and a pink
@@ -14,6 +15,7 @@ Future<bool> confirmDelete(
   required String message,
 }) async {
   final granny = context.isGrannyMode;
+  final l10n = AppLocalizations.of(context);
   final buttonStyle = granny
       ? TextButton.styleFrom(
           minimumSize: const Size(GrannySizes.target, GrannySizes.target),
@@ -29,7 +31,7 @@ Future<bool> confirmDelete(
         builder: (context) => TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           style: buttonStyle,
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
       ),
       Builder(
@@ -40,7 +42,7 @@ Future<bool> confirmDelete(
               foregroundColor: granny ? AppColors.actionPinkPressed : AppColors.actionPink,
             ),
           ),
-          child: const Text('Delete'),
+          child: Text(l10n.commonDelete),
         ),
       ),
     ],

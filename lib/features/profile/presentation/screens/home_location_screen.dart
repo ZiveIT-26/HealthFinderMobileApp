@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/design_scale.dart';
 import '../../../../core/widgets/granny/granny_button.dart';
 import '../../../../core/widgets/page_header.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/models/personal_info.dart';
 
 /// Map tiles: OpenFreeMap (free, no API key, OpenStreetMap data). MapLibre
@@ -167,8 +168,7 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
         if (approximate && mounted) {
           showAppSnackBar(
             context,
-            'Your phone shares only an approximate location. '
-            'Move the map so the pin is on your home.',
+            AppLocalizations.of(context).homeLocationApproximate,
           );
         }
       case PositionFailed(:final problem):
@@ -214,13 +214,14 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const PageHeader(title: 'Home address'),
+            PageHeader(title: l10n.homeLocationTitle),
             Expanded(
               child: _ready
                   ? _buildMap()
@@ -280,11 +281,12 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
   }
 
   Widget _buildPanel() {
+    final l10n = AppLocalizations.of(context);
     final granny = context.isGrannyMode;
     final names = _names;
     final address = names?.address ??
         (_resolving
-            ? 'Finding the address…'
+            ? l10n.homeLocationFinding
             : formatCoordinates(_point.latitude, _point.longitude));
 
     return Container(
@@ -309,7 +311,7 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
         spacing: AppSpacing.m,
         children: [
           Text(
-            'Move the map so the pin is on your home, or use your current location.',
+            l10n.homeLocationHint,
             style: granny ? GrannyTextStyles.meta : AppTextStyles.meta,
           ),
           Row(
@@ -330,7 +332,7 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
               ),
             ],
           ),
-          if (granny) ..._grannyActions() else ...[
+          if (granny) ..._grannyActions(l10n) else ...[
           AppButton(
             variant: AppButtonVariant.soft,
             leading: _locating
@@ -344,17 +346,17 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
                 : const Icon(Icons.my_location),
             expanded: true,
             onTap: _locating || _saving ? null : _useCurrentPosition,
-            child: const Text('Use my current location'),
+            child: Text(l10n.homeLocationUseCurrent),
           ),
           AppButton.text(
-            'Save home address',
+            l10n.homeLocationSave,
             size: AppButtonSize.large,
             expanded: true,
             onTap: _saving || _resolving ? null : _save,
           ),
           if (_saved != null)
             AppButton.text(
-              'Remove home address',
+              l10n.homeLocationRemove,
               variant: AppButtonVariant.soft,
               size: AppButtonSize.small,
               backgroundColor: Colors.transparent,
@@ -371,9 +373,9 @@ class _HomeLocationScreenState extends State<HomeLocationScreen>
 
 extension on _HomeLocationScreenState {
   /// Easy view: plain full-width buttons, the main action filled.
-  List<Widget> _grannyActions() => [
+  List<Widget> _grannyActions(AppLocalizations l10n) => [
         GrannyButton(
-          label: 'Use my current location',
+          label: l10n.homeLocationUseCurrent,
           variant: GrannyButtonVariant.soft,
           icon: _locating
               ? const SizedBox.square(
@@ -387,12 +389,12 @@ extension on _HomeLocationScreenState {
           onTap: _locating || _saving ? null : _useCurrentPosition,
         ),
         GrannyButton(
-          label: 'Save home address',
+          label: l10n.homeLocationSave,
           onTap: _saving || _resolving ? null : _save,
         ),
         if (_saved != null)
           GrannyButton(
-            label: 'Remove home address',
+            label: l10n.homeLocationRemove,
             variant: GrannyButtonVariant.danger,
             onTap: _saving ? null : _remove,
           ),
@@ -409,19 +411,20 @@ class _AccessRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final access = this.access;
     if (access == null) return const SizedBox.shrink();
 
     final (text, action) = switch (access) {
-      LocationAccess.allowed => ('Location access: allowed', null),
+      LocationAccess.allowed => (l10n.homeLocationAccessAllowed, null),
       LocationAccess.notAsked => (
-          'Location access: not allowed yet. The app asks when you use it.',
+          l10n.homeLocationAccessNotAsked,
           null,
         ),
       LocationAccess.deniedForever =>
-        ('Location access: blocked', location.openAppSettings),
+        (l10n.homeLocationAccessBlocked, location.openAppSettings),
       LocationAccess.serviceDisabled => (
-          'Location is off on this device',
+          l10n.homeLocationServiceOff,
           location.openLocationSettings,
         ),
     };
@@ -435,7 +438,7 @@ class _AccessRow extends StatelessWidget {
           Text(text, style: GrannyTextStyles.meta),
           if (action != null)
             GrannyButton(
-              label: 'Open settings',
+              label: l10n.homeLocationOpenSettings,
               variant: GrannyButtonVariant.soft,
               onTap: action,
             ),
@@ -454,7 +457,7 @@ class _AccessRow extends StatelessWidget {
         ),
         if (action != null)
           AppButton.text(
-            'Settings',
+            l10n.commonSettings,
             variant: AppButtonVariant.soft,
             size: AppButtonSize.small,
             onTap: action,

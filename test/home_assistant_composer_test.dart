@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_finder/app.dart';
 import 'package:health_finder/core/widgets/app_button.dart';
 import 'package:health_finder/core/widgets/granny/granny_button.dart';
 import 'package:health_finder/features/home/presentation/widgets/home_assistant_composer.dart';
@@ -11,6 +12,7 @@ void main() {
     final sent = <String>[];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Scaffold(
           body: HomeAssistantComposer(
             isGrannyMode: false,
@@ -36,6 +38,7 @@ void main() {
     final sent = <String>[];
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: Scaffold(
           body: HomeAssistantComposer(
             isGrannyMode: true,

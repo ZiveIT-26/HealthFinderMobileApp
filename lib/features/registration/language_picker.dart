@@ -1,19 +1,21 @@
 import 'package:health_finder/core/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_text_styles.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../l10n/app_localizations.dart';
 
 /// "Preferred language" heading + one [ChoiceButton] per supported locale.
 class LanguagePicker extends StatelessWidget {
   const LanguagePicker({
     super.key,
     required this.onSelected,
-    this.heading = 'Preferred language',
+    this.heading,
     this.options = defaultOptions,
   });
 
   final ValueChanged<Locale> onSelected;
-  final String heading;
+  /// Defaults to the localized "Preferred language".
+  final String? heading;
   final List<LanguageOption> options;
 
   static const defaultOptions = <LanguageOption>[
@@ -28,7 +30,7 @@ class LanguagePicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          heading,
+          heading ?? AppLocalizations.of(context).registrationLanguageHeading,
           textAlign: TextAlign.center,
           style: AppTextStyles.caption,
         ),

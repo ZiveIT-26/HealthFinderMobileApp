@@ -5,18 +5,17 @@ import '../../../../core/auth/auth_user.dart';
 import '../../../../core/data/repositories.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/confirm_delete.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// "Delete account" on the profile: after confirmation deletes the account
 /// on the server (chats and the assistant's memories go with it), then the
 /// user's data on this device, and signs out.
 Future<void> confirmDeleteAccount(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
   final confirmed = await confirmDelete(
     context,
-    title: 'Delete your account?',
-    message: 'Your account, chats and everything the assistant remembers '
-        'about you will be deleted from the server. Your personal '
-        'information, medical card and settings will be removed from this '
-        "device. This can't be undone.",
+    title: l10n.authDeleteAccountTitle,
+    message: l10n.authDeleteAccountMessage,
   );
   if (!confirmed) return;
 
@@ -25,7 +24,7 @@ Future<void> confirmDeleteAccount(BuildContext context) async {
     await authController.deleteAccount();
   } on AuthException catch (e) {
     if (!context.mounted) return;
-    showAppSnackBar(context, e.message);
+    showAppSnackBar(context, e.text(AppLocalizations.of(context)));
   }
 }
 
@@ -34,13 +33,11 @@ Future<void> confirmDeleteAccount(BuildContext context) async {
 /// account and the chats on the server stay.
 Future<void> confirmDeleteLocalData(BuildContext context) async {
   final account = RepositoriesScope.of(context).account;
+  final l10n = AppLocalizations.of(context);
   final confirmed = await confirmDelete(
     context,
-    title: 'Delete your data on this device?',
-    message: 'Your personal information, medical card, settings and '
-        'consents will be removed from this device for good, and you will '
-        'be signed out. Your account and chats on the server are not '
-        'affected.',
+    title: l10n.authDeleteLocalDataTitle,
+    message: l10n.authDeleteLocalDataMessage,
   );
   if (!confirmed) return;
 

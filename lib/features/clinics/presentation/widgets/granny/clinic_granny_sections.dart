@@ -8,6 +8,7 @@ import '../../../../../core/widgets/gradient_surface.dart';
 import '../../../../../core/widgets/granny/granny_button.dart';
 import '../../../../../core/widgets/granny/granny_layout.dart';
 import '../../../../../core/widgets/granny/granny_tappable.dart';
+import '../../../../../l10n/app_localizations.dart';
 import '../../../../ai_chat/data/models/chat_cache.dart';
 import '../../../data/clinic_info.dart';
 import '../../../data/clinic_links.dart';
@@ -23,6 +24,7 @@ class ClinicGrannyHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final today = this.today;
     return GradientSurface(
       background: const CardBackground(base: AppGradients.doctorCard),
@@ -43,7 +45,7 @@ class ClinicGrannyHero extends StatelessWidget {
                 spacing: GrannySizes.gapSmall,
                 children: [
                   const AppIcon(AppIcons.clock, size: GrannySizes.icon, color: GrannyColors.actionOnSoft),
-                  Expanded(child: Text(todayText(today), style: GrannyTextStyles.body)),
+                  Expanded(child: Text(clinicTodayText(l10n, today), style: GrannyTextStyles.body)),
                 ],
               ),
           ],
@@ -62,6 +64,7 @@ class ClinicGrannyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // The first number, when there are several; all are under Contacts.
     final phone = splitContacts(clinic.phone).firstOrNull;
     return Row(
@@ -71,15 +74,15 @@ class ClinicGrannyActions extends StatelessWidget {
         if (phone != null)
           Expanded(
             child: GrannyButton(
-              label: 'Call Clinic',
-              semanticLabel: 'Call the clinic, $phone',
+              label: l10n.clinicCall,
+              semanticLabel: l10n.clinicCallClinic(phone),
               icon: const Icon(Icons.phone_outlined),
               onTap: () => openLink(context, phoneUri(phone)),
             ),
           ),
         Expanded(
           child: GrannyButton(
-            label: 'Directions',
+            label: l10n.clinicDirections,
             icon: const Icon(Icons.directions_outlined),
             variant: GrannyButtonVariant.soft,
             onTap: () => openLink(context, directionsUri(clinic.url, clinic.address)),
@@ -164,7 +167,9 @@ class _InfoRow extends StatelessWidget {
         children: [
           Text(
             // "Today" in words: the bold alone would not say it.
-            isToday ? '${hours.day} (today)' : hours.day,
+            isToday
+                ? AppLocalizations.of(context).clinicRowToday(hours.day)
+                : hours.day,
             style: GrannyTextStyles.body.copyWith(fontWeight: weight),
           ),
           Text(
@@ -187,7 +192,7 @@ class ClinicGrannySource extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       link: true,
-      label: 'Open the source: ${source.label}',
+      label: AppLocalizations.of(context).clinicOpenSource(source.label),
       child: GrannyTappable(
         onTap: () => openLink(context, source.uri),
         color: GrannyColors.surface,
@@ -205,8 +210,7 @@ class ClinicGrannySource extends StatelessWidget {
                 children: [
                   Text(source.label, style: GrannyTextStyles.link),
                   Text(
-                    'Opening hours and contacts can change. '
-                    'Confirm directly with the clinic.',
+                    AppLocalizations.of(context).clinicSourceDisclaimer,
                     style: GrannyTextStyles.body.copyWith(color: GrannyColors.text),
                   ),
                 ],

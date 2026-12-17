@@ -5,6 +5,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/design_scale.dart';
 import '../../../core/widgets/form_fields.dart';
+import '../../../l10n/app_localizations.dart';
 
 class ChatComposer extends StatefulWidget {
   const ChatComposer({
@@ -13,8 +14,8 @@ class ChatComposer extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.enabled = true,
-    this.hintText = 'Type your health question...',
-    this.listeningHintText = 'Listening...',
+    this.hintText,
+    this.listeningHintText,
     this.minLines = 1,
     this.maxLines = 5,
     this.leading,
@@ -35,10 +36,11 @@ class ChatComposer extends StatefulWidget {
   /// Set to false while waiting for a response, for example.
   final bool enabled;
 
-  final String hintText;
+  /// Defaults to the localized "Type your health question...".
+  final String? hintText;
 
   /// Hint shown while [isListening] is true.
-  final String listeningHintText;
+  final String? listeningHintText;
 
   final int minLines;
   final int maxLines;
@@ -79,6 +81,7 @@ class _ChatComposerState extends State<ChatComposer> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: widget.padding,
       child: ListenableBuilder(
@@ -145,8 +148,9 @@ class _ChatComposerState extends State<ChatComposer> {
                       style: AppTextStyles.body.copyWith(color: AppColors.ink),
                       decoration: InputDecoration(
                         hintText: widget.isListening
-                            ? widget.listeningHintText
-                            : widget.hintText,
+                            ? (widget.listeningHintText ??
+                                  l10n.chatComposerListening)
+                            : (widget.hintText ?? l10n.chatComposerHint),
                         hintStyle: AppTextStyles.body.copyWith(
                           color: AppColors.secondaryText.withValues(
                             alpha: 0.75,
@@ -183,7 +187,7 @@ class _ChatComposerState extends State<ChatComposer> {
                 final hasText = value.text.trim().isNotEmpty;
                 return _ActionButton(
                   icon: const AppIcon(AppIcons.send),
-                  tooltip: 'Send',
+                  tooltip: l10n.commonSend,
                   style: _ActionStyle.primary,
                   onTap: widget.enabled && hasText ? _submit : null,
                 );
@@ -195,7 +199,9 @@ class _ChatComposerState extends State<ChatComposer> {
                 icon: widget.isListening
                     ? const Icon(Icons.stop_rounded)
                     : const AppIcon(AppIcons.mic),
-                tooltip: widget.isListening ? 'Stop recording' : 'Voice input',
+                tooltip: widget.isListening
+                    ? l10n.chatComposerStopRecording
+                    : l10n.chatComposerVoiceInput,
                 style: widget.isListening
                     ? _ActionStyle.primary
                     : _ActionStyle.secondary,

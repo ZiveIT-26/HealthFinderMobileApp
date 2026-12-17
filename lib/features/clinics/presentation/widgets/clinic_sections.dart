@@ -7,6 +7,7 @@ import '../../../../core/widgets/card_tile.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../../../core/widgets/grouped_card.dart';
 import '../../../../core/widgets/icon_tile.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../ai_chat/data/models/chat_cache.dart';
 import '../../data/clinic_info.dart';
 import '../../data/clinic_links.dart';
@@ -60,6 +61,7 @@ class ClinicActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // The first number, when there are several; all are under Contacts.
     final phone = splitContacts(clinic.phone).firstOrNull;
     return Row(
@@ -68,7 +70,7 @@ class ClinicActions extends StatelessWidget {
         if (phone != null)
           Expanded(
             child: AppButton.text(
-              'Call Clinic',
+              l10n.clinicCall,
               leading: const Icon(Icons.phone_outlined),
               size: AppButtonSize.large,
               expanded: true,
@@ -77,7 +79,7 @@ class ClinicActions extends StatelessWidget {
           ),
         Expanded(
           child: AppButton.text(
-            'Directions',
+            l10n.clinicDirections,
             leading: const Icon(Icons.directions_outlined),
             variant: AppButtonVariant.soft,
             size: AppButtonSize.large,
@@ -99,28 +101,29 @@ class ClinicContacts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GroupedCard(children: [
       _LinkTile(
         icon: Icons.location_on_outlined,
-        label: 'Address',
+        label: l10n.clinicAddress,
         value: clinic.address,
-        semanticLabel: 'Directions to ${clinic.address}',
+        semanticLabel: l10n.clinicDirectionsTo(clinic.address),
         onTap: () => openLink(context, directionsUri(clinic.url, clinic.address)),
       ),
       for (final phone in splitContacts(clinic.phone))
         _LinkTile(
           icon: Icons.phone_outlined,
-          label: 'Phone',
+          label: l10n.clinicPhone,
           value: phone,
-          semanticLabel: 'Call $phone',
+          semanticLabel: l10n.clinicCallNumber(phone),
           onTap: () => openLink(context, phoneUri(phone)),
         ),
       for (final email in splitContacts(clinic.email))
         _LinkTile(
           icon: Icons.mail_outline,
-          label: 'Email',
+          label: l10n.commonEmail,
           value: email,
-          semanticLabel: 'Write an email to $email',
+          semanticLabel: l10n.clinicWriteEmail(email),
           onTap: () => openLink(context, emailUri(email)),
         ),
     ]);
@@ -240,8 +243,7 @@ class ClinicSourceCard extends StatelessWidget {
     return GroupedCard(children: [
       CardTile(
         title: source.label,
-        subtitle: 'Opening hours and contacts can change. '
-            'Confirm directly with the clinic.',
+        subtitle: AppLocalizations.of(context).clinicSourceDisclaimer,
         trailing: const Icon(Icons.open_in_new, size: 20, color: AppColors.colorBrand),
         onTap: () => openLink(context, source.uri),
       ),

@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../theme/granny_theme.dart';
 import 'granny_button.dart';
 
@@ -84,7 +85,7 @@ class GrannyPageHeader extends StatelessWidget {
           if (action == null)
             GrannyIconButton(
               icon: const Icon(Icons.chevron_left),
-              tooltip: 'Back',
+              tooltip: AppLocalizations.of(context).commonBack,
               onTap: onBack ?? () => context.pop(),
             ),
           Expanded(child: GrannyHeading(title, large: true)),

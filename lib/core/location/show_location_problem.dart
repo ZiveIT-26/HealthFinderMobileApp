@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../widgets/app_snack_bar.dart';
 import 'location_service.dart';
 
@@ -11,24 +12,25 @@ void showLocationProblem(
   LocationService location, {
   String? extra,
 }) {
+  final l10n = AppLocalizations.of(context);
   final (message, actionLabel, action) = switch (problem) {
     LocationProblem.serviceDisabled => (
-        'Location is off on this device.',
-        'Turn on',
+        l10n.locationServiceOff,
+        l10n.locationTurnOn,
         location.openLocationSettings,
       ),
     LocationProblem.denied => (
-        'Location permission was not given.',
+        l10n.locationPermissionDenied,
         null,
         null,
       ),
     LocationProblem.deniedForever => (
-        'Location access is blocked for HealthFinder.',
-        'Settings',
+        l10n.locationBlocked,
+        l10n.commonSettings,
         location.openAppSettings,
       ),
     LocationProblem.unavailable => (
-        'Could not get your location. Please try again.',
+        l10n.locationUnavailable,
         null,
         null,
       ),

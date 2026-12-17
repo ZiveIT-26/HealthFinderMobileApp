@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/links/open_link.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/link_line.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../data/clinic_info.dart';
 import '../../data/clinic_links.dart';
 
@@ -30,6 +31,7 @@ class ContactLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final phones = splitContacts(phone);
     final emails = splitContacts(email);
     return Column(
@@ -41,7 +43,7 @@ class ContactLinks extends StatelessWidget {
             links: [
               (
                 text: address,
-                semanticLabel: 'Directions to $address',
+                semanticLabel: l10n.clinicDirectionsTo(address),
                 onTap: () => openLink(context, directionsUri(url, address)),
               ),
             ],
@@ -53,7 +55,7 @@ class ContactLinks extends StatelessWidget {
               for (final phone in phones)
                 (
                   text: phone,
-                  semanticLabel: 'Call $phone',
+                  semanticLabel: l10n.clinicCallNumber(phone),
                   onTap: () => openLink(context, phoneUri(phone)),
                 ),
             ],
@@ -66,7 +68,7 @@ class ContactLinks extends StatelessWidget {
               for (final email in emails)
                 (
                   text: email,
-                  semanticLabel: 'Write an email to $email',
+                  semanticLabel: l10n.clinicWriteEmail(email),
                   onTap: () => openLink(context, emailUri(email)),
                 ),
             ],
@@ -74,6 +76,18 @@ class ContactLinks extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Today 7:30–15:30 · Open now", "Closed today". Open or closed is said in
+/// words, not only by a color.
+String clinicTodayText(AppLocalizations l10n, OpeningToday today) {
+  final hours = today.hours;
+  if (hours == null) return l10n.clinicTodayClosed;
+  return switch (today.openNow) {
+    true => l10n.clinicTodayOpenNow(hours),
+    false => l10n.clinicTodayClosedNow(hours),
+    null => l10n.clinicTodayHours(hours),
+  };
 }
 
 /// Today's opening hours ("Today 7:30–15:30 · Open now") and the distance,
@@ -86,13 +100,14 @@ class ClinicSummaryLines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final today = openingToday(parts, DateTime.now());
     final distance = distanceOf(parts);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (today != null) InfoLine(icon: const AppIcon(AppIcons.clock), text: todayText(today)),
-        if (distance != null) InfoLine(icon: const Icon(Icons.near_me_outlined), text: '$distance away'),
+        if (today != null) InfoLine(icon: const AppIcon(AppIcons.clock), text: clinicTodayText(l10n, today)),
+        if (distance != null) InfoLine(icon: const Icon(Icons.near_me_outlined), text: l10n.clinicDistanceAway(distance)),
       ],
     );
   }
@@ -106,13 +121,14 @@ class SourceLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return LinkLine(
       icon: const AppIcon(AppIcons.shield),
       small: true,
       links: [
         (
-          text: 'Source: ${source.label} ↗',
-          semanticLabel: 'Open the source: ${source.label}',
+          text: l10n.clinicSourceLine(source.label),
+          semanticLabel: l10n.clinicOpenSource(source.label),
           onTap: () => openLink(context, source.uri),
         ),
       ],

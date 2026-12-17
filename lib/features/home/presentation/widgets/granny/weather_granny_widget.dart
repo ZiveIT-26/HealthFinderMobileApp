@@ -7,6 +7,7 @@ import 'package:health_finder/features/home/data/home_mock_data.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget_header.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 /// "Weather in `city`" for the granny interface: big title, one summary
 /// line and large two-column metric tiles.
@@ -20,6 +21,7 @@ class WeatherGrannyWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     // Two tiles per row.
     final rows = [
       for (var i = 0; i < data.metrics.length; i += 2)
@@ -37,12 +39,12 @@ class WeatherGrannyWidget extends StatelessWidget {
         spacing: AppSpacing.m,
         children: [
           WidgetHeader(
-            title: 'Weather in ${data.city}',
+            title: l10n.homeWeatherGrannyTitle(data.city),
             large: true,
             action: WidgetArrowButton(
               color: AppColors.actionBlue,
               large: true,
-              tooltip: 'Open weather',
+              tooltip: l10n.homeWeatherOpen,
               onTap: onOpen,
             ),
           ),
@@ -58,26 +60,65 @@ class WeatherGrannyWidget extends StatelessWidget {
           ),
 
           // Metric grid.
-          Column(
-            spacing: AppSpacing.m,
-            children: [
-              for (final row in rows)
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: AppSpacing.m,
-                    children: [
-                      for (final metric in row)
-                        Expanded(child: _GrannyMetricTile(metric: metric)),
-                    ],
+          _RemeasureAfterFontLoad(
+            child: Column(
+              spacing: AppSpacing.m,
+              children: [
+                for (final row in rows)
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.m,
+                      children: [
+                        for (final metric in row)
+                          Expanded(child: _GrannyMetricTile(metric: metric)),
+                      ],
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Builds [child] anew each time a font finishes loading.
+///
+/// Inter (GoogleFonts) arrives after the first layout, and Flutter's
+/// RenderParagraph keeps the intrinsic sizes it measured with the fallback
+/// font. [IntrinsicHeight] then kept rows sized for the wrong font: they
+/// overflowed when a label wraps only in Inter. New render objects measure again.
+class _RemeasureAfterFontLoad extends StatefulWidget {
+  const _RemeasureAfterFontLoad({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RemeasureAfterFontLoad> createState() => _RemeasureAfterFontLoadState();
+}
+
+class _RemeasureAfterFontLoadState extends State<_RemeasureAfterFontLoad> {
+  var _fontLoads = 0;
+
+  void _onFontsChanged() => setState(() => _fontLoads++);
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_onFontsChanged);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      KeyedSubtree(key: ValueKey(_fontLoads), child: widget.child);
 }
 
 class _GrannyMetricTile extends StatelessWidget {
@@ -94,8 +135,10 @@ class _GrannyMetricTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final metricLabel = metric.kind.label(l10n);
     return Semantics(
-      label: '${metric.label}: ${metric.value}',
+      label: '$metricLabel: ${metric.value}',
       excludeSemantics: true,
       child: Container(
         constraints: const BoxConstraints(minHeight: 112),
@@ -112,7 +155,7 @@ class _GrannyMetricTile extends StatelessWidget {
           spacing: AppSpacing.xs,
           children: [
             Text(
-              metric.label,
+              metricLabel,
               textAlign: TextAlign.center,
               style: AppTextStyles.meta.copyWith(
                 fontSize: 20,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/gradient_surface.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Hero card shown at the top while the conversation is empty
 /// (Figma: Chat / Welcome hero). The mascot head overlaps the card's
@@ -98,6 +99,7 @@ class _GreetingText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.s,
@@ -107,15 +109,14 @@ class _GreetingText extends StatelessWidget {
           TextSpan(
             style: AppTextStyles.chatGreeting,
             children: [
-              TextSpan(text: 'Hi! ', style: AppTextStyles.chatGreetingAccent),
-              const TextSpan(text: 'I’m your\nHealth Assistant'),
+              TextSpan(text: l10n.chatWelcomeHi, style: AppTextStyles.chatGreetingAccent),
+              TextSpan(text: l10n.chatWelcomeIntro),
             ],
           ),
           textAlign: TextAlign.right,
         ),
         Text(
-          'Ask about symptoms, find a doctor near you or check what to do '
-          'next. I’ll keep answers short and clear.',
+          l10n.chatWelcomeBody,
           textAlign: TextAlign.center,
           style: AppTextStyles.body,
         ),
@@ -133,6 +134,7 @@ class _DisclaimerPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 10,
@@ -147,7 +149,7 @@ class _DisclaimerPill extends StatelessWidget {
         spacing: AppSpacing.xs,
         children: [
           const AppIcon(AppIcons.shield, size: 20, color: AppColors.actionPurple),
-          Text('Not a diagnosis · Emergencies: 112', style: AppTextStyles.meta),
+          Text(l10n.chatWelcomeDisclaimer, style: AppTextStyles.meta),
         ],
       ),
     );

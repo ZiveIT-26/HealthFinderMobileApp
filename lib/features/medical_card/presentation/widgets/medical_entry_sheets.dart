@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/mode/mode_variant.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/theme/granny_theme.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
@@ -29,13 +30,16 @@ Future<void> showConditionSheet(
   final name = TextEditingController(text: item?.name);
   final since = TextEditingController(text: item?.since?.toString());
   final note = TextEditingController(text: item?.note);
+  final l10n = AppLocalizations.of(context);
   return _show(
     context,
-    title: item == null ? 'Add condition' : 'Edit condition',
+    title: item == null ? l10n.medicalSheetAddCondition : l10n.medicalSheetEditCondition,
     fields: (_) => [
-      _field('Name', name, required: true, hint: 'e.g. Asthma', capitalize: true),
-      _field('Since (year)', since, hint: 'e.g. 2015', formatters: _year),
-      _field('Note', note, capitalize: true),
+      _field(l10n, l10n.medicalFieldName, name,
+          required: true, hint: l10n.medicalHintCondition, capitalize: true),
+      _field(l10n, l10n.medicalFieldSinceYear, since,
+          hint: l10n.medicalHintSinceYear, formatters: _year),
+      _field(l10n, l10n.medicalFieldNote, note, capitalize: true),
     ],
     canSave: () => name.text.trim().isNotEmpty,
     save: () => repo.saveCondition(ChronicCondition(
@@ -58,18 +62,20 @@ Future<void> showAllergySheet(
   final reaction = TextEditingController(text: item?.reaction);
   var kind = item?.kind ?? AllergyKind.allergy;
   var category = item?.category ?? AllergyCategory.medication;
+  final l10n = AppLocalizations.of(context);
   return _show(
     context,
-    title: item == null ? 'Add allergy' : 'Edit allergy',
+    title: item == null ? l10n.medicalSheetAddAllergy : l10n.medicalSheetEditAllergy,
     fields: (setState) => [
-      _field('Name', name, required: true, hint: 'e.g. Penicillin', capitalize: true),
+      _field(l10n, l10n.medicalFieldName, name,
+          required: true, hint: l10n.medicalHintAllergy, capitalize: true),
       LabeledField(
-        label: 'Type',
-        helper: 'An allergy can cause a severe reaction, an intolerance cannot.',
+        label: l10n.medicalFieldType,
+        helper: l10n.medicalAllergyTypeHelper,
         child: ChoiceGroup<AllergyKind>(
-          options: const [
-            (AllergyKind.allergy, 'Allergy'),
-            (AllergyKind.intolerance, 'Intolerance'),
+          options: [
+            (AllergyKind.allergy, l10n.medicalKindAllergy),
+            (AllergyKind.intolerance, l10n.medicalKindIntolerance),
           ],
           value: kind,
           allowNone: false,
@@ -77,19 +83,20 @@ Future<void> showAllergySheet(
         ),
       ),
       LabeledField(
-        label: 'Category',
+        label: l10n.medicalFieldCategory,
         child: ChoiceGroup<AllergyCategory>(
-          options: const [
-            (AllergyCategory.medication, 'Medication'),
-            (AllergyCategory.food, 'Food'),
-            (AllergyCategory.other, 'Other'),
+          options: [
+            (AllergyCategory.medication, l10n.medicalCategoryMedication),
+            (AllergyCategory.food, l10n.medicalCategoryFood),
+            (AllergyCategory.other, l10n.medicalCategoryOther),
           ],
           value: category,
           allowNone: false,
           onChanged: (v) => setState(() => category = v ?? category),
         ),
       ),
-      _field('Reaction', reaction, hint: 'e.g. Rash', capitalize: true),
+      _field(l10n, l10n.medicalFieldReaction, reaction,
+          hint: l10n.medicalHintReaction, capitalize: true),
     ],
     canSave: () => name.text.trim().isNotEmpty,
     save: () => repo.saveAllergy(Allergy(
@@ -111,12 +118,14 @@ Future<void> showImplantSheet(
 ]) {
   final name = TextEditingController(text: item?.name);
   final note = TextEditingController(text: item?.note);
+  final l10n = AppLocalizations.of(context);
   return _show(
     context,
-    title: item == null ? 'Add implant or device' : 'Edit implant or device',
+    title: item == null ? l10n.medicalSheetAddImplant : l10n.medicalSheetEditImplant,
     fields: (_) => [
-      _field('Name', name, required: true, hint: 'e.g. Pacemaker', capitalize: true),
-      _field('Note', note, capitalize: true),
+      _field(l10n, l10n.medicalFieldName, name,
+          required: true, hint: l10n.medicalHintImplant, capitalize: true),
+      _field(l10n, l10n.medicalFieldNote, note, capitalize: true),
     ],
     canSave: () => name.text.trim().isNotEmpty,
     save: () => repo.saveImplant(
@@ -135,13 +144,16 @@ Future<void> showSurgerySheet(
   final name = TextEditingController(text: item?.name);
   final year = TextEditingController(text: item?.year?.toString());
   final note = TextEditingController(text: item?.note);
+  final l10n = AppLocalizations.of(context);
   return _show(
     context,
-    title: item == null ? 'Add surgery' : 'Edit surgery',
+    title: item == null ? l10n.medicalSheetAddSurgery : l10n.medicalSheetEditSurgery,
     fields: (_) => [
-      _field('Name', name, required: true, hint: 'e.g. Appendectomy', capitalize: true),
-      _field('Year', year, hint: 'e.g. 2019', formatters: _year),
-      _field('Note', note, capitalize: true),
+      _field(l10n, l10n.medicalFieldName, name,
+          required: true, hint: l10n.medicalHintSurgery, capitalize: true),
+      _field(l10n, l10n.medicalFieldYear, year,
+          hint: l10n.medicalHintSurgeryYear, formatters: _year),
+      _field(l10n, l10n.medicalFieldNote, note, capitalize: true),
     ],
     canSave: () => name.text.trim().isNotEmpty,
     save: () => repo.saveSurgery(Surgery(
@@ -164,14 +176,16 @@ Future<void> showContactSheet(
   final relation = TextEditingController(text: item?.relation);
   final phone = TextEditingController(text: item?.phone);
   var primary = item?.isPrimary ?? false;
+  final l10n = AppLocalizations.of(context);
   return _show(
     context,
-    title: item == null ? 'Add emergency contact' : 'Edit emergency contact',
+    title: item == null ? l10n.medicalSheetAddContact : l10n.medicalSheetEditContact,
     fields: (setState) => [
-      _field('Name', name, required: true, capitalize: true),
-      _field('Relation', relation, hint: 'e.g. Mother', capitalize: true),
+      _field(l10n, l10n.medicalFieldName, name, required: true, capitalize: true),
+      _field(l10n, l10n.medicalFieldRelation, relation,
+          hint: l10n.medicalHintRelation, capitalize: true),
       _Label(
-        'Phone',
+        l10n.medicalFieldPhone,
         required: true,
         child: InlineTextField.phone(
           controller: phone,
@@ -182,8 +196,8 @@ Future<void> showContactSheet(
       // A switch row, as in Settings.
       GroupedCard(children: [
         SettingsSwitchTile(
-          title: 'Primary contact',
-          subtitle: 'Called first in an emergency',
+          title: l10n.medicalPrimaryContact,
+          subtitle: l10n.medicalPrimaryContactSubtitle,
           value: primary,
           onChanged: (v) => setState(() => primary = v),
         ),
@@ -213,16 +227,19 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LabeledField(
-        label: required && context.isGrannyMode ? '$label (required)' : label,
+        label: required && context.isGrannyMode
+            ? AppLocalizations.of(context).medicalRequiredLabel(label)
+            : label,
         child: child,
       );
 }
 
 /// Labeled text input of a sheet. Changes are read from [controller].
 Widget _field(
+  AppLocalizations l10n,
   String label,
   TextEditingController controller, {
-  String hint = 'Not set',
+  String? hint,
   bool capitalize = false,
   bool required = false,
   List<TextInputFormatter>? formatters,
@@ -233,7 +250,7 @@ Widget _field(
     child: InlineTextField(
       controller: controller,
       textAlign: TextAlign.left,
-      hint: hint,
+      hint: hint ?? l10n.commonNotSet,
       keyboardType: formatters == null ? null : TextInputType.number,
       inputFormatters: formatters,
       textCapitalization:
@@ -349,22 +366,24 @@ class _EntrySheetState extends State<_EntrySheet> {
       debugPrint('Could not save the entry: $error');
       if (!mounted) return;
       setState(() => _busy = false);
-      showAppSnackBar(context, 'Oops, something went wrong. Please try again.');
+      showAppSnackBar(context, AppLocalizations.of(context).medicalSaveError);
     }
   }
 
   /// A medical record is deleted only after a second, explicit tap.
   Future<void> _confirmDelete(Future<void> Function() delete) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await confirmDelete(
       context,
-      title: 'Delete this entry?',
-      message: "It can't be restored.",
+      title: l10n.medicalDeleteTitle,
+      message: l10n.medicalDeleteMessage,
     );
     if (confirmed) await _run(delete);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final delete = widget.delete;
     final granny = context.isGrannyMode;
     final onSave = _busy || !widget.canSave() ? null : () => _run(widget.save);
@@ -393,7 +412,7 @@ class _EntrySheetState extends State<_EntrySheet> {
                   Expanded(child: GrannyHeading(widget.title, large: true)),
                   GrannyIconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: 'Close',
+                    tooltip: l10n.commonClose,
                     onTap: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -402,23 +421,23 @@ class _EntrySheetState extends State<_EntrySheet> {
               Text(widget.title, style: AppTextStyles.pageTitle),
             ...widget.fields(setState),
             if (granny) ...[
-              GrannyButton(label: 'Save', onTap: onSave),
+              GrannyButton(label: l10n.commonSave, onTap: onSave),
               if (delete != null)
                 GrannyButton(
-                  label: 'Delete',
+                  label: l10n.commonDelete,
                   variant: GrannyButtonVariant.danger,
                   onTap: onDelete,
                 ),
             ] else ...[
             AppButton.text(
-              'Save',
+              l10n.commonSave,
               size: AppButtonSize.large,
               expanded: true,
               onTap: onSave,
             ),
             if (delete != null)
               AppButton.text(
-                'Delete',
+                l10n.commonDelete,
                 variant: AppButtonVariant.soft,
                 size: AppButtonSize.large,
                 expanded: true,

@@ -119,15 +119,3 @@ String? distanceOf(List<ClinicInfoPart> parts) => parts
 
 /// Whether [row] is the hours of [now]'s day ("Po 7:30 - 15:30" on a Monday).
 bool isTodayRow(String row, DateTime now) => row.startsWith('${_days[now.weekday - 1]} ');
-
-/// "Today 7:30–15:30 · Open now", "Closed today". Open or closed is said in
-/// words, not only by a color.
-String todayText(OpeningToday today) {
-  final hours = today.hours;
-  if (hours == null) return 'Closed today';
-  return switch (today.openNow) {
-    true => 'Today $hours · Open now',
-    false => 'Today $hours · Closed now',
-    null => 'Today $hours',
-  };
-}

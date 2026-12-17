@@ -10,6 +10,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_icon.dart';
 import '../../../core/widgets/granny/granny_button.dart';
 import '../../../core/widgets/surface_card.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../clinics/data/clinic_info.dart';
 import '../../clinics/data/clinic_links.dart';
 import '../../clinics/presentation/widgets/contact_links.dart';
@@ -32,6 +33,7 @@ class DoctorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final granny = context.isGrannyMode;
     final source = clinicSource(doctor.url);
     final clinicId = this.clinicId;
@@ -43,7 +45,7 @@ class DoctorCard extends StatelessWidget {
       shadow: false,
       padding: EdgeInsets.all(granny ? GrannySizes.gap : AppSpacing.l),
       onTap: openDetails,
-      tapHint: 'Opens the clinic details',
+      tapHint: l10n.chatDoctorOpensDetails,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -61,9 +63,9 @@ class DoctorCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.m),
             child: granny
-                ? GrannyButton(label: 'View details', onTap: openDetails)
+                ? GrannyButton(label: l10n.chatDoctorViewDetails, onTap: openDetails)
                 : AppButton.text(
-                    'View details',
+                    l10n.chatDoctorViewDetails,
                     size: AppButtonSize.compact,
                     expanded: true,
                     onTap: openDetails,

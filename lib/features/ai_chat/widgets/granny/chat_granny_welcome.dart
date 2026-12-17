@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/gradient_surface.dart';
 import '../../../../core/widgets/granny/granny_layout.dart';
 import '../../../../core/widgets/granny/granny_tappable.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../chat_suggestions.dart';
 
 /// Empty chat in granny mode: the standard greeting card without the mascot
@@ -17,6 +18,7 @@ class ChatGrannyWelcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: GrannySizes.gap,
@@ -35,11 +37,11 @@ class ChatGrannyWelcome extends StatelessWidget {
                 child: Text.rich(
                   TextSpan(
                     style: GrannyTextStyles.title,
-                    children: const [
-                      TextSpan(text: 'Hi! '),
+                    children: [
+                      TextSpan(text: l10n.chatWelcomeHi),
                       TextSpan(
-                        text: 'I’m your Health Assistant',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                        text: l10n.chatGrannyWelcomeIntro,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -56,8 +58,7 @@ class ChatGrannyWelcome extends StatelessWidget {
                   spacing: GrannySizes.gapSmall,
                   children: [
                     Text(
-                      'Ask about symptoms, find a doctor near you or check what '
-                      'to do next. I’ll keep answers short and clear.',
+                      l10n.chatWelcomeBody,
                       style: GrannyTextStyles.body,
                     ),
                     MergeSemantics(
@@ -72,7 +73,7 @@ class ChatGrannyWelcome extends StatelessWidget {
                           ),
                           Expanded(
                             child: Text(
-                              'Not a diagnosis · Emergencies: 112',
+                              l10n.chatWelcomeDisclaimer,
                               style: GrannyTextStyles.meta.copyWith(color: GrannyColors.ink),
                             ),
                           ),
@@ -85,15 +86,15 @@ class ChatGrannyWelcome extends StatelessWidget {
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: GrannySizes.gapSmall),
-          child: GrannyHeading('Try asking'),
+        Padding(
+          padding: const EdgeInsets.only(top: GrannySizes.gapSmall),
+          child: GrannyHeading(l10n.chatTryAsking),
         ),
         Wrap(
           spacing: GrannySizes.gapSmall,
           runSpacing: GrannySizes.gapSmall,
           children: [
-            for (final suggestion in ChatSuggestions.suggestions)
+            for (final suggestion in ChatSuggestions.suggestions(l10n))
               GrannySuggestionChip(label: suggestion, onTap: () => onSelected(suggestion)),
           ],
         ),
